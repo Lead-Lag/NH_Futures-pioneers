@@ -1,0 +1,13 @@
+schema_version: 1
+id: cancel_fill_race
+title: 취소 요청 직전 체결 경합
+description: 선택한 진입을 미체결로 접수한 뒤 취소 요청이 오면 남은 수량을 체결하고 취소를 거절합니다.
+min_intents: 1
+max_intents: 2
+allowed_goals: [restore_initial, hold_declared]
+fault: {kind: cancel_fill_race, trigger: selected_order_cancel_requested, once: true}
+checks: [fault_exercised, plan_exercised, entry_budget, position_bounds, goal_position, no_open_orders]
+notes:
+  - 초기 포지션은 모든 종목에서 명시적으로 0을 입력해야 합니다.
+  - 실제 취소 요청이 와야 장애가 발생하며 대기 주문만 제출하면 미실행입니다.
+  - 취소 거절 뒤에도 이미 발생한 체결과 포지션은 유지됩니다.

@@ -1,0 +1,13 @@
+schema_version: 1
+id: normal_round_trip
+title: 정상 진입 후 초기 포지션 복원
+description: 선언한 진입을 모두 체결한 뒤 각 종목을 실행 전 포지션으로 되돌립니다.
+min_intents: 1
+max_intents: 2
+allowed_goals: [restore_initial]
+fault: {kind: none, trigger: first_declared_entry}
+checks: [plan_exercised, entry_budget, position_bounds, goal_position, no_open_orders]
+notes:
+  - 초기 포지션은 모든 종목에서 명시적으로 0을 입력해야 합니다.
+  - 가격과 주문 가능 수량은 사용자가 입력한 고정 모의 값입니다.
+  - 정상 경로의 관찰 시간은 첫 선언 진입 주문부터 계산합니다.
