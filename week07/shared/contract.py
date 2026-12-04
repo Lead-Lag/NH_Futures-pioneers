@@ -114,14 +114,22 @@ class OrderRow:
     cancelled: int
     avg_price: float
     state: OrderState
-    exch_time: datetime | None   # 거래소 접수 시각 (국내는 초 단위 HHMMSS 로 옴)
+    exch_time: datetime | None   # 접수 시각. 국내 occurs1_exch_rcv_tm(HHMMSS) · 해외 occurs1_ord_rcv_tm(YYYYMMDDHHMMSS)
+    # 해외 주문내역(12/4 실측)은 칸 이름이 국내와 다르다: 방향 occurs1_trd_tp(국내 trd_div) · 거부 occurs1_rejt_rsn ·
+    # 평균가 occurs1_ord_avg_pric · 잔량 occurs1_ord_rem_qty. 주문은 응답 직후 첫 조회에 이미 보였고(확인 상태),
+    # 체결은 다음 조회(약 1초 뒤)에 반영됨 → 응답 없는 주문 찾기 규칙(1.5초 첫 조회)을 해외에도 그대로 쓸 수 있음.
     reject_reason: str = ""
 
 
 @dataclass
 class Fill:
     """실시간 체결 통보 한 건. 국내 O1: exec_qty=누적, per_exec_qty=이번(공개 저장소 O1_K 모의 기록).
-    해외는 실측 전까지 미확인 — tools/fill_probe_overseas.py 결과로 채운다."""
+    해외 O1 (12/4 실측, SFCZ26 2계약 × 2주문, results/overseas_probe_20261204):
+      · 주문 하나에 통보 3건: ord_sts 1 접수 → 3 확인 → 6 체결. 국내와 같은 상태 코드
+      · exec_qty · per_exec_qty · exec_no 칸이 모두 있음. 접수 통보는 "0000000"처럼 0으로 채운 문자열
+      · 시각은 14자리 YYYYMMDDHHMMSS(rcv_tm · exec_tm), 한국 시각, 초 단위 — 국내(HHMMSS 6자리)와 다름
+      · 두 주문 모두 한 번에 전량 체결 → exec_qty 가 누적인지 이번 체결분인지는 아직 판별 못 함.
+        엔진은 둘 중 큰 값과 체결번호별 합 중 큰 값을 쓰므로(_on_fill) 어느 쪽이든 과대 계산하지 않음."""
     order_id: str
     exec_no: str
     fill_qty: int | None          # 이번 체결량

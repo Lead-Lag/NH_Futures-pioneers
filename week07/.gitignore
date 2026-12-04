@@ -13,3 +13,5 @@ test.local.json
 *.sqlite*
 *.token_cache.json
 !results/engine_lab_*/
+!results/overseas_probe_*/
+.token_cache*

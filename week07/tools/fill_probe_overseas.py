@@ -37,7 +37,14 @@ from nh_overseas import ApiFailure, NoResponse, OverseasClient, keys_from_env
 
 KEY_PATH = "/permission/v1/web-socket-key"
 STREAM_PATH = "/trade/ws-stream"
-ACCOUNT_FIELDS = ("acnt_no", "acct_no", "account", "occurs1_acnt_no")   # 기록에서 지울 칸
+# 기록에서 지울 칸: 계좌번호·사용자 ID·접속 IP. 해외 응답은 ac_no · action_acnt · occurs1_ac_no ·
+# work_empl · occurs1_user_id · occurs1_ip_addr 로 옴(12/4 실측) — 이름 일부로 넓게 맞춘다.
+PRIVATE_PARTS = ("ac_no", "acnt", "acct", "account", "user_id", "work_empl", "ip_addr", "empl")
+
+
+def _private(key: str) -> bool:
+    k = key.lower()
+    return any(p in k for p in PRIVATE_PARTS)
 
 
 def now() -> str:
@@ -47,7 +54,7 @@ def now() -> str:
 def scrub(obj: Any) -> Any:
     """계좌번호로 보이는 칸을 지운 사본."""
     if isinstance(obj, dict):
-        return {k: ("<removed>" if k.lower() in ACCOUNT_FIELDS else scrub(v)) for k, v in obj.items()}
+        return {k: ("<removed>" if _private(k) else scrub(v)) for k, v in obj.items()}
     if isinstance(obj, list):
         return [scrub(v) for v in obj]
     return obj
