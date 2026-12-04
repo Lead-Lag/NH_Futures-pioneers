@@ -12,3 +12,4 @@ test.config.json
 test.local.json
 *.sqlite*
 *.token_cache.json
+!results/engine_lab_*/

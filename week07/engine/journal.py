@@ -1,0 +1,54 @@
+"""실행 기록 — results/<run_id>/events.jsonl 과 engine_state.json.
+
+한 실행 = 한 폴더 (4주차 규칙). 연결 대상(env)은 실행을 시작할 때 고정한다.
+엔진이 쓰는 기록은 origin=observed 만 있다. 장애 주입 기록(injected)은 시험 서버가 쓴다.
+"""
+from __future__ import annotations
+
+import json
+import threading
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from shared.contract import Event
+
+KST = timezone(timedelta(hours=9))
+
+
+def kst_iso(ts: datetime | None = None) -> str:
+    return (ts or datetime.now(KST)).astimezone(KST).isoformat(timespec="milliseconds")
+
+
+class Journal:
+    def __init__(self, root: Path, run_id: str, env: str, clock_now=None):
+        self.dir = root / run_id
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.run_id, self.env = run_id, env
+        self._now = clock_now or (lambda: datetime.now(KST))
+        self._seq = 0
+        self._lock = threading.Lock()
+        self._f = open(self.dir / "events.jsonl", "a", encoding="utf-8")
+        self.records: list[Event] = []          # 시험에서 바로 읽을 수 있게 메모리에도 보관
+
+    def write(self, kind: str, *, account: str = "", trade_id: str = "", leg: str = "", order_id: str = "",
+              client_id: str = "", event_ts: datetime | None = None, **payload: Any) -> Event:
+        with self._lock:
+            self._seq += 1
+            ev = Event(run_id=self.run_id, env=self.env, seq=self._seq, source="engine", kind=kind,
+                       recv_ts=kst_iso(self._now()), event_ts=kst_iso(event_ts) if event_ts else "",
+                       account=account, trade_id=trade_id, leg=leg, order_id=order_id, client_id=client_id,
+                       payload=payload)
+            self.records.append(ev)
+            self._f.write(ev.to_json() + "\n")
+            self._f.flush()
+            return ev
+
+    def close(self) -> None:
+        self._f.close()
+
+    def write_state(self, state: dict[str, Any]) -> None:
+        """엔진이 지금 아는 상태. 판정기는 엔진 코드를 쓰지 않고 이 파일을 읽는다."""
+        tmp = self.dir / "engine_state.json.tmp"
+        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        tmp.replace(self.dir / "engine_state.json")

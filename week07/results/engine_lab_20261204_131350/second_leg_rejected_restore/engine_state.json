@@ -1,0 +1,31 @@
+{
+  "ts": "2026-12-04T13:15:32.864+09:00",
+  "positions": [],
+  "orders": {
+    "O000001": {
+      "trade_id": "second_leg_rejected_restore-entry",
+      "leg": "leg1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "O000003": {
+      "trade_id": "second_leg_rejected_restore-entry",
+      "leg": "leg1-unwind1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "second_leg_rejected_restore-entry": "UNWOUND"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

@@ -1,0 +1,212 @@
+"""연결 규격 — 실행 엔진 · 시험 서버 · 판정기 · 관제 화면이 함께 쓰는 약속.
+
+이 파일이 바뀌면 두 사람이 같이 확인한다(shared/ 변경 규칙).
+값마다 근거를 주석으로 남긴다. 근거 자료: 4주차 모의 실행 7회(11/10~11/13)의 api_calls.csv ·
+pair_legs.csv · ws_orders.csv · ticks.csv, 4주차 코드, 공개 저장소 nh-futures-open-api 의
+tests/fixtures/nh/O1_K(국내 모의 통보 원본)와 backend/realtime/feeds.py.
+
+반환값의 의미가 핵심이다.
+  · place 의 성공(ACCEPTED)은 「주문 접수 확인」까지만. 체결은 통보·주문내역으로 따로 확인한다.
+  · cancel 의 성공(CANCEL_ACCEPTED)은 「취소 요청 응답」까지만. 최종 취소·체결 수량은 orders() 로 확정한다.
+  · 응답이 없으면 예외 대신 UNKNOWN 을 돌려준다. 재전송 여부는 엔진이 정한다(연결부는 절대 재전송하지 않음).
+  · client_id 는 로컬 추적용이다. NH 신규주문에는 이 값으로 중복을 막는 칸이 없으므로,
+    시험 서버도 client_id 로 중복 주문을 걸러내면 안 된다(핵심 문제를 가리게 됨).
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any, Callable, Iterable, Protocol
+
+SCHEMA_VERSION = "1"
+
+
+# ───────────────────────────── 상태값 ─────────────────────────────
+class PlaceStatus(str, Enum):
+    ACCEPTED = "ACCEPTED"      # 접수 확인 (주문번호 있음)
+    REJECTED = "REJECTED"      # 명시적 거절 (거절 코드·메시지 있음)
+    UNKNOWN = "UNKNOWN"        # 결과 불명 (응답 없음·연결 끊김). 서버에 주문이 있을 수도, 없을 수도 있음
+
+
+class CancelStatus(str, Enum):
+    CANCEL_ACCEPTED = "CANCEL_ACCEPTED"   # 취소 요청이 받아들여짐 (최종 취소 아님)
+    REJECTED = "REJECTED"
+    UNKNOWN = "UNKNOWN"
+
+
+class OrderState(str, Enum):
+    SENT = "SENT"
+    ACCEPTED = "ACCEPTED"
+    UNKNOWN = "UNKNOWN"
+    PARTIAL = "PARTIAL"
+    FILLED = "FILLED"
+    CANCEL_PENDING = "CANCEL_PENDING"
+    CANCELED = "CANCELED"
+    REJECTED = "REJECTED"
+
+
+class TradeState(str, Enum):
+    PENDING = "PENDING"
+    COMPLETE = "COMPLETE"      # 모든 다리 체결
+    ABORTED = "ABORTED"        # 아무것도 체결되지 않고 끝남 (노출 없음)
+    UNWOUND = "UNWOUND"        # 일부 체결 → 반대로 되돌려 노출 0 (자동 복구)
+    BROKEN = "BROKEN"          # 확인할 수 없거나 되돌리지 못함 → 신규 주문 차단 (안전한 중단)
+
+
+ENV_NH_DEMO = "nh_demo"
+ENV_LOCAL_TEST = "local_test"
+ORIGIN_OBSERVED = "observed"
+ORIGIN_INJECTED = "injected"
+
+
+# ───────────────────────────── 자료 형식 ─────────────────────────────
+@dataclass(frozen=True)
+class Order:
+    account: str               # "domestic" | "overseas"
+    symbol: str
+    side: str                  # "BUY" | "SELL"
+    qty: int
+    type: str = "MKT"          # "MKT" | "LMT"
+    price: float | None = None
+    client_id: str = ""        # 엔진이 붙이는 로컬 추적 번호
+
+
+@dataclass
+class Raw:
+    """원래 응답·예외 정보. 진단은 이 원본을 보고 한다."""
+    http_status: int | None = None
+    code: str = ""
+    message: str = ""
+    body: Any = None
+    exception: str = ""
+
+
+@dataclass
+class PlaceResult:
+    status: PlaceStatus
+    order_id: str = ""
+    raw: Raw = field(default_factory=Raw)
+    sent_ts: datetime | None = None
+    recv_ts: datetime | None = None
+
+
+@dataclass
+class CancelResult:
+    status: CancelStatus
+    raw: Raw = field(default_factory=Raw)
+    sent_ts: datetime | None = None
+    recv_ts: datetime | None = None
+
+
+@dataclass
+class OrderRow:
+    """주문내역 한 주문의 요약. 연결부가 체결번호로 중복을 제거해 누적 수량을 만든다
+    (국내 주문내역은 체결마다 줄이 따로 오고 exch_exec_no 로 묶음 — 4주차 nh_client.order_fills)."""
+    order_id: str
+    account: str
+    symbol: str
+    side: str
+    qty: int
+    filled: int
+    cancelled: int
+    avg_price: float
+    state: OrderState
+    exch_time: datetime | None   # 거래소 접수 시각 (국내는 초 단위 HHMMSS 로 옴)
+    reject_reason: str = ""
+
+
+@dataclass
+class Fill:
+    """실시간 체결 통보 한 건. 국내 O1: exec_qty=누적, per_exec_qty=이번(공개 저장소 O1_K 모의 기록).
+    해외는 실측 전까지 미확인 — tools/fill_probe_overseas.py 결과로 채운다."""
+    order_id: str
+    exec_no: str
+    fill_qty: int | None          # 이번 체결량
+    cum_qty: int | None           # 누적 체결량
+    price: float
+    event_ts: datetime | None
+    recv_ts: datetime
+    state_code: str = ""          # 원래 상태 코드 (국내: 1접수·3확인·4부분·6체결·8자동취소·9거부)
+    error_code: str = ""
+
+
+class Connection(Protocol):
+    """계좌 하나(국내 또는 해외)의 연결. 실제 NH 연결과 로컬 시험 연결이 같은 모양이어야 한다.
+    연결 대상은 실행을 시작할 때 고정하고 실행 도중 바꾸지 않는다."""
+    env: str        # ENV_NH_DEMO | ENV_LOCAL_TEST
+    account: str
+
+    def place(self, order: Order, timeout_s: float) -> PlaceResult: ...
+    def cancel(self, order: Order, order_id: str, qty: int, timeout_s: float) -> CancelResult: ...
+    def orders(self, since: datetime | None = None) -> list[OrderRow]: ...
+    def balance(self) -> dict[str, int]: ...          # 종목 → 순포지션(매수 +, 매도 −)
+    def subscribe_quotes(self, symbols: Iterable[str], cb: Callable[[str, float, datetime], None]) -> None: ...
+    def subscribe_orders(self, cb: Callable[[Fill], None]) -> None: ...
+
+
+# ───────────────────────────── 규칙 값과 근거 ─────────────────────────────
+@dataclass(frozen=True)
+class Rules:
+    # 주문 응답 대기. 4주차 주문 API 응답 최대 615ms(105건), 정상 REST 응답 전체 최대 2,096ms → 0.5초 단위 올림.
+    place_timeout_s: float = 2.5
+    # UNKNOWN 첫 조회. 전송→접수 통보 최대 854ms(86건 모두) + 주문내역 조회 응답 p99 643ms ≈ 1.5초.
+    first_query_s: float = 1.5
+    # 이후 조회 간격. 4주차 REST 대체 조회 간격, 주문내역 조회 오류 0건(18건 — 모의 실행에서 재확인).
+    query_interval_s: float = 1.0
+    # 해소 한도(전송 기준). 전략마다 exposure_time_limit() 로 계산. 삼성·하이닉스 페어 = 12초.
+    resolve_limit_s: float = 12.0
+    # 매칭 시간 창 아래쪽 여유. PC 시계가 거래소보다 최대 0.53초 앞섬(4주차 실측) + 거래소 시각 초 단위 절사 최대 1초
+    # = 1.53초 → 2초. (수신−거래소 체결 시각 차 최대 +1.6초 관측과도 맞음. 1초로 두면 경계에서 놓침 — 시험으로 확인)
+    match_before_s: float = 2.0
+    # 체결 대기(접수 후 체결까지). 4주차 leg_timeout 8초를 이어 씀 — 시장가 체결 확인 최대 1,089ms.
+    fill_timeout_s: float = 8.0
+    # 되돌리기 재시도 횟수. 4주차 청산 미완료 재시도 3회를 이어 씀.
+    unwind_retries: int = 3
+
+
+def exposure_time_limit(moves_by_horizon: dict[float, list[float]], loss_budget: float,
+                        prob: float = 0.01) -> float:
+    """한 다리만 들고 있어도 되는 최대 시간(초).
+
+    moves_by_horizon: 보유 시간(초) → 그 시간 동안의 원화 손익 변동 절댓값 표본
+                      (|가격 변화| × 승수 × 수량, 체결 기록에서 계산)
+    loss_budget:      금액 손절 − 되돌림 비용 (페어: 15만원 − 삼성 실측 1틱 5만원 = 10만원)
+    결과: 손실이 loss_budget 이상일 확률이 prob 이상이 되기 직전의 보유 시간.
+    페어 실측(11/11~11/13 삼성 10계약): 12초 0.85% · 13초 1.05% → 12초.
+    """
+    ok = 0.0
+    for h in sorted(moves_by_horizon):
+        xs = moves_by_horizon[h]
+        if not xs:
+            continue
+        share = sum(1 for x in xs if x >= loss_budget) / len(xs)
+        if share >= prob:
+            break
+        ok = h
+    return ok if ok > 0 else math.nan
+
+
+# ───────────────────────────── 기록 형식 (JSONL) ─────────────────────────────
+@dataclass
+class Event:
+    run_id: str
+    env: str
+    seq: int
+    source: str                    # engine | server | nh
+    kind: str                      # request | response | fill | state | risk | scenario
+    recv_ts: str                   # 우리가 받은(또는 기록한) 시각, 한국시간 ms
+    origin: str = ORIGIN_OBSERVED  # observed | injected (injected 는 판정기·보고서만 읽음)
+    event_ts: str = ""             # 서버·거래소가 준 사건 시각이 있으면
+    account: str = ""
+    trade_id: str = ""
+    leg: str = ""
+    order_id: str = ""
+    client_id: str = ""
+    payload: dict[str, Any] = field(default_factory=dict)
+    schema_version: str = SCHEMA_VERSION
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), ensure_ascii=False, default=str)

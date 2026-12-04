@@ -1,0 +1,186 @@
+"""실행 엔진 단위 시험 — 키 없이, 가상 시계로 몇 초 안에 끝난다.
+
+    python -m unittest discover tests
+"""
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import tempfile
+import unittest
+from datetime import timedelta
+from pathlib import Path
+
+from engine.executor import Executor, Leg, TradeIntent
+from engine.journal import Journal
+from shared.contract import ENV_NH_DEMO, Order, OrderState, Rules, TradeState, exposure_time_limit
+from tests.fakes import FakeClock, FakeConnection
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.clock = FakeClock()
+        self.dom = FakeConnection("domestic", self.clock)
+        self.ovs = FakeConnection("overseas", self.clock)
+        self.j = Journal(self.tmp, "run_test", "local_test", clock_now=self.clock.now)
+        self.ex = Executor({"domestic": self.dom, "overseas": self.ovs}, self.j, Rules(), self.clock)
+        self.ex.sync_from_balance()
+
+    def tearDown(self):
+        self.j.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def pair(self, tid="T1", qty_s=10, qty_h=1):
+        # 실행 전략: 거래가 얇은 하이닉스 먼저
+        return TradeIntent(tid, [Leg("H", Order("domestic", "HYNIX", "SELL", qty_h)),
+                                 Leg("S", Order("domestic", "SAMSUNG", "BUY", qty_s))])
+
+    def kinds(self, action):
+        return [e for e in self.j.records if e.payload.get("action") == action]
+
+
+class NormalCases(Base):
+    def test_two_legs_complete(self):
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(self.ex.positions, {("domestic", "HYNIX"): -1, ("domestic", "SAMSUNG"): 10})
+        self.assertTrue(all(r.confirm == "ws" for r in res.legs))
+        state = json.loads((self.tmp / "run_test" / "engine_state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["trades"]["T1"], "COMPLETE")
+        self.assertFalse(state["blocked"])
+
+    def test_three_legs_two_accounts(self):
+        intent = TradeIntent("T2", [Leg("MKU", Order("overseas", "MKUZ26", "BUY", 1)),
+                                    Leg("USD", Order("domestic", "USDF", "SELL", 2)),
+                                    Leg("HEDGE", Order("domestic", "K200", "BUY", 1))])
+        res = self.ex.execute(intent)
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(self.ex.positions[("overseas", "MKUZ26")], 1)
+        self.assertEqual(self.ex.positions[("domestic", "USDF")], -2)
+
+    def test_rest_confirm_when_no_notifications(self):
+        self.dom.notify = False
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertTrue(all(r.confirm == "rest" for r in res.legs))
+
+    def test_duplicate_notifications_not_double_counted(self):
+        self.dom.duplicate_notify = True
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        fills = [e for e in self.j.records if e.kind == "fill"]
+        self.assertTrue(any(e.payload["duplicate"] for e in fills))
+        self.assertEqual(max(e.payload["engine_cum"] for e in fills if e.order_id == res.legs[1].order_id), 10)
+
+    def test_mixed_environments_refused(self):
+        other = FakeConnection("overseas", self.clock, env=ENV_NH_DEMO)
+        with self.assertRaises(ValueError):
+            Executor({"domestic": self.dom, "overseas": other}, self.j, Rules(), self.clock)
+
+
+class Scenario1ResponseLost(Base):
+    """① 접수 후 응답 유실: 서버엔 주문이 있고 응답만 사라짐."""
+
+    def test_found_in_order_history_without_resend(self):
+        self.dom.drop_response_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(self.dom.place_calls, 2)              # 재전송 없음 (다리 두 개 = 두 번)
+        self.assertEqual(len(self.dom.ledger), 2)              # 중복 주문 0
+        self.assertEqual(len(self.kinds("unknown_query")), 1)  # 1.5초 첫 조회에서 찾음
+
+    def test_boundary_second_still_found(self):
+        # 거래소 시각이 전송보다 0.6초 앞서 찍히고 초 단위로 잘림 → 4주차 규칙(전송한 초 이후만)은 놓침
+        self.clock.t = self.clock.t.replace(microsecond=300_000)
+        self.dom.exch_time_shift_s = -0.6
+        self.dom.drop_response_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(len(self.dom.ledger), 2)
+
+    def test_ambiguous_candidates_stop_safely(self):
+        self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1), filled=1)   # 같은 조건의 다른 주문
+        self.dom.drop_response_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertTrue(self.ex.blocked)
+        self.assertEqual(self.dom.place_calls, 1)              # 추측도 재전송도 안 함
+        self.assertEqual(len(self.kinds("unknown_ambiguous")), 1)
+
+    def test_lost_before_accept_stops_at_limit(self):
+        self.dom.lose_before_accept_next = 1
+        t0 = self.clock.now()
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertEqual(res.legs[0].state, OrderState.UNKNOWN)
+        self.assertEqual(len(self.dom.ledger), 0)              # 재전송 없음
+        waited = (self.clock.now() - t0).total_seconds()
+        self.assertAlmostEqual(waited, 12.0, delta=0.2)        # 해소 한도 = 전송 후 12초
+        self.assertEqual(len(self.kinds("unknown_query")), 12)  # 1.5, 2.5 … 11.5초 11번 + 한도 12초에 마지막 1번
+
+    def test_blocked_engine_refuses_next_trade(self):
+        self.dom.lose_before_accept_next = 1
+        self.ex.execute(self.pair("T1"))
+        calls = self.dom.place_calls
+        res = self.ex.execute(self.pair("T2"))
+        self.assertEqual(res.state, TradeState.ABORTED)
+        self.assertEqual(self.dom.place_calls, calls)          # 주문이 나가지 않음
+
+
+class Scenario2FillBeforeCancel(Base):
+    """② 취소 직전 체결: 체결 대기 초과 → 취소 요청 → 그 직전에 체결됨."""
+
+    def test_final_quantity_read_after_cancel(self):
+        self.dom.fill_mode = {"SAMSUNG": "fill_on_cancel"}
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(res.legs[1].state, OrderState.FILLED)
+        self.assertEqual(self.ex.positions[("domestic", "SAMSUNG")], 10)
+        self.assertEqual(self.dom.balance()["SAMSUNG"], 10)    # 엔진 = 서버 원장
+
+
+class Scenario3SecondLegRejected(Base):
+    """③ 두 번째 다리 거절: 첫 다리를 되돌린다."""
+
+    def test_first_leg_unwound(self):
+        self.dom.reject_symbols = {"SAMSUNG"}
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.UNWOUND)
+        self.assertEqual(res.legs[1].state, OrderState.REJECTED)
+        self.assertEqual(len(res.unwinds), 1)
+        self.assertEqual(self.ex.positions.get(("domestic", "HYNIX"), 0), 0)
+        self.assertEqual(self.dom.balance().get("HYNIX", 0), 0)
+        self.assertFalse(self.ex.blocked)
+
+    def test_first_leg_rejected_aborts(self):
+        self.dom.reject_symbols = {"HYNIX"}
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.ABORTED)
+        self.assertEqual(self.dom.place_calls, 1)
+
+    def test_unwind_unknown_stops_safely(self):
+        self.dom.reject_symbols = {"SAMSUNG"}
+        orig = self.dom.place
+
+        def place(order, timeout_s):        # 되돌리는 주문은 서버에 닿지 않음
+            if order.symbol == "HYNIX" and order.side == "BUY":
+                self.dom.lose_before_accept_next = 1
+            return orig(order, timeout_s)
+        self.dom.place = place
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertTrue(self.ex.blocked)
+
+
+class Rule(unittest.TestCase):
+    def test_exposure_time_limit(self):
+        moves = {10: [50_000] * 991 + [100_000] * 9, 12: [50_000] * 992 + [100_000] * 8,
+                 13: [50_000] * 989 + [100_000] * 11}
+        self.assertEqual(exposure_time_limit(moves, 100_000, 0.01), 12)
+        self.assertTrue(math.isnan(exposure_time_limit({1: [200_000]}, 100_000)))
+
+
+if __name__ == "__main__":
+    unittest.main()
