@@ -3,12 +3,13 @@
 실제 NH 에는 접속하지 않는다. 시험마다 서버가 만든 가짜 키(LAB_...)만 쓴다.
 판정은 엔진이 아니라 시험 서버의 원장·판정기가 한다(엔진은 서버 원장을 읽지 않음).
 
-    # 서버를 따로 켜 둔 경우 (README 4절, 터미널 A)
+    # week07/trading_engine 폴더에서 실행
+    # 시험 서버를 따로 켜 둔 경우 (week07/recovery_lab 에서 python -m backend.app --port 8800)
     python -m tools.run_lab_case --lab http://127.0.0.1:8800 --case all
-    # 이 스크립트가 서버를 직접 띄우는 경우
+    # 이 스크립트가 week07/recovery_lab 의 시험 서버를 직접 띄우는 경우
     python -m tools.run_lab_case --spawn --case all
 
-결과: results/engine_lab_<시각>/<사례>/ 에 engine events.jsonl · engine_state.json · lab_report.json · summary.json
+결과: trading_engine/results/engine_lab_<시각>/<사례>/ 에 engine events.jsonl · engine_state.json · lab_report.json · summary.json
       그리고 results/engine_lab_<시각>/summary.json (사례별 판정 모음)
 """
 from __future__ import annotations
@@ -24,7 +25,8 @@ from pathlib import Path
 
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]          # week07/trading_engine
+LAB_ROOT = ROOT.parent / "recovery_lab"              # 팀원의 시험 서버 (week07/recovery_lab)
 sys.path.insert(0, str(ROOT))
 
 from engine.executor import Executor, Leg, TradeIntent  # noqa: E402
@@ -61,6 +63,7 @@ def lab_input(case_id: str) -> dict:
 
 def spawn_lab(workdir: Path) -> tuple[str, object, threading.Thread]:
     import uvicorn
+    sys.path.insert(0, str(LAB_ROOT))
     from backend.app.main import create_app
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))

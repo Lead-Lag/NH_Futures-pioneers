@@ -1,4 +1,4 @@
-"""8주차 계획 일정표 그림. 사용: python tools/fig_plan.py figures/plan_week08.png"""
+"""8주차 계획 일정표 그림. 사용: python tools/fig_plan.py ../figures/plan_week08.png  (week07/trading_engine 에서)"""
 import sys
 from datetime import date, timedelta
 import matplotlib

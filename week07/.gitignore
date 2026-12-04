@@ -3,15 +3,16 @@
 __pycache__/
 .pytest_cache/
 *.pyc
-frontend/node_modules/
-frontend/dist/
-results/*
-!results/.gitkeep
-!results/verification/
+**/frontend/node_modules/
+**/frontend/dist/
+# 결과 폴더는 하위 폴더(recovery_lab · trading_engine)에 있으므로 ** 로 맞춘다
+**/results/*
+!**/results/.gitkeep
+!**/results/verification/
 test.config.json
 test.local.json
 *.sqlite*
 *.token_cache.json
-!results/engine_lab_*/
-!results/overseas_probe_*/
+!**/results/engine_lab_*/
+!**/results/overseas_probe_*/
 .token_cache*

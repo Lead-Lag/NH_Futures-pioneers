@@ -52,7 +52,7 @@ def local_lab(tmp_path_factory):
 
 @pytest.mark.parametrize("case_id", ["normal_round_trip", "accepted_response_lost", "cancel_fill_race", "second_leg_rejected_restore"])
 def test_unmodified_week04_smoke(local_lab, tmp_path, case_id):
-    source = Path(os.getenv("LEADLAG_WEEK04_DIR", Path(__file__).resolve().parents[2] / "week04"))
+    source = Path(os.getenv("LEADLAG_WEEK04_DIR", Path(__file__).resolve().parents[3] / "week04"))
     if not (source / "run_pair.py").exists():
         pytest.skip("같은 저장소의 week04가 없으면 LEADLAG_WEEK04_DIR을 지정하세요.")
     work = tmp_path / "target"

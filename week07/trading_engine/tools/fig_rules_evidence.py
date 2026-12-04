@@ -1,4 +1,4 @@
-"""연결 규격 시간 규칙의 근거 그림. 사용: python tools/fig_rules_evidence.py ../week04/results figures/rules_evidence.png
+"""연결 규격 시간 규칙의 근거 그림. 사용: python tools/fig_rules_evidence.py ../../week04/results ../figures/rules_evidence.png  (week07/trading_engine 에서)
 4주차 모의 실행 기록(week04/results/pair_paper_2026111*)으로 만듭니다."""
 import csv, glob, sys, random
 from datetime import datetime
