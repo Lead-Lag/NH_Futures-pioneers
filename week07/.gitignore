@@ -1,0 +1,14 @@
+# 실제 인증정보를 넣지 않는 도구지만, 내려받은 실행 설정과 로컬 DB는 공유하지 않습니다.
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+results/*
+!results/.gitkeep
+!results/verification/
+test.config.json
+test.local.json
+*.sqlite*
+*.token_cache.json
