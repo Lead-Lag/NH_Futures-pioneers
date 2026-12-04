@@ -22,7 +22,7 @@ week07 서버: NH처럼 요청을 받고 가상 주문·체결·잔고·장애�
 
 ## 2. GitHub에서 받기
 
-구현 브랜치는 **`week07/order-fault-lab`**입니다. `main`에서 단순히 `git pull`하면 이 브랜치의 파일이 내려오지 않을 수 있습니다.
+week07은 **`main`** 브랜치에 통합되어 있습니다. 아래 명령은 `main` 기준입니다.
 
 ### 처음 내려받는 경우
 
@@ -30,7 +30,7 @@ PowerShell을 열고 실행합니다.
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\GitHub"
-git clone --branch week07/order-fault-lab https://github.com/Lead-Lag/NH_Futures-pioneers.git
+git clone --branch main https://github.com/Lead-Lag/NH_Futures-pioneers.git
 Set-Location .\NH_Futures-pioneers\week07
 ```
 
@@ -42,13 +42,12 @@ Set-Location .\NH_Futures-pioneers\week07
 Set-Location "$env:USERPROFILE\Documents\GitHub\NH_Futures-pioneers"
 git status --short
 git fetch origin
-# 이 브랜치를 처음 받는 경우에만 실행
-git switch --track origin/week07/order-fault-lab
-git pull --ff-only origin week07/order-fault-lab
+git switch main
+git pull --ff-only origin main
 Set-Location .\week07
 ```
 
-로컬 브랜치가 이미 있으면 `git switch week07/order-fault-lab`을 사용합니다. 기존 수정 때문에 전환이 거절되면 수정 내용을 지우지 말고 보존한 뒤 진행하거나, 별도 폴더에 복제하세요.
+기존 수정 때문에 브랜치 전환이나 업데이트가 거절되면 수정 내용을 지우지 말고 보존한 뒤 진행하거나, 별도 폴더에 복제하세요.
 
 VSCode에서는 **저장소 전체 폴더**를 여는 편이 편합니다. 탐색기에서 `week07/README.md`, `week07/backend`, `week07/frontend`, `week04/run_pair.py`를 함께 볼 수 있습니다.
 
