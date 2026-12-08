@@ -1,0 +1,52 @@
+{
+  "ts": "2026-12-08T10:16:57.460+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:O000001": {
+      "trade_id": "accepted_late_visible-entry",
+      "leg": "leg1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000002": {
+      "trade_id": "accepted_late_visible-entry",
+      "leg": "leg2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000003": {
+      "trade_id": "accepted_late_visible-exit",
+      "leg": "exit1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000004": {
+      "trade_id": "accepted_late_visible-exit",
+      "leg": "exit2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "accepted_late_visible-entry": "COMPLETE",
+    "accepted_late_visible-exit": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

@@ -17,3 +17,4 @@ test.local.json
 !**/results/overseas_probe_*/
 .token_cache*
 !**/results/live_*/
+!**/results/compare_*/

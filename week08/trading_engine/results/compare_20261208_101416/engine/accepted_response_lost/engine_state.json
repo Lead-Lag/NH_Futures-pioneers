@@ -1,0 +1,52 @@
+{
+  "ts": "2026-12-08T10:15:53.541+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:O000001": {
+      "trade_id": "accepted_response_lost-entry",
+      "leg": "leg1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000002": {
+      "trade_id": "accepted_response_lost-entry",
+      "leg": "leg2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000003": {
+      "trade_id": "accepted_response_lost-exit",
+      "leg": "exit1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000004": {
+      "trade_id": "accepted_response_lost-exit",
+      "leg": "exit2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "accepted_response_lost-entry": "COMPLETE",
+    "accepted_response_lost-exit": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

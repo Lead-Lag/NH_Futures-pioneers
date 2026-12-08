@@ -34,7 +34,8 @@ from engine.journal import KST, Journal  # noqa: E402
 from engine.nh_domestic import NHDomesticConnection  # noqa: E402
 from shared.contract import ENV_LOCAL_TEST, Order, Rules, TradeState  # noqa: E402
 
-CASES = ["normal_round_trip", "accepted_response_lost", "cancel_fill_race", "second_leg_rejected_restore"]
+CASES = ["normal_round_trip", "accepted_response_lost", "accepted_late_visible", "cancel_fill_race",
+         "second_leg_rejected_restore"]
 RULES = Rules()
 
 # 시험 입력 — 팀원 README 5절 예제값과 같다(가상 고정 가격, 실제 시세 아님).
@@ -49,13 +50,14 @@ INTENTS = [{"symbol": "A506C000", "side": "SELL", "quantity": 1},
            {"symbol": "A116C000", "side": "BUY", "quantity": 1}]
 
 
-def lab_input(case_id: str) -> dict:
+def lab_input(case_id: str, response_delay_s: float | None = None) -> dict:
     return {
         "case_id": case_id, "title": f"새 실행 엔진 {case_id}",
         # 관찰 30초: 해소 한도 12초 + 체결 대기 8초 + 청산 여유. 장애 사례는 첫 장애부터 잰다.
         "observation_seconds": 30, "activation_timeout_seconds": 120,
         # 서버가 응답을 늦출 기준 = 엔진의 주문 응답 대기(규격 2.5초). 지연은 그보다 길게.
-        "client_timeout_seconds": RULES.place_timeout_s, "response_delay_seconds": RULES.place_timeout_s + 1.5,
+        "client_timeout_seconds": RULES.place_timeout_s,
+        "response_delay_seconds": response_delay_s or RULES.place_timeout_s + 1.5,
         "target_intent_index": 1 if case_id in {"cancel_fill_race", "second_leg_rejected_restore"} else 0,
         "goal": "restore_initial", "instruments": INSTRUMENTS, "intents": INTENTS,
     }
@@ -81,10 +83,10 @@ def spawn_lab(workdir: Path) -> tuple[str, object, threading.Thread]:
     raise RuntimeError("시험 서버가 시작하지 못했습니다")
 
 
-def run_case(lab: str, case_id: str, out: Path) -> dict:
+def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None = None) -> dict:
     http = requests.Session()
     http.trust_env = False
-    created = http.post(lab + "/api/runs", json=lab_input(case_id), timeout=10)
+    created = http.post(lab + "/api/runs", json=lab_input(case_id, response_delay_s), timeout=10)
     created.raise_for_status()
     run_id = created.json()["id"]
     http.post(f"{lab}/api/runs/{run_id}/arm", timeout=10).raise_for_status()

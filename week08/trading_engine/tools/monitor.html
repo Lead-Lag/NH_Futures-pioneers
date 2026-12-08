@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadLag 실행 엔진 관제</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --line: #e3e6ea; --ink: #1b1f24; --ink2: #5b6470; --ink3: #8a929c;
+    --accent: #2f6fde;
+    --good: #1f8a4c; --good-bg: #e7f5ec; --warn: #a86400; --warn-bg: #fff4de;
+    --bad: #c4321e; --bad-bg: #fdecea; --info: #2f6fde; --info-bg: #e8f0fd; --mute-bg: #eef0f3;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --surface: #1a1e24; --line: #2b313a; --ink: #e8eaed; --ink2: #a7aeb8; --ink3: #7a828d;
+      --accent: #6aa0ff;
+      --good: #5cc98b; --good-bg: #16301f; --warn: #f0b250; --warn-bg: #33270f;
+      --bad: #ff7a66; --bad-bg: #3a1a16; --info: #6aa0ff; --info-bg: #17253d; --mute-bg: #232830;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px;
+           background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 700; }
+  header .grow { flex: 1; }
+  select, label { font: inherit; color: var(--ink); }
+  select { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; max-width: 420px; }
+  .muted { color: var(--ink2); } .small { font-size: 12px; } .mono { font-family: var(--mono); }
+  main { padding: 20px 24px 40px; max-width: 1400px; margin: 0 auto; }
+  .banner { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px;
+            font-weight: 600; margin-bottom: 16px; }
+  .banner.ok { background: var(--good-bg); color: var(--good); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .banner.idle { background: var(--mute-bg); color: var(--ink2); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--ink2); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .muted { font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 600; color: var(--ink2); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .timeline td:nth-child(-n+4) { white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px;
+          font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .c-good { background: var(--good-bg); color: var(--good); } .c-bad { background: var(--bad-bg); color: var(--bad); }
+  .c-warn { background: var(--warn-bg); color: var(--warn); } .c-info { background: var(--info-bg); color: var(--info); }
+  .c-mute { background: var(--mute-bg); color: var(--ink2); }
+  .trade { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  .trade-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .trade-head .id { font-family: var(--mono); font-size: 12px; color: var(--ink2); }
+  .trade-head .msg { color: var(--ink2); font-size: 12px; }
+  .side-BUY { color: var(--bad); font-weight: 600; } .side-SELL { color: var(--info); font-weight: 600; }
+  .timeline { max-height: 520px; overflow: auto; }
+  .timeline td { font-size: 13px; }
+  .alert { padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; background: var(--warn-bg); color: var(--warn); font-size: 13px; }
+  .alert.bad { background: var(--bad-bg); color: var(--bad); }
+  .empty { color: var(--ink3); font-size: 13px; padding: 6px 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); display: inline-block; }
+  .dot.stale { background: var(--ink3); }
+</style>
+</head>
+<body>
+<header>
+  <h1>LeadLag 실행 엔진 관제</h1>
+  <select id="run" aria-label="실행 기록 선택"></select>
+  <label class="small"><input type="checkbox" id="follow" checked> 새 실행 자동 따라가기</label>
+  <span class="grow"></span>
+  <span id="env" class="chip c-mute"></span>
+  <span class="small muted"><span id="dot" class="dot stale"></span> <span id="updated">연결 중…</span></span>
+</header>
+<main>
+  <div id="banner" class="banner idle">기록을 기다리는 중</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>거래 <span class="muted small">다리별 진행 — 앞에 쓴 다리부터 전송</span></h2><div id="trades"></div></div>
+      <div class="card"><h2>사건 시간표 <span class="muted small">최신이 위</span></h2><div class="timeline"><table><thead><tr><th>시각</th><th>종류</th><th>계좌</th><th>다리 / 주문</th><th>내용</th></tr></thead><tbody id="events"></tbody></table></div></div>
+    </div>
+    <div>
+      <div class="card"><h2>위험 알림</h2><div id="alerts"></div></div>
+      <div class="card"><h2>계좌별 잔고 대조 <span class="muted small">거래 끝날 때마다 엔진 기록 vs 실제 잔고</span></h2><div id="recon"></div></div>
+      <div class="card"><h2>API 호출 <span class="muted small">실행이 끝나면 표시</span></h2><div id="api"></div></div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STS = { "1": "접수", "3": "확인", "4": "부분체결", "6": "체결", "8": "자동취소", "9": "거부" };
+const TRADE = {
+  PENDING: ["진행 중", "c-info", "⏳"], COMPLETE: ["완료", "c-good", "✓"], ABORTED: ["체결 없이 종료", "c-mute", "–"],
+  UNWOUND: ["자동 복구(되돌림)", "c-warn", "↺"], BROKEN: ["안전한 중단", "c-bad", "■"],
+};
+const ORDER = {
+  SENT: ["전송", "c-info"], ACCEPTED: ["접수", "c-info"], UNKNOWN: ["결과 모름", "c-warn"], PARTIAL: ["부분 체결", "c-warn"],
+  FILLED: ["체결", "c-good"], CANCEL_PENDING: ["취소 중", "c-warn"], CANCELED: ["취소", "c-mute"], REJECTED: ["거부", "c-bad"],
+};
+const ACCT = { domestic: "국내", overseas: "해외" };
+let runId = null, since = 0, events = [], state = null, summary = null, lastOk = 0;
+
+function chip([label, cls, icon]) { return `<span class="chip ${cls}">${icon ? esc(icon) + " " : ""}${esc(label)}</span>`; }
+function hms(ts) { return ts ? ts.slice(11, 23) : ""; }
+
+function model() {
+  const trades = new Map(), orderLeg = new Map(), recon = new Map(), alerts = [];
+  for (const e of events) {
+    const p = e.payload || {};
+    if (e.kind === "state" && p.trade_state) {
+      let t = trades.get(e.trade_id);
+      if (!t) { t = { id: e.trade_id, purpose: p.purpose, state: "PENDING", legs: new Map(), started: e.recv_ts }; trades.set(e.trade_id, t); }
+      if (p.trade_state === "PENDING") {
+        for (const l of p.legs || []) t.legs.set(l.leg, { ...l, state: "SENT", filled: 0, order_id: "", confirm: "" });
+      } else {
+        t.state = p.trade_state; t.message = p.message; t.one_leg_ms = p.one_leg_ms; t.ended = e.recv_ts;
+        for (const l of p.legs || []) Object.assign(t.legs.get(l.leg) || {}, l);
+        if (p.trade_state === "BROKEN") alerts.push({ bad: true, ts: e.recv_ts, text: `거래 ${e.trade_id}: 안전한 중단 — ${p.message || ""}` });
+        if (p.trade_state === "UNWOUND") alerts.push({ ts: e.recv_ts, text: `거래 ${e.trade_id}: 일부 체결 후 되돌림 — ${p.message || ""}` });
+      }
+    } else if (e.kind === "state" && p.action === "reconcile") {
+      recon.set(`${e.account}|${p.symbol}`, { account: e.account, symbol: p.symbol, engine: p.engine, balance: p.balance, match: p.match, ts: e.recv_ts });
+      if (!p.match) alerts.push({ bad: true, ts: e.recv_ts, text: `${ACCT[e.account] || e.account} ${p.symbol} 잔고 불일치: 엔진 ${p.engine} / 계좌 ${p.balance}` });
+    } else if (e.kind === "response" && p.action === "place") {
+      const t = trades.get(e.trade_id), l = t && t.legs.get(e.leg);
+      if (l) { l.order_id = e.order_id || l.order_id; l.state = p.status === "ACCEPTED" ? "ACCEPTED" : p.status; }
+      if (e.order_id) orderLeg.set(`${e.account}|${e.order_id}`, l);
+      if (p.status === "UNKNOWN") alerts.push({ ts: e.recv_ts, text: `${e.leg}: 주문 응답 없음 → 재전송하지 않고 주문내역에서 찾는 중` });
+      if (p.status === "REJECTED") alerts.push({ ts: e.recv_ts, text: `${e.leg}: 주문 거부 ${p.raw?.code || ""} ${p.raw?.message || ""}` });
+    } else if (e.kind === "fill") {
+      const l = orderLeg.get(`${e.account}|${e.order_id}`);
+      if (l && p.engine_cum != null) { l.filled = Math.max(l.filled || 0, p.engine_cum); if (l.filled >= l.qty) l.state = "FILLED"; }
+    } else if (e.kind === "risk" && p.action === "unknown_query") {
+      if ((p.candidates || []).length === 1) alerts.push({ ts: e.recv_ts, text: `${e.leg}: 응답 없던 주문을 ${p.attempt}회차 조회에서 찾음 (#${p.candidates[0]}) — 재전송 없이 이어서 진행` });
+    } else if (e.kind === "risk") {
+      alerts.push({ bad: p.action === "block_new_orders" || p.action === "unknown_ambiguous", ts: e.recv_ts,
+                    text: `${e.leg || e.trade_id || ""} ${riskText(p)}` });
+    }
+  }
+  return { trades: [...trades.values()].reverse(), recon: [...recon.values()], alerts: alerts.reverse() };
+}
+
+function riskText(p) {
+  const m = { block_new_orders: "신규 주문 차단", unknown_ambiguous: "내 주문으로 보이는 것이 여럿 — 고르지 않고 중단",
+              orders_query_error: "주문내역 조회 오류",
+              refuse: "차단 상태라 새 거래 거부", unknown_query_error: "주문내역 조회 오류", balance_error: "잔고 조회 오류" };
+  if (p.action === "unknown_query") {
+    const c = p.candidates || [];
+    return `응답 없는 주문 찾기 ${p.attempt}회차 — ${c.length === 0 ? "아직 안 보임" : c.length === 1 ? "주문 #" + c[0] + " 확정" : "후보 " + c.length + "개"}`;
+  }
+  return `${m[p.action] || p.action}${p.reason ? " — " + p.reason : ""}${p.candidates?.length ? " (후보 " + p.candidates.join(", ") + ")" : ""}`;
+}
+
+function eventText(e) {
+  const p = e.payload || {};
+  if (e.kind === "request") return p.action === "place" ? `주문 전송 ${esc(p.symbol)} <span class="side-${p.side}">${p.side === "BUY" ? "매수" : "매도"}</span> ${p.qty}` : `취소 요청 ${p.qty}계약`;
+  if (e.kind === "response") return `${p.action === "place" ? "주문" : "취소"} 응답 ${chip(ORDER[p.status] || [p.status, "c-mute"])}${p.raw?.code ? " " + esc(p.raw.code) : ""}${p.raw?.exception ? " " + esc(p.raw.exception) : ""}`;
+  if (e.kind === "fill") return p.fill_qty ? `체결 통보 ${p.fill_qty}계약 @ ${Number(p.price).toLocaleString()} (누적 ${p.engine_cum})${p.duplicate ? " · 중복 무시" : ""}` : `${STS[p.state_code] || p.state_code} 통보${p.error_code ? " · 오류 " + esc(p.error_code) : ""}`;
+  if (e.kind === "state" && p.action === "reconcile") return `잔고 대조 ${esc(p.symbol)}: 엔진 ${p.engine} / 계좌 ${p.balance} ${p.match ? "✓" : "✗ 불일치"}`;
+  if (e.kind === "state" && p.trade_state) return `거래 ${chip(TRADE[p.trade_state] || [p.trade_state, "c-mute"])} ${esc(p.message || p.purpose || "")}${p.one_leg_ms != null ? ` · 한쪽 노출 ${p.one_leg_ms}ms` : ""}`;
+  if (e.kind === "state") return esc(p.action || "");
+  if (e.kind === "risk") return esc(riskText(p));
+  return esc(JSON.stringify(p).slice(0, 120));
+}
+
+const KIND = { request: ["전송", "c-info"], response: ["응답", "c-mute"], fill: ["통보", "c-mute"], state: ["상태", "c-mute"], risk: ["위험", "c-warn"] };
+
+function render() {
+  const m = model();
+  const blocked = state?.blocked;
+  const b = $("banner");
+  if (!events.length) { b.className = "banner idle"; b.textContent = "기록을 기다리는 중"; }
+  else if (blocked) { b.className = "banner bad"; b.innerHTML = `■ 신규 주문 차단 — ${esc(state.blocked_reason || "")}`; }
+  else { b.className = "banner ok"; b.textContent = "✓ 엔진 정상 — 신규 주문 가능"; }
+  $("env").textContent = events[0]?.env === "nh_demo" ? "실제 NH 모의서버" : events[0]?.env === "local_test" ? "로컬 시험 서버" : "";
+
+  const ts = m.trades;
+  const done = (s) => ts.filter((t) => t.state === s).length;
+  const legs = ts.flatMap((t) => [...t.legs.values()]);
+  const oneLeg = ts.map((t) => t.one_leg_ms).filter((v) => v != null);
+  const kpi = (v, l) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  $("kpis").innerHTML = kpi(ts.length, "거래") + kpi(`${done("COMPLETE")} / ${done("UNWOUND")} / ${done("BROKEN")}`, "완료 / 자동 복구 / 안전한 중단")
+    + kpi(legs.length, "주문 다리") + kpi(oneLeg.length ? Math.max(...oneLeg) + "ms" : "–", "최대 한쪽 노출 시간")
+    + kpi(m.recon.length ? `${m.recon.filter((r) => r.match).length}/${m.recon.length}` : "–", "잔고 대조 일치");
+
+  $("trades").innerHTML = ts.length ? ts.map((t) => `
+    <div class="trade"><div class="trade-head">${chip(TRADE[t.state] || [t.state, "c-mute"])}
+      <strong>${esc(t.purpose || "")}</strong><span class="id">${esc(t.id)}</span>
+      ${t.one_leg_ms != null ? `<span class="small muted">한쪽 노출 ${t.one_leg_ms}ms</span>` : ""}
+      <span class="msg">${esc(t.message || "")}</span></div>
+      <table><thead><tr><th>#</th><th>계좌</th><th>종목</th><th>방향</th><th>수량</th><th>주문번호</th><th>상태</th><th>체결</th><th>확인</th></tr></thead><tbody>
+      ${[...t.legs.values()].map((l, i) => `<tr><td>${i + 1}</td><td>${esc(ACCT[l.account] || l.account)}</td><td class="mono">${esc(l.symbol)}</td>
+        <td class="side-${l.side}">${l.side === "BUY" ? "매수" : "매도"}</td><td>${l.qty}</td><td class="mono">${esc(l.order_id || "")}</td>
+        <td>${chip(ORDER[l.state] || [l.state, "c-mute"])}</td><td>${l.filled ?? 0}/${l.qty}</td>
+        <td class="small muted">${l.confirm === "ws" ? "실시간 통보" : l.confirm === "rest" ? "주문내역" : ""}</td></tr>`).join("")}
+      </tbody></table></div>`).join("") : `<div class="empty">아직 거래가 없습니다.</div>`;
+
+  $("alerts").innerHTML = m.alerts.length ? m.alerts.slice(0, 12).map((a) => `<div class="alert ${a.bad ? "bad" : ""}"><span class="mono small">${hms(a.ts)}</span> ${esc(a.text)}</div>`).join("")
+    : `<div class="empty">알림 없음</div>`;
+
+  $("recon").innerHTML = m.recon.length ? `<table><thead><tr><th>계좌</th><th>종목</th><th>엔진</th><th>실제 잔고</th><th></th></tr></thead><tbody>${
+    m.recon.map((r) => `<tr><td>${esc(ACCT[r.account] || r.account)}</td><td class="mono">${esc(r.symbol)}</td><td>${r.engine}</td><td>${r.balance}</td>
+      <td>${r.match ? chip(["일치", "c-good", "✓"]) : chip(["불일치", "c-bad", "✗"])}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">아직 대조 기록이 없습니다.</div>`;
+
+  const api = summary?.api_calls;
+  $("api").innerHTML = api ? `<table><tbody>${Object.entries(api).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td>${v}회</td></tr>`).join("")}</tbody></table>
+    <div class="small ${summary.api_errors?.length ? "" : "muted"}" style="margin-top:6px">오류 ${summary.api_errors?.length || 0}건</div>` : `<div class="empty">–</div>`;
+
+  $("events").innerHTML = events.slice().reverse().slice(0, 300).map((e) => `<tr><td class="mono small">${hms(e.recv_ts)}</td>
+    <td>${chip(KIND[e.kind] || [e.kind, "c-mute"])}</td><td class="small">${esc(ACCT[e.account] || e.account || "")}</td>
+    <td class="small mono">${esc(e.leg || "")}${e.order_id ? " #" + esc(e.order_id) : ""}</td><td>${eventText(e)}</td></tr>`).join("");
+}
+
+async function refreshRuns() {
+  const runs = await (await fetch("/api/runs")).json();
+  const sel = $("run"), cur = sel.value;
+  sel.innerHTML = runs.map((r) => `<option value="${esc(r.id)}">${r.kind === "live" ? "실제" : "시험"} · ${esc(r.id)}</option>`).join("");
+  const want = $("follow").checked && runs.length ? runs[0].id : (cur || runs[0]?.id);
+  if (want) sel.value = want;
+  if (want && want !== runId) select(want);
+}
+
+function select(id) { runId = id; since = 0; events = []; state = null; summary = null; render(); }
+
+async function poll() {
+  if (!runId) return;
+  try {
+    const d = await (await fetch(`/api/run?id=${encodeURIComponent(runId)}&since=${since}`)).json();
+    if (d.run !== runId) return;
+    if (d.events.length) { events.push(...d.events); since = events[events.length - 1].seq; }
+    state = d.state || state; summary = d.summary || summary; lastOk = Date.now();
+    render();
+  } catch (e) { /* 다음 차례에 다시 */ }
+}
+
+$("run").addEventListener("change", (e) => { $("follow").checked = false; select(e.target.value); });
+setInterval(() => { refreshRuns().catch(() => {}); }, 2000);
+setInterval(poll, 1000);
+setInterval(() => {
+  const fresh = Date.now() - lastOk < 3000;
+  $("dot").className = "dot" + (fresh ? "" : " stale");
+  $("updated").textContent = lastOk ? (fresh ? "실시간 갱신 중" : "갱신 멈춤") : "연결 중…";
+}, 1000);
+refreshRuns();
+</script>
+</body>
+</html>
