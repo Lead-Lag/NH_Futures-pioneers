@@ -1,0 +1,96 @@
+{
+  "run_id": "live_20261208_100512",
+  "env": "nh_demo",
+  "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1",
+  "ws_o1": {
+    "domestic": true
+  },
+  "balance_before": {
+    "domestic": {
+      "A116C000": 0,
+      "A506C000": 0
+    }
+  },
+  "mode": "round_trip",
+  "balance_after": {
+    "domestic": {
+      "A116C000": 0,
+      "A506C000": 0
+    }
+  },
+  "flat_after": true,
+  "engine_blocked": "",
+  "trades": [
+    {
+      "trade": "live_20261208_100512-entry",
+      "state": "COMPLETE",
+      "one_leg_ms": 280,
+      "message": "모든 다리 체결",
+      "legs": [
+        {
+          "leg": "dom1_A506C000",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1203000.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "dom2_A116C000",
+          "account": "domestic",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 182400.0,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "trade": "live_20261208_100512-exit",
+      "state": "COMPLETE",
+      "one_leg_ms": 314,
+      "message": "모든 다리 체결",
+      "legs": [
+        {
+          "leg": "exit_dom2_A116C000",
+          "account": "domestic",
+          "symbol": "A116C000",
+          "side": "SELL",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 182100.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "exit_dom1_A506C000",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1201000.0,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "api_calls": {
+    "open-interest": 4,
+    "order": 4,
+    "order-history": 4,
+    "token": 1
+  },
+  "api_errors": []
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-04T01:42:19.306233+09:00",
+  "scope": "local simulator only; no real NH account/API orders",
+  "automated": {
+    "tests": 52,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "frontend_build": "PASS",
+  "browser_workflow": {
+    "result": "PASS",
+    "tested": [
+      "빈 개인 입력값",
+      "누락 차단",
+      "사용자 입력",
+      "서버 미리보기",
+      "생성",
+      "활성화",
+      "정확한 파일명 다운로드",
+      "로컬 왕복",
+      "화면 판정",
+      "종료",
+      "보고서",
+      "모바일 너비"
+    ],
+    "page_errors": []
+  },
+  "week04_integration_cases": [
+    "normal_round_trip",
+    "accepted_response_lost",
+    "cancel_fill_race",
+    "second_leg_rejected_restore"
+  ],
+  "week04_source": "unmodified temporary copy; SHA256 in per-case reports",
+  "no_baked_runtime_instruments": true,
+  "environment": {
+    "python": "3.11.3",
+    "fastapi": "0.141.1",
+    "uvicorn": "0.52.4",
+    "PyYAML": "6.0.1",
+    "requests": "2.31.0",
+    "websockets": "17.1",
+    "pytest": "9.2.0"
+  },
+  "source_sha256_lf_normalized": {
+    "backend/__init__.py": "d657aebf975bbed3884d4df9ae2acb8c30a195fe110f0afb77422ce808106ae7",
+    "backend/app/case_catalog.py": "d00f11f93f4eeb58810aee6275af071799440e80adf40ef51eb821b30055237e",
+    "backend/app/checks.py": "60e7f73e54c482a86ee7dee3b688fe25db5a88212912485f58941e6731c0089d",
+    "backend/app/domain.py": "3061a199ba1f00764bcce9f02848eaf20d959384860ada3981ed21d69214211f",
+    "backend/app/main.py": "ed502574968ea5baea0fc96d60519dee6c2713c2f8cf2ac0ad486d3180342845",
+    "backend/app/nh_protocol.py": "89dfe81c8935b79caa94c03518e43c65f1a12c926aedbb1dc2bd2345f07b83ae",
+    "backend/app/reports.py": "fff7bdabe8526767c961b4859b7253555290584c1d5a98ed1828461d7885d3c9",
+    "backend/app/run_service.py": "234b7ed2bf7070d18f810cd34f67757c6ea8381d52e53a98fe2fce9588f23980",
+    "backend/app/store.py": "f882895b0d424807d12ef497604253af408cac5c6e47a8ed2714d567355fba1f",
+    "backend/app/validation.py": "95635509b47c5f9726b19599ea19e6d3ec8dec20c3a1deba693935b54a6d7e70",
+    "backend/app/__init__.py": "7e0ee63369816a8c49f75128db9b57183b5a0ce7e602c0fc69b489adccb3da30",
+    "backend/app/__main__.py": "80a83e304e0f72c08ad2aac323bb71e006e327dca42593b36626a38bb0e5481a",
+    "cases/accepted_response_lost.yaml": "6c3457ec49813a937a975ae5c7668c19419b487378eae4a254ce9ac5a087a585",
+    "cases/cancel_fill_race.yaml": "53352d42bac954e4c941425ec9e24d724892fc67885405a66ee4f1ccfc7364e3",
+    "cases/normal_hold.yaml": "ebe092ed3d1f9aa87d8e489eb04e6351613f6c343bf54f9970469d5e1054de3c",
+    "cases/normal_round_trip.yaml": "4ba01a3e3aa64b74dbf8a2ea415921bc802686959647da0da705ac42ae683d11",
+    "cases/second_leg_rejected_restore.yaml": "d10e71d6017ec48adb195ed64f79cea0b3d6f2daa7c184a67dc5585a532bdca8",
+    "tests/test_api.py": "df8bf7122ea9625c45a415b56fba391e7a3ac76c459cc47334932830fd151b6a",
+    "tests/test_domain.py": "f49d911ff04434972d6eae14bf93f2d39dfc6380133f3f2d00a18a7e1d9b75ff",
+    "tests/test_protocol.py": "0f817e8c5859434b1fe20c5f6f179eec72eca76c8de30a6b34679a60d4fb27a0",
+    "tests/test_week04_integration.py": "44d06a8ed8eb86d215097172708f9a10cf0a3f23e3df868db8ce97efd6148dca",
+    "frontend/src/api.ts": "5c1b81afe7c741498d404b9e52729ace1af9e948d3339c9a36002b63f5722744",
+    "frontend/src/App.tsx": "d86d951d750f52b435495b4264b3a71a08aee40ed3632bc6e167cf72c833f6eb",
+    "frontend/src/components.tsx": "9f43725bb23a8046dedff8a696a63a4fe35f4f73b2f4b6c184891738d30042f2",
+    "frontend/src/DesignForm.tsx": "6bc48ed4d38df5c57470b883cac019761404b5b2829994ce74fd7adcb156f98d",
+    "frontend/src/form.ts": "49d3a2eb3f7fa464e3ac2bb30deb2dad1a67c76a9f83fc3cc41c8d7d12e3ae49",
+    "frontend/src/main.tsx": "41431cb94a112ca05f90ca6037229d09d4bb8ecc1c27ae3bb3740ace8f01d2a6",
+    "frontend/src/styles.css": "770087128b8c024b660cd286275d235a4e7cbb8c458b9c77781079118bbb6fc6",
+    "frontend/src/useRun.ts": "257837c48f966f1fc69b560ca9cb676be57bb9d1a428343d0caa94b7a7c398a3",
+    "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "requirements.txt": "b9473e6a37952adbeb8d41e4e596f8340d2f9996f03972a400390020c45b19b7",
+    "requirements-dev.txt": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+    "frontend/package.json": "221a51b5543f02f4c2aca14f44565cb5f630bfdfb1c9b0b1be9188d8e6d44bf8",
+    "frontend/package-lock.json": "2ddffca7be211c8237012fed704a334fa3620100e22220fc32c4b8a299fb2d7c"
+  },
+  "commands": [
+    "python -m pytest -q --junitxml=results/verification/pytest.xml",
+    "npm run build",
+    "Chrome: blank fields -> validation -> preview -> arm -> config download -> local round trip -> finalize -> report; mobile width"
+  ],
+  "warnings": [
+    "Installed Starlette warns that its httpx test-client interface is deprecated; tests passed."
+  ]
+}

@@ -1,0 +1,4 @@
+{"ts": "2026-12-08T10:04:53.599+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 425.4, "error_code": ""}
+{"ts": "2026-12-08T10:04:57.614+09:00", "account": "overseas", "api": "token", "http_status": 200, "latency_ms": 345.2, "error_code": ""}
+{"ts": "2026-12-08T10:04:57.805+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 73.9, "error_code": ""}
+{"ts": "2026-12-08T10:04:57.876+09:00", "account": "overseas", "api": "open-interest", "http_status": 200, "latency_ms": 71.4, "error_code": ""}

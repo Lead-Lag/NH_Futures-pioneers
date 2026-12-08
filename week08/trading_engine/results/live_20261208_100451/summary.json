@@ -1,0 +1,24 @@
+{
+  "run_id": "live_20261208_100451",
+  "env": "nh_demo",
+  "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": {
+      "A116C000": 0,
+      "A506C000": 0
+    },
+    "overseas": {
+      "SFCZ26": 0
+    }
+  },
+  "mode": "check",
+  "api_calls": {
+    "open-interest": 2,
+    "token": 2
+  },
+  "api_errors": []
+}
