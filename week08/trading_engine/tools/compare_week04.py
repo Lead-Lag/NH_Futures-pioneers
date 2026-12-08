@@ -4,6 +4,7 @@
   · 새 엔진: tools/run_lab_case.py 와 같은 방식
   · 두 실행기 모두 주문 응답 대기 2.5초(새 엔진 규격 값), 체결 대기 8초(4주차 기본값)로 맞춘다.
   · 서버의 응답 지연은 6초 — 두 실행기의 응답 대기(2.5초)보다 길다.
+  · late_visible 은 시험 서버에 없는 장애라 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다(서버 코드 수정 없음).
 
     # week08/trading_engine 에서
     python -m tools.compare_week04                    # 사례 5개 × 실행기 2개 (약 6분)
@@ -30,7 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine.journal import KST  # noqa: E402
-from tools.run_lab_case import CASES, lab_input, run_case, spawn_lab  # noqa: E402
+from tools.fault_proxy import start_proxy  # noqa: E402
+from tools.run_lab_case import CASES, VIA_PROXY, lab_input, run_case, spawn_lab  # noqa: E402
 
 WEEK04 = ROOT.parents[1] / "week04"
 DELAY_S = 6.0
@@ -52,8 +54,12 @@ def run_week04(lab: str, case_id: str, out: Path) -> dict:
     http.post(f"{lab}/api/runs/{run_id}/arm", timeout=10).raise_for_status()
     cfg = http.get(f"{lab}/api/runs/{run_id}/client-config", timeout=10).json()
     assert cfg["paper"]["app_key"].startswith("LAB_")
+    target, proxy = lab, None
+    if case_id in VIA_PROXY:                    # 시험 서버 앞의 지연 장치로 접속
+        target, proxy, _ = start_proxy(lab, DELAY_S, work / "proxy_events.jsonl")
+        cfg["paper"]["base_url"] = target
     (work / "test.config.json").write_text(json.dumps(cfg), encoding="utf-8")
-    env = dict(os.environ, NH_BASE_URL=lab, NH_WS_BASE=lab, NH_ENV="paper", NO_PROXY="127.0.0.1,localhost",
+    env = dict(os.environ, NH_BASE_URL=target, NH_WS_BASE=target, NH_ENV="paper", NO_PROXY="127.0.0.1,localhost",
                PYTHONIOENCODING="utf-8")
     t0 = time.monotonic()
     cmd = [sys.executable, str(work / "run_pair.py"), "--mode", "paper", "--env", "paper",
@@ -65,6 +71,8 @@ def run_week04(lab: str, case_id: str, out: Path) -> dict:
     secs = round(time.monotonic() - t0, 1)
     (work / "stdout.txt").write_text(done.stdout + "\n--- stderr ---\n" + done.stderr, encoding="utf-8")
     (work / "test.config.json").unlink()                      # 가짜 키라도 결과에 남기지 않음
+    if proxy is not None:
+        proxy.should_exit = True
     for _ in range(900):
         if http.get(f"{lab}/api/runs/{run_id}", timeout=10).json().get("remaining_seconds") == 0:
             break

@@ -34,8 +34,11 @@ from engine.journal import KST, Journal  # noqa: E402
 from engine.nh_domestic import NHDomesticConnection  # noqa: E402
 from shared.contract import ENV_LOCAL_TEST, Order, Rules, TradeState  # noqa: E402
 
-CASES = ["normal_round_trip", "accepted_response_lost", "accepted_late_visible", "cancel_fill_race",
+CASES = ["normal_round_trip", "accepted_response_lost", "late_visible", "cancel_fill_race",
          "second_leg_rejected_restore"]
+# 시험 서버에 없는 장애는 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다. 서버에는 정상 사례로 실행.
+VIA_PROXY = {"late_visible": "normal_round_trip"}
+PROXY_DELAY_S = 6.0
 RULES = Rules()
 
 # 시험 입력 — 팀원 README 5절 예제값과 같다(가상 고정 가격, 실제 시세 아님).
@@ -51,8 +54,9 @@ INTENTS = [{"symbol": "A506C000", "side": "SELL", "quantity": 1},
 
 
 def lab_input(case_id: str, response_delay_s: float | None = None) -> dict:
+    lab_case = VIA_PROXY.get(case_id, case_id)
     return {
-        "case_id": case_id, "title": f"새 실행 엔진 {case_id}",
+        "case_id": lab_case, "title": f"{case_id} (지연 장치)" if case_id in VIA_PROXY else f"새 실행 엔진 {case_id}",
         # 관찰 30초: 해소 한도 12초 + 체결 대기 8초 + 청산 여유. 장애 사례는 첫 장애부터 잰다.
         "observation_seconds": 30, "activation_timeout_seconds": 120,
         # 서버가 응답을 늦출 기준 = 엔진의 주문 응답 대기(규격 2.5초). 지연은 그보다 길게.
@@ -92,6 +96,12 @@ def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None =
     http.post(f"{lab}/api/runs/{run_id}/arm", timeout=10).raise_for_status()
     cfg = http.get(f"{lab}/api/runs/{run_id}/client-config", timeout=10).json()["paper"]
     assert cfg["app_key"].startswith("LAB_") and "127.0.0.1" in cfg["base_url"], "시험 서버·가짜 키만 사용"
+    proxy = None
+    if case_id in VIA_PROXY:                     # 시험 서버 앞에 지연 장치를 두고 그 주소로 접속
+        from tools.fault_proxy import start_proxy
+        (out / case_id).mkdir(parents=True, exist_ok=True)
+        purl, proxy, _ = start_proxy(cfg["base_url"], response_delay_s or PROXY_DELAY_S, out / case_id / "proxy_events.jsonl")
+        cfg = dict(cfg, base_url=purl)
 
     calls: list[dict] = []
     conn = NHDomesticConnection(cfg["base_url"], cfg["app_key"], cfg["app_secret"], env=ENV_LOCAL_TEST,
@@ -122,6 +132,8 @@ def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None =
     report = http.get(f"{lab}/api/runs/{run_id}/report", timeout=10).json()
     conn.close()
     journal.close()
+    if proxy is not None:
+        proxy.should_exit = True
 
     folder = out / case_id
     (folder / "lab_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
