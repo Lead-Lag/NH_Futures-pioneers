@@ -182,6 +182,12 @@ class Rules:
     # 되돌리기 재시도 횟수. 4주차 청산 재시도 3회(pair_broker retries_exit)를 따름. 4주차 되돌리기는 2회였으나
     # 되돌리기도 청산과 같은 노출 정리라 같은 값으로 맞춤.
     unwind_retries: int = 3
+    # 엔진 전용 계좌 운영(자동매매 계좌에서는 사람이 직접 주문하지 않음 — 실행 시작 때 잔고 확인으로 점검).
+    # True 면 「응답 없고 주문내역에서도 하나로 못 찾은 다리」를 잔고로 해소한다: 실제 잔고 − 엔진이 아는 포지션의
+    # 차이가 그 다리의 방향·수량과 맞을 때만 그만큼 체결된 것으로 보고 평소처럼 되돌린다. 주문을 추측해 고르지 않고,
+    # 다른 주문을 취소하지도 않는다. 같은 조건의 미체결 주문이 남아 있으면 신규 주문은 계속 막는다(사람 확인).
+    # False(공용 계좌)면 지금처럼 멈춘다 — 잔고 차이가 엔진 것이라는 근거가 없기 때문.
+    dedicated_account: bool = False
 
 
 def exposure_time_limit(moves_by_horizon: dict[float, list[float]], loss_budget: float,

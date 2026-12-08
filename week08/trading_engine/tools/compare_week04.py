@@ -2,13 +2,15 @@
 
   · 4주차: week04/run_pair.py 를 수정하지 않고 임시 폴더에 복사해 실행(팀원 통합 시험과 같은 방식)
   · 새 엔진: tools/run_lab_case.py 와 같은 방식
+  · 새 엔진은 두 가지 운영 조건으로 실행: 공용 계좌(기본 — 주문을 특정 못 하면 멈춤) ·
+    엔진 전용 계좌(Rules.dedicated_account — 특정 못 한 다리를 잔고 차이로 해소)
   · 두 실행기 모두 주문 응답 대기 2.5초(새 엔진 규격 값), 체결 대기 8초(4주차 기본값)로 맞춘다.
   · 서버의 응답 지연은 6초 — 두 실행기의 응답 대기(2.5초)보다 길다.
-  · late_visible 은 시험 서버에 없는 장애라 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다(서버 코드 수정 없음).
+  · late_visible · clock_skew · other_order 는 시험 서버에 없는 장애라 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다(서버 코드 수정 없음).
 
     # week08/trading_engine 에서
-    python -m tools.compare_week04                    # 사례 5개 × 실행기 2개 (약 6분)
-    python -m tools.compare_week04 --case accepted_late_visible
+    python -m tools.compare_week04                    # 사례 7개 × (4주차 · 새 엔진 공용 · 새 엔진 전용) (약 13분)
+    python -m tools.compare_week04 --case clock_skew
 
 결과: results/compare_<시각>/ summary.json · summary.md · 실행기별 서버 보고서
 """
@@ -32,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 
 from engine.journal import KST  # noqa: E402
 from tools.fault_proxy import start_proxy  # noqa: E402
+from shared.contract import Rules  # noqa: E402
 from tools.run_lab_case import CASES, VIA_PROXY, lab_input, run_case, spawn_lab  # noqa: E402
 
 WEEK04 = ROOT.parents[1] / "week04"
@@ -56,7 +59,7 @@ def run_week04(lab: str, case_id: str, out: Path) -> dict:
     assert cfg["paper"]["app_key"].startswith("LAB_")
     target, proxy = lab, None
     if case_id in VIA_PROXY:                    # 시험 서버 앞의 지연 장치로 접속
-        target, proxy, _ = start_proxy(lab, DELAY_S, work / "proxy_events.jsonl")
+        target, proxy, _ = start_proxy(lab, DELAY_S, work / "proxy_events.jsonl", mode=case_id)
         cfg["paper"]["base_url"] = target
     (work / "test.config.json").write_text(json.dumps(cfg), encoding="utf-8")
     env = dict(os.environ, NH_BASE_URL=target, NH_WS_BASE=target, NH_ENV="paper", NO_PROXY="127.0.0.1,localhost",
@@ -104,18 +107,29 @@ def main() -> int:
             print(f"[{case_id}] 4주차 실행기…", flush=True)
             w = run_week04(lab, case_id, out)
             print(f"[{case_id}] 4주차 → {w['verdict']}  {w['lab_positions']}", flush=True)
-            print(f"[{case_id}] 새 엔진…", flush=True)
+            print(f"[{case_id}] 새 엔진(공용 계좌)…", flush=True)
             n = run_case(lab, case_id, out / "engine", DELAY_S)
-            print(f"[{case_id}] 새 엔진 → {n['verdict']}  {n['lab_positions']}", flush=True)
-            rows.append({"case": case_id, "week04": w, "engine": {"runner": "engine", **n}})
+            print(f"[{case_id}] 새 엔진(공용 계좌) → {n['verdict']}  {n['lab_positions']}", flush=True)
+            print(f"[{case_id}] 새 엔진(전용 계좌)…", flush=True)
+            d = run_case(lab, case_id, out / "engine_dedicated", DELAY_S, rules=Rules(dedicated_account=True))
+            print(f"[{case_id}] 새 엔진(전용 계좌) → {d['verdict']}  {d['lab_positions']}", flush=True)
+            rows.append({"case": case_id, "week04": w, "engine": {"runner": "engine", **n},
+                         "engine_dedicated": {"runner": "engine_dedicated", **d}})
     finally:
         server.should_exit = True
     shutil.rmtree(out / "_lab_server", ignore_errors=True)    # 서버 DB(가짜 키 포함)는 남기지 않음
     (out / "summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    md = ["| 사례 | 4주차 실행기 | 새 엔진 | 서버 최종 포지션 (4주차 / 새 엔진) |", "|---|:---:|:---:|---|"]
+    md = ["| 사례 | 4주차 실행기 | 새 엔진(공용 계좌) | 새 엔진(전용 계좌) | 서버 최종 포지션 (4주차 / 공용 / 전용) |",
+          "|---|:---:|:---:|:---:|---|"]
     for r in rows:
-        md.append(f"| {r['case']} | {r['week04']['verdict']} | {r['engine']['verdict']} | "
-                  f"{r['week04']['lab_positions']} / {r['engine']['lab_positions']} |")
+        md.append(f"| {r['case']} | {r['week04']['verdict']} | {r['engine']['verdict']} | {r['engine_dedicated']['verdict']} | "
+                  f"{r['week04']['lab_positions']} / {r['engine']['lab_positions']} / {r['engine_dedicated']['lab_positions']} |")
+    md += ["", "판정 항목별 결과(FAIL 만)", ""]
+    for r in rows:
+        for who in ("week04", "engine", "engine_dedicated"):
+            bad = [k for k, v in (r[who].get("checks") or {}).items() if v != "PASS"]
+            if bad:
+                md.append(f"- {r['case']} · {who}: {', '.join(bad)}")
     (out / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
     print(f"결과: {out}")

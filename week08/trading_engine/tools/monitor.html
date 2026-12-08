@@ -157,9 +157,14 @@ function model() {
 }
 
 function riskText(p) {
-  const m = { block_new_orders: "신규 주문 차단", unknown_ambiguous: "내 주문으로 보이는 것이 여럿 — 고르지 않고 중단",
+  const m = { block_new_orders: "신규 주문 차단", unknown_ambiguous: "내 주문으로 보이는 것이 여럿 — 추측해서 고르지 않음",
               orders_query_error: "주문내역 조회 오류",
               refuse: "차단 상태라 새 거래 거부", unknown_query_error: "주문내역 조회 오류", balance_error: "잔고 조회 오류" };
+  if (p.action === "balance_recover") {
+    return `엔진 전용 계좌: 잔고로 확인 — ${p.symbol} 엔진 ${p.engine} / 잔고 ${p.balance} → 차이 ${p.diff}` +
+      (p.consistent ? " (이 다리로 설명됨)" : " (이 다리로 설명 안 됨 → 중단)") +
+      (p.live_candidates?.length ? ` · 미확정 미체결 ${p.live_candidates.join(", ")}` : "");
+  }
   if (p.action === "unknown_query") {
     const c = p.candidates || [];
     return `응답 없는 주문 찾기 ${p.attempt}회차 — ${c.length === 0 ? "아직 안 보임" : c.length === 1 ? "주문 #" + c[0] + " 확정" : "후보 " + c.length + "개"}`;
@@ -216,7 +221,7 @@ function render() {
       ${[...t.legs.values()].map((l, i) => `<tr><td>${i + 1}</td><td>${esc(ACCT[l.account] || l.account)}</td><td class="mono">${esc(l.symbol)}</td>
         <td class="side-${l.side}">${l.side === "BUY" ? "매수" : "매도"}</td><td>${l.qty}</td><td class="mono">${esc(l.order_id || "")}</td>
         <td>${chip(ORDER[l.state] || [l.state, "c-mute"])}</td><td>${l.filled ?? 0}/${l.qty}</td>
-        <td class="small muted">${l.confirm === "ws" ? "실시간 통보" : l.confirm === "rest" ? "최종 조회" : ""}${/-unwind\d+$/.test(l.leg) ? " · 되돌리기" : ""}</td></tr>`).join("")}
+        <td class="small muted">${l.confirm === "ws" ? "실시간 통보" : l.confirm === "rest" ? "최종 조회" : l.confirm === "balance" ? "잔고로 확인" : ""}${/-unwind\d+$/.test(l.leg) ? " · 되돌리기" : ""}</td></tr>`).join("")}
       </tbody></table></div>`).join("") : `<div class="empty">아직 거래가 없습니다.</div>`;
 
   $("alerts").innerHTML = m.alerts.length ? m.alerts.slice(0, 12).map((a) => `<div class="alert ${a.bad ? "bad" : ""}"><span class="mono small">${hms(a.ts)}</span> ${esc(a.text)}</div>`).join("")

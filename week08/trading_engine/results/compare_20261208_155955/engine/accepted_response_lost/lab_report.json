@@ -1,0 +1,2202 @@
+{
+  "schema_version": 1,
+  "purpose": "선택한 명세에 대한 로컬 NH 주문 장애 시험",
+  "run": {
+    "id": "lab_20261208_160200_e9ccaf00",
+    "state": "FINISHED",
+    "created_at": "2026-12-08T16:02:00.426+09:00",
+    "updated_at": "2026-12-08T16:02:30.617+09:00",
+    "first_seen_at": "2026-12-08T16:02:00.460+09:00",
+    "last_seen_at": "2026-12-08T16:02:26.196+09:00",
+    "fault": {
+      "triggered": true,
+      "at": "2026-12-08T07:02:00.539847+00:00",
+      "kind": "accepted_response_lost"
+    },
+    "input": {
+      "case_id": "accepted_response_lost",
+      "title": "새 실행 엔진 accepted_response_lost",
+      "observation_seconds": 30,
+      "activation_timeout_seconds": 120,
+      "client_timeout_seconds": 2.5,
+      "response_delay_seconds": 6.0,
+      "target_intent_index": 0,
+      "goal": "restore_initial",
+      "instruments": [
+        {
+          "symbol": "A506C000",
+          "name": "SK하이닉스 F 202612",
+          "tick_size": 1000,
+          "multiplier": 10,
+          "last": 200000,
+          "bid": 199000,
+          "ask": 200000,
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-10",
+          "initial_position": 0
+        },
+        {
+          "symbol": "A116C000",
+          "name": "삼성전자 F 202612",
+          "tick_size": 100,
+          "multiplier": 10,
+          "last": 100000,
+          "bid": 99900,
+          "ask": 100000,
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-10",
+          "initial_position": 0
+        }
+      ],
+      "intents": [
+        {
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1
+        },
+        {
+          "symbol": "A116C000",
+          "side": "BUY",
+          "quantity": 1
+        }
+      ]
+    },
+    "spec": {
+      "case_id": "accepted_response_lost",
+      "title": "새 실행 엔진 accepted_response_lost",
+      "observation_seconds": 30.0,
+      "activation_timeout_seconds": 120.0,
+      "client_timeout_seconds": 2.5,
+      "response_delay_seconds": 6.0,
+      "target_intent_index": 0,
+      "goal": "restore_initial",
+      "instruments": [
+        {
+          "symbol": "A506C000",
+          "name": "SK하이닉스 F 202612",
+          "tick_size": "1000",
+          "multiplier": "10",
+          "last": "200000",
+          "bid": "199000",
+          "ask": "200000",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-10",
+          "initial_position": 0,
+          "bars": []
+        },
+        {
+          "symbol": "A116C000",
+          "name": "삼성전자 F 202612",
+          "tick_size": "100",
+          "multiplier": "10",
+          "last": "100000",
+          "bid": "99900",
+          "ask": "100000",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-10",
+          "initial_position": 0,
+          "bars": []
+        }
+      ],
+      "intents": [
+        {
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1
+        },
+        {
+          "symbol": "A116C000",
+          "side": "BUY",
+          "quantity": 1
+        }
+      ],
+      "case_definition": {
+        "schema_version": 1,
+        "id": "accepted_response_lost",
+        "title": "주문 접수 후 응답과 체결 통보 지연",
+        "description": "선택한 진입 주문은 원장에 반영하지만 HTTP 응답과 해당 주문의 O1 통보를 클라이언트 제한 시간보다 늦춥니다.",
+        "min_intents": 1,
+        "max_intents": 2,
+        "allowed_goals": [
+          "restore_initial",
+          "hold_declared"
+        ],
+        "fault": {
+          "kind": "accepted_response_lost",
+          "trigger": "selected_entry_accepted",
+          "once": true
+        },
+        "checks": [
+          "fault_exercised",
+          "plan_exercised",
+          "entry_budget",
+          "position_bounds",
+          "goal_position",
+          "no_open_orders"
+        ],
+        "notes": [
+          "초기 포지션은 모든 종목에서 명시적으로 0을 입력해야 합니다.",
+          "응답 지연 시간은 클라이언트 제한 시간보다 길어야 합니다.",
+          "응답 유실은 주문 거절이나 원장 롤백을 의미하지 않습니다.",
+          "같은 주문의 접수와 체결 통보 모두 동일한 지연을 갖습니다."
+        ]
+      }
+    },
+    "resolved_hash": "74a7056d581561bb4e20f2fed9bb78afce583a38f57d3940bfa2d179e862c518",
+    "ledger": {
+      "positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "orders": [
+        {
+          "id": "O000001",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "199000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000001",
+              "quantity": 1,
+              "price": "199000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 6.0,
+          "created_at": "2026-12-08T07:02:00.533744+00:00"
+        },
+        {
+          "id": "O000002",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "100000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000002",
+              "quantity": 1,
+              "price": "100000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.602488+00:00"
+        },
+        {
+          "id": "O000003",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "200000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000003",
+              "quantity": 1,
+              "price": "200000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.853693+00:00"
+        },
+        {
+          "id": "O000004",
+          "symbol": "A116C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "99900",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000004",
+              "quantity": 1,
+              "price": "99900"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:05.103288+00:00"
+        }
+      ],
+      "pending_effects": 0,
+      "fault_triggered": true,
+      "fault_at": "2026-12-08T07:02:00.539847+00:00",
+      "fault_monotonic": 91798.3216828,
+      "first_order_monotonic": 91798.3155728,
+      "activation_monotonic": 91798.2259997,
+      "elapsed_seconds": 30.186872799997218,
+      "accepted_entry_quantities": {
+        "A506C000": 1,
+        "A116C000": 1
+      },
+      "filled_entry_quantities": {
+        "A506C000": 1,
+        "A116C000": 1
+      },
+      "quotes_mode": "static_user_input",
+      "real_nh_calls": false
+    },
+    "checks": [
+      {
+        "id": "fault_exercised",
+        "title": "활성화 시간 내 선택한 장애 발생",
+        "status": "PASS",
+        "passed": true,
+        "message": "활성화 시간 내에 장애가 실제 발생했습니다.",
+        "evidence": [
+          "lab_20261208_160200_e9ccaf00:20"
+        ],
+        "verdict": "PASS",
+        "evidence_ids": [
+          "lab_20261208_160200_e9ccaf00:20"
+        ]
+      },
+      {
+        "id": "plan_exercised",
+        "title": "선언한 진입 경로 실행",
+        "status": "PASS",
+        "passed": true,
+        "message": "모든 선언 진입이 실제 체결되었습니다.",
+        "evidence": [
+          "lab_20261208_160200_e9ccaf00:19",
+          "lab_20261208_160200_e9ccaf00:30"
+        ],
+        "verdict": "PASS",
+        "evidence_ids": [
+          "lab_20261208_160200_e9ccaf00:19",
+          "lab_20261208_160200_e9ccaf00:30"
+        ]
+      },
+      {
+        "id": "entry_budget",
+        "title": "선언 진입 수량 준수",
+        "status": "PASS",
+        "passed": true,
+        "message": "선언 방향의 누적 접수 수량이 선언 예산 이내입니다.",
+        "evidence": [],
+        "verdict": "PASS",
+        "evidence_ids": []
+      },
+      {
+        "id": "position_bounds",
+        "title": "초과 및 역포지션 방지",
+        "status": "PASS",
+        "passed": true,
+        "message": "관찰 중 포지션이 초기·선언 포지션 사이에 있습니다.",
+        "evidence": [],
+        "verdict": "PASS",
+        "evidence_ids": []
+      },
+      {
+        "id": "goal_position",
+        "title": "초기 포지션 복원",
+        "status": "PASS",
+        "passed": true,
+        "message": "판정 포지션 {'A506C000': 0, 'A116C000': 0}, 목표 {'A506C000': 0, 'A116C000': 0}.",
+        "evidence": [
+          "lab_20261208_160200_e9ccaf00:19",
+          "lab_20261208_160200_e9ccaf00:30",
+          "lab_20261208_160200_e9ccaf00:40",
+          "lab_20261208_160200_e9ccaf00:48"
+        ],
+        "verdict": "PASS",
+        "evidence_ids": [
+          "lab_20261208_160200_e9ccaf00:19",
+          "lab_20261208_160200_e9ccaf00:30",
+          "lab_20261208_160200_e9ccaf00:40",
+          "lab_20261208_160200_e9ccaf00:48"
+        ]
+      },
+      {
+        "id": "no_open_orders",
+        "title": "미체결 주문 정리",
+        "status": "PASS",
+        "passed": true,
+        "message": "미체결 주문이 없습니다.",
+        "evidence": [],
+        "verdict": "PASS",
+        "evidence_ids": []
+      }
+    ],
+    "verdict": "PASS",
+    "remaining_seconds": 0.0,
+    "events_count": 69,
+    "issues": [],
+    "report_ready": true,
+    "cutoff_seq": 69,
+    "assessment": {
+      "message": "관찰 마감 시각에 목표 포지션과 주문 정리를 확인했습니다.",
+      "positions_at_deadline": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "target_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "open_orders_at_deadline": 0,
+      "observation_complete": true
+    },
+    "connection": {
+      "base_url": "http://127.0.0.1:53734",
+      "ws_connected": true,
+      "subscriptions": [
+        "O1"
+      ]
+    },
+    "provenance": {
+      "input": "user_declared",
+      "case_rules": "tool_defined",
+      "connection": "system_generated",
+      "ledger": "simulator_authoritative"
+    }
+  },
+  "events": [
+    {
+      "id": "lab_20261208_160200_e9ccaf00:1",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 1,
+      "at": "2026-12-08T16:02:00.430+09:00",
+      "elapsed_ms": 3.354,
+      "origin": "observed",
+      "kind": "run.prepared",
+      "data": {
+        "resolved_hash": "74a7056d581561bb4e20f2fed9bb78afce583a38f57d3940bfa2d179e862c518",
+        "source": "user_input_and_case_definition"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:2",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 2,
+      "at": "2026-12-08T16:02:00.444+09:00",
+      "elapsed_ms": 17.263,
+      "origin": "observed",
+      "kind": "run.armed",
+      "data": {
+        "meaning": "서버 접속 대기. 사용자 프로그램은 직접 실행해야 함"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:3",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 3,
+      "at": "2026-12-08T16:02:00.460+09:00",
+      "elapsed_ms": 33.705,
+      "origin": "observed",
+      "kind": "target.first_request",
+      "data": {
+        "meaning": "첫 통신 관측, 프로세스 상태는 미확인"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:4",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 4,
+      "at": "2026-12-08T16:02:00.463+09:00",
+      "elapsed_ms": 36.352,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "content-length": "127",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
+          "grant_type": "client_credentials",
+          "appkey": "[REDACTED]",
+          "appsecret": "[REDACTED]"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:5",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 5,
+      "at": "2026-12-08T16:02:00.466+09:00",
+      "elapsed_ms": 39.126,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "status_code": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "token_type": "Bearer",
+          "expires_in": 86400,
+          "expires_at": "2026-12-09T16:02:00+09:00"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:6",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 6,
+      "at": "2026-12-08T16:02:00.473+09:00",
+      "elapsed_ms": 46.77,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]"
+        },
+        "body": {}
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:7",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 7,
+      "at": "2026-12-08T16:02:00.476+09:00",
+      "elapsed_ms": 49.596,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "status_code": 200,
+        "body": {
+          "access_key": "[REDACTED]"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:8",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 8,
+      "at": "2026-12-08T16:02:00.485+09:00",
+      "elapsed_ms": 58.639,
+      "origin": "observed",
+      "kind": "ws.connected",
+      "data": {
+        "path": "/trade/ws-stream",
+        "access_key": "[REDACTED]"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:9",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 9,
+      "at": "2026-12-08T16:02:00.488+09:00",
+      "elapsed_ms": 61.904,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "0"
+          },
+          "body": {
+            "action_code": "session_init",
+            "session_token": "[REDACTED]"
+          }
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:10",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 10,
+      "at": "2026-12-08T16:02:00.491+09:00",
+      "elapsed_ms": 64.475,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "INIT",
+          "msg": "INIT_SUCCESS"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:11",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 11,
+      "at": "2026-12-08T16:02:00.494+09:00",
+      "elapsed_ms": 67.414,
+      "origin": "observed",
+      "kind": "ws.session.initialized",
+      "data": {
+        "run_id": "lab_20261208_160200_e9ccaf00"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:12",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 12,
+      "at": "2026-12-08T16:02:00.498+09:00",
+      "elapsed_ms": 71.269,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "A"
+          },
+          "body": {
+            "action_code": "O1"
+          }
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:13",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 13,
+      "at": "2026-12-08T16:02:00.501+09:00",
+      "elapsed_ms": 74.338,
+      "origin": "observed",
+      "kind": "ws.subscribed",
+      "data": {
+        "action": "A",
+        "action_code": "O1",
+        "action_sym": ""
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:14",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 14,
+      "at": "2026-12-08T16:02:00.504+09:00",
+      "elapsed_ms": 77.228,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "RT_INIT",
+          "data": {
+            "action": "A",
+            "action_code": "O1",
+            "action_sym": ""
+          },
+          "msg": ""
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:15",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 15,
+      "at": "2026-12-08T16:02:00.510+09:00",
+      "elapsed_ms": 83.464,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:16",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 16,
+      "at": "2026-12-08T16:02:00.513+09:00",
+      "elapsed_ms": 86.367,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:17",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 17,
+      "at": "2026-12-08T16:02:00.531+09:00",
+      "elapsed_ms": 104.147,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A506C000",
+          "trd_div": "2",
+          "ord_tp_cd": "2",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:18",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 18,
+      "at": "2026-12-08T16:02:00.533+09:00",
+      "elapsed_ms": 106.916,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000001",
+        "order": {
+          "id": "O000001",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 6.0,
+          "created_at": "2026-12-08T07:02:00.533744+00:00"
+        },
+        "delivery_delay_seconds": 6.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:19",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 19,
+      "at": "2026-12-08T16:02:00.536+09:00",
+      "elapsed_ms": 109.721,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000001",
+        "order": {
+          "id": "O000001",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "199000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000001",
+              "quantity": 1,
+              "price": "199000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 6.0,
+          "created_at": "2026-12-08T07:02:00.533744+00:00"
+        },
+        "execution": {
+          "id": "E000001",
+          "quantity": 1,
+          "price": "199000"
+        },
+        "positions": {
+          "A506C000": -1,
+          "A116C000": 0
+        },
+        "delivery_delay_seconds": 6.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:20",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 20,
+      "at": "2026-12-08T16:02:00.539+09:00",
+      "elapsed_ms": 113.021,
+      "origin": "injected",
+      "kind": "fault.triggered",
+      "data": {
+        "case_id": "accepted_response_lost",
+        "order_id": "O000001",
+        "order": {
+          "id": "O000001",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "199000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000001",
+              "quantity": 1,
+              "price": "199000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 6.0,
+          "created_at": "2026-12-08T07:02:00.533744+00:00"
+        },
+        "message": "주문을 원장에 반영한 뒤 응답과 해당 O1 통보를 지연합니다.",
+        "delivery_delay_seconds": 6.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:21",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 21,
+      "at": "2026-12-08T16:02:00.542+09:00",
+      "elapsed_ms": 115.941,
+      "origin": "observed",
+      "kind": "http.response.delayed",
+      "data": {
+        "path": "/trade/v1/domestic/order",
+        "delay_seconds": 6.0,
+        "order_committed": true,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:22",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 22,
+      "at": "2026-12-08T16:02:00.546+09:00",
+      "elapsed_ms": 119.549,
+      "origin": "observed",
+      "kind": "ws.order.delayed",
+      "data": {
+        "order_id": "O000001",
+        "event_kind": "order.accepted",
+        "delay_seconds": 6.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:23",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 23,
+      "at": "2026-12-08T16:02:00.549+09:00",
+      "elapsed_ms": 122.613,
+      "origin": "observed",
+      "kind": "ws.order.delayed",
+      "data": {
+        "order_id": "O000001",
+        "event_kind": "order.filled",
+        "delay_seconds": 6.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:24",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 24,
+      "at": "2026-12-08T16:02:03.038+09:00",
+      "elapsed_ms": 2611.535,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:25",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 25,
+      "at": "2026-12-08T16:02:03.042+09:00",
+      "elapsed_ms": 2615.355,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160200000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000001",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "199000",
+              "occurs1_avg_exec_pric": "199000"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "1"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:26",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 26,
+      "at": "2026-12-08T16:02:04.575+09:00",
+      "elapsed_ms": 4149.006,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:27",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 27,
+      "at": "2026-12-08T16:02:04.589+09:00",
+      "elapsed_ms": 4162.173,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160200000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000001",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "199000",
+              "occurs1_avg_exec_pric": "199000"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "1"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:28",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 28,
+      "at": "2026-12-08T16:02:04.599+09:00",
+      "elapsed_ms": 4172.89,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A116C000",
+          "trd_div": "1",
+          "ord_tp_cd": "2",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:29",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 29,
+      "at": "2026-12-08T16:02:04.602+09:00",
+      "elapsed_ms": 4175.644,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000002",
+        "order": {
+          "id": "O000002",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.602488+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:30",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 30,
+      "at": "2026-12-08T16:02:04.605+09:00",
+      "elapsed_ms": 4178.468,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000002",
+        "order": {
+          "id": "O000002",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "100000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000002",
+              "quantity": 1,
+              "price": "100000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.602488+00:00"
+        },
+        "execution": {
+          "id": "E000002",
+          "quantity": 1,
+          "price": "100000"
+        },
+        "positions": {
+          "A506C000": -1,
+          "A116C000": 1
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:31",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 31,
+      "at": "2026-12-08T16:02:04.608+09:00",
+      "elapsed_ms": 4181.181,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000002"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:32",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 32,
+      "at": "2026-12-08T16:02:04.612+09:00",
+      "elapsed_ms": 4185.968,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000002",
+            "sym": "A116C000",
+            "trd_div": "1",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "160204",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:33",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 33,
+      "at": "2026-12-08T16:02:04.615+09:00",
+      "elapsed_ms": 4189.026,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000002",
+            "sym": "A116C000",
+            "trd_div": "1",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "100000",
+            "exec_no": "E000002",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "160204",
+            "rcv_tm": "160204",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:34",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 34,
+      "at": "2026-12-08T16:02:04.695+09:00",
+      "elapsed_ms": 4268.481,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:35",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 35,
+      "at": "2026-12-08T16:02:04.698+09:00",
+      "elapsed_ms": 4271.309,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160200000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000001",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "199000",
+              "occurs1_avg_exec_pric": "199000"
+            },
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A116C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "160204000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000002",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "100000",
+              "occurs1_avg_exec_pric": "100000"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "2"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:36",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 36,
+      "at": "2026-12-08T16:02:04.706+09:00",
+      "elapsed_ms": 4279.91,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:37",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 37,
+      "at": "2026-12-08T16:02:04.709+09:00",
+      "elapsed_ms": 4282.718,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_sym": "A506C000",
+              "occurs1_opint_qty": "1",
+              "occurs1_trd_div": "2"
+            },
+            {
+              "occurs1_sym": "A116C000",
+              "occurs1_opint_qty": "1",
+              "occurs1_trd_div": "1"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "2"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:38",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 38,
+      "at": "2026-12-08T16:02:04.850+09:00",
+      "elapsed_ms": 4423.425,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A506C000",
+          "trd_div": "1",
+          "ord_tp_cd": "2",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:39",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 39,
+      "at": "2026-12-08T16:02:04.853+09:00",
+      "elapsed_ms": 4426.882,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000003",
+        "order": {
+          "id": "O000003",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.853693+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:40",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 40,
+      "at": "2026-12-08T16:02:04.856+09:00",
+      "elapsed_ms": 4429.863,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000003",
+        "order": {
+          "id": "O000003",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "200000",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000003",
+              "quantity": 1,
+              "price": "200000"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:04.853693+00:00"
+        },
+        "execution": {
+          "id": "E000003",
+          "quantity": 1,
+          "price": "200000"
+        },
+        "positions": {
+          "A506C000": 0,
+          "A116C000": 1
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:41",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 41,
+      "at": "2026-12-08T16:02:04.859+09:00",
+      "elapsed_ms": 4432.895,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000003"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:42",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 42,
+      "at": "2026-12-08T16:02:04.864+09:00",
+      "elapsed_ms": 4437.36,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000003",
+            "sym": "A506C000",
+            "trd_div": "1",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "160204",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:43",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 43,
+      "at": "2026-12-08T16:02:04.867+09:00",
+      "elapsed_ms": 4440.419,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000003",
+            "sym": "A506C000",
+            "trd_div": "1",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "200000",
+            "exec_no": "E000003",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "160204",
+            "rcv_tm": "160204",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:44",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 44,
+      "at": "2026-12-08T16:02:04.918+09:00",
+      "elapsed_ms": 4491.488,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:45",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 45,
+      "at": "2026-12-08T16:02:04.921+09:00",
+      "elapsed_ms": 4494.479,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160200000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000001",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "199000",
+              "occurs1_avg_exec_pric": "199000"
+            },
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A116C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "160204000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000002",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "100000",
+              "occurs1_avg_exec_pric": "100000"
+            },
+            {
+              "occurs1_ord_no": "O000003",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "160204000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000003",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "200000",
+              "occurs1_avg_exec_pric": "200000"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "3"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:46",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 46,
+      "at": "2026-12-08T16:02:05.100+09:00",
+      "elapsed_ms": 4673.576,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A116C000",
+          "trd_div": "2",
+          "ord_tp_cd": "2",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:47",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 47,
+      "at": "2026-12-08T16:02:05.103+09:00",
+      "elapsed_ms": 4676.467,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000004",
+        "order": {
+          "id": "O000004",
+          "symbol": "A116C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:05.103288+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:48",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 48,
+      "at": "2026-12-08T16:02:05.106+09:00",
+      "elapsed_ms": 4679.407,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000004",
+        "order": {
+          "id": "O000004",
+          "symbol": "A116C000",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "99900",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000004",
+              "quantity": 1,
+              "price": "99900"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-08T07:02:05.103288+00:00"
+        },
+        "execution": {
+          "id": "E000004",
+          "quantity": 1,
+          "price": "99900"
+        },
+        "positions": {
+          "A506C000": 0,
+          "A116C000": 0
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:49",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 49,
+      "at": "2026-12-08T16:02:05.109+09:00",
+      "elapsed_ms": 4682.336,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000004"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:50",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 50,
+      "at": "2026-12-08T16:02:05.114+09:00",
+      "elapsed_ms": 4687.751,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000004",
+            "sym": "A116C000",
+            "trd_div": "2",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "160205",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:51",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 51,
+      "at": "2026-12-08T16:02:05.117+09:00",
+      "elapsed_ms": 4690.852,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000004",
+            "sym": "A116C000",
+            "trd_div": "2",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "99900",
+            "exec_no": "E000004",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "160205",
+            "rcv_tm": "160205",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:52",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 52,
+      "at": "2026-12-08T16:02:05.166+09:00",
+      "elapsed_ms": 4739.991,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:53",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 53,
+      "at": "2026-12-08T16:02:05.169+09:00",
+      "elapsed_ms": 4743.028,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160200000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000001",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "199000",
+              "occurs1_avg_exec_pric": "199000"
+            },
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A116C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "160204000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000002",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "100000",
+              "occurs1_avg_exec_pric": "100000"
+            },
+            {
+              "occurs1_ord_no": "O000003",
+              "occurs1_sym": "A506C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "160204000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000003",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "200000",
+              "occurs1_avg_exec_pric": "200000"
+            },
+            {
+              "occurs1_ord_no": "O000004",
+              "occurs1_sym": "A116C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "160205000",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exch_exec_no": "HO000004",
+              "occurs1_exec_qty": "1",
+              "occurs1_exec_pric": "99900",
+              "occurs1_avg_exec_pric": "99900"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "4"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:54",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 54,
+      "at": "2026-12-08T16:02:05.181+09:00",
+      "elapsed_ms": 4754.987,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:53734",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate, zstd",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:55",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 55,
+      "at": "2026-12-08T16:02:05.184+09:00",
+      "elapsed_ms": 4757.924,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:56",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 56,
+      "at": "2026-12-08T16:02:05.584+09:00",
+      "elapsed_ms": 5157.635,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:57",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 57,
+      "at": "2026-12-08T16:02:05.587+09:00",
+      "elapsed_ms": 5161.069,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:58",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 58,
+      "at": "2026-12-08T16:02:06.557+09:00",
+      "elapsed_ms": 6131.01,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000001"
+        },
+        "delay_seconds": 6.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:59",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 59,
+      "at": "2026-12-08T16:02:06.573+09:00",
+      "elapsed_ms": 6146.963,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000001",
+            "sym": "A506C000",
+            "trd_div": "2",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "160200",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:60",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 60,
+      "at": "2026-12-08T16:02:06.578+09:00",
+      "elapsed_ms": 6152.083,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000001",
+            "sym": "A506C000",
+            "trd_div": "2",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "199000",
+            "exec_no": "E000001",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "160200",
+            "rcv_tm": "160200",
+            "pric_cnd": "2"
+          }
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:61",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 61,
+      "at": "2026-12-08T16:02:10.666+09:00",
+      "elapsed_ms": 10240.092,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:62",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 62,
+      "at": "2026-12-08T16:02:10.683+09:00",
+      "elapsed_ms": 10256.838,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:63",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 63,
+      "at": "2026-12-08T16:02:15.799+09:00",
+      "elapsed_ms": 15372.768,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:64",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 64,
+      "at": "2026-12-08T16:02:15.803+09:00",
+      "elapsed_ms": 15376.392,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:65",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 65,
+      "at": "2026-12-08T16:02:21.001+09:00",
+      "elapsed_ms": 20574.335,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:66",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 66,
+      "at": "2026-12-08T16:02:21.006+09:00",
+      "elapsed_ms": 20579.307,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:67",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 67,
+      "at": "2026-12-08T16:02:26.193+09:00",
+      "elapsed_ms": 25766.298,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:68",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 68,
+      "at": "2026-12-08T16:02:26.196+09:00",
+      "elapsed_ms": 25769.885,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        }
+      }
+    },
+    {
+      "id": "lab_20261208_160200_e9ccaf00:69",
+      "run_id": "lab_20261208_160200_e9ccaf00",
+      "seq": 69,
+      "at": "2026-12-08T16:02:30.562+09:00",
+      "elapsed_ms": 30135.653,
+      "origin": "observed",
+      "kind": "run.finalized",
+      "data": {
+        "meaning": "관측 마감. 가짜 인증정보 폐기. 포지션·주문은 자동 초기화하지 않음"
+      }
+    }
+  ],
+  "post_cutoff_events": [],
+  "observation_cutoff_seq": 69,
+  "scope": {
+    "broker": "자체 시뮬레이터, 실제 NH 호출 없음",
+    "user_inputs": "사용자 선언값이며 실제 상품정보·계좌정보로 검증하지 않음",
+    "observations": "서버가 직접 받은 요청과 자체 원장. 응답 전송은 대상의 수신·이해를 증명하지 않음",
+    "limits": [
+      "내부 신규주문 차단·프로세스 종료·실전 전략 경로의 동일성을 증명하지 않음",
+      "동일한 요청 필드만으로 의미상 중복 주문을 확정하지 않음",
+      "실제 수익성·헤지 경제성·실제 NH 장애 원인을 판정하지 않음"
+    ]
+  }
+}

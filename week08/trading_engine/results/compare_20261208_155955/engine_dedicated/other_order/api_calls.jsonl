@@ -1,0 +1,9 @@
+{"ts": "2026-12-08T16:07:11.074+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 51.8, "error_code": ""}
+{"ts": "2026-12-08T16:07:11.169+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 22.2, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.695+09:00", "account": "domestic", "api": "order", "http_status": null, "latency_ms": 2515.7, "error_code": "ReadTimeout"}
+{"ts": "2026-12-08T16:07:13.722+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 27.2, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.736+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 13.7, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.833+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 17.1, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.861+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 22.2, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.952+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 15.7, "error_code": ""}
+{"ts": "2026-12-08T16:07:13.970+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 14.5, "error_code": ""}

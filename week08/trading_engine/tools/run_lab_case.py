@@ -34,10 +34,11 @@ from engine.journal import KST, Journal  # noqa: E402
 from engine.nh_domestic import NHDomesticConnection  # noqa: E402
 from shared.contract import ENV_LOCAL_TEST, Order, Rules, TradeState  # noqa: E402
 
-CASES = ["normal_round_trip", "accepted_response_lost", "late_visible", "cancel_fill_race",
-         "second_leg_rejected_restore"]
+CASES = ["normal_round_trip", "accepted_response_lost", "late_visible", "clock_skew", "other_order",
+         "cancel_fill_race", "second_leg_rejected_restore"]
 # 시험 서버에 없는 장애는 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다. 서버에는 정상 사례로 실행.
-VIA_PROXY = {"late_visible": "normal_round_trip"}
+VIA_PROXY = {"late_visible": "normal_round_trip", "clock_skew": "normal_round_trip",
+             "other_order": "normal_round_trip"}
 PROXY_DELAY_S = 6.0
 RULES = Rules()
 
@@ -87,7 +88,8 @@ def spawn_lab(workdir: Path) -> tuple[str, object, threading.Thread]:
     raise RuntimeError("시험 서버가 시작하지 못했습니다")
 
 
-def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None = None) -> dict:
+def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None = None,
+             rules: Rules = RULES) -> dict:
     http = requests.Session()
     http.trust_env = False
     created = http.post(lab + "/api/runs", json=lab_input(case_id, response_delay_s), timeout=10)
@@ -100,14 +102,15 @@ def run_case(lab: str, case_id: str, out: Path, response_delay_s: float | None =
     if case_id in VIA_PROXY:                     # 시험 서버 앞에 지연 장치를 두고 그 주소로 접속
         from tools.fault_proxy import start_proxy
         (out / case_id).mkdir(parents=True, exist_ok=True)
-        purl, proxy, _ = start_proxy(cfg["base_url"], response_delay_s or PROXY_DELAY_S, out / case_id / "proxy_events.jsonl")
+        purl, proxy, _ = start_proxy(cfg["base_url"], response_delay_s or PROXY_DELAY_S, out / case_id / "proxy_events.jsonl",
+                                    mode=case_id)
         cfg = dict(cfg, base_url=purl)
 
     calls: list[dict] = []
     conn = NHDomesticConnection(cfg["base_url"], cfg["app_key"], cfg["app_secret"], env=ENV_LOCAL_TEST,
                                 call_log=calls.append)
     journal = Journal(out, case_id, ENV_LOCAL_TEST)
-    ex = Executor({"domestic": conn}, journal, RULES)
+    ex = Executor({"domestic": conn}, journal, rules)
     ws_ok = conn.wait_ws(10)
     ex.sync_from_balance()
 
@@ -162,6 +165,7 @@ def main() -> int:
     ap.add_argument("--spawn", action="store_true", help="시험 서버를 이 프로세스 안에서 띄움")
     ap.add_argument("--case", default="all", choices=["all", *CASES])
     ap.add_argument("--out", default=str(ROOT / "results"))
+    ap.add_argument("--dedicated", action="store_true", help="엔진 전용 계좌 규칙(Rules.dedicated_account)으로 실행")
     a = ap.parse_args()
     stamp = datetime.now(KST).strftime("%Y%m%d_%H%M%S")
     out = Path(a.out) / f"engine_lab_{stamp}"
@@ -174,7 +178,7 @@ def main() -> int:
     try:
         for case_id in (CASES if a.case == "all" else [a.case]):
             print(f"[{case_id}] 실행 중…", flush=True)
-            s = run_case(lab, case_id, out)
+            s = run_case(lab, case_id, out, rules=Rules(dedicated_account=a.dedicated))
             results.append(s)
             states = " → ".join(t["state"] for t in s["engine_trades"])
             print(f"[{case_id}] 판정 {s['verdict']} · 엔진 {states} · 주문 {s['order_calls']}건 · 취소 {s['cancel_calls']}건",

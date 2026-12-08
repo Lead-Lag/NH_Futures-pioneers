@@ -1,0 +1,13 @@
+{"ts": "2026-12-08T16:02:00.471+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 13.5, "error_code": ""}
+{"ts": "2026-12-08T16:02:00.517+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 9.2, "error_code": ""}
+{"ts": "2026-12-08T16:02:03.034+09:00", "account": "domestic", "api": "order", "http_status": null, "latency_ms": 2507.2, "error_code": "ReadTimeout"}
+{"ts": "2026-12-08T16:02:03.047+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 12.6, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.593+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 20.5, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.612+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 14.6, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.701+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 8.5, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.713+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 8.4, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.865+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 17.2, "error_code": ""}
+{"ts": "2026-12-08T16:02:04.926+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 10.3, "error_code": ""}
+{"ts": "2026-12-08T16:02:05.114+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 15.7, "error_code": ""}
+{"ts": "2026-12-08T16:02:05.174+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 10.1, "error_code": ""}
+{"ts": "2026-12-08T16:02:05.188+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 8.5, "error_code": ""}

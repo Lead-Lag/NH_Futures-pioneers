@@ -194,3 +194,62 @@ class Rule(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DedicatedAccount(Base):
+    """엔진 전용 계좌(Rules.dedicated_account=True): 주문을 특정하지 못한 다리를 잔고 차이로 해소."""
+
+    def setUp(self):
+        super().setUp()
+        self.ex.rules = Rules(dedicated_account=True)
+
+    def test_ambiguous_with_resting_other_order_unwinds_by_balance(self):
+        # other_order 와 같은 상황: 같은 조건의 다른 주문은 미체결로 남아 있고, 내 주문만 체결됨 → 잔고 −1
+        other = self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))
+        self.dom.drop_response_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.UNWOUND)
+        self.assertEqual((res.legs[0].filled, res.legs[0].confirm), (1, "balance"))
+        self.assertEqual(self.dom.balance(), {})                       # 노출 0으로 정리
+        self.assertEqual(self.dom.ledger[other].cancelled, 0)           # 다른 주문은 건드리지 않음
+        self.assertIn(other, self.ex.blocked)                           # 미확정 미체결 주문 → 신규 주문은 계속 차단
+        self.assertEqual(self.dom.place_calls, 2)                       # 첫 다리 1번 + 되돌리기 1번 (재전송 없음)
+
+    def test_balance_difference_too_big_still_stops(self):
+        # 다른 주문도 체결돼 잔고 −2: 내 다리(매도 1)로 설명할 수 없음 → 지금처럼 멈춤
+        self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1), filled=1)
+        self.dom.drop_response_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertEqual(self.dom.place_calls, 1)
+
+    def test_lost_before_accept_ends_aborted_not_broken(self):
+        # 서버에 닿기 전 유실: 잔고 차이 0, 남은 후보 없음 → 체결 없이 끝, 차단 안 함
+        self.dom.lose_before_accept_next = 1
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.ABORTED)
+        self.assertFalse(self.ex.blocked)
+        self.assertEqual(self.dom.place_calls, 1)
+
+    def test_shared_account_default_still_stops(self):
+        self.ex.rules = Rules()
+        self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))
+        self.dom.drop_response_next = 1
+        self.assertEqual(self.ex.execute(self.pair()).state, TradeState.BROKEN)
+
+
+class JournalLocked(unittest.TestCase):
+    def test_locked_state_file_does_not_stop_engine(self):
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            j = Journal(tmp, "r", "local_test")
+            with mock.patch("pathlib.Path.replace", side_effect=PermissionError("locked")), \
+                    mock.patch("engine.journal.time.sleep"):
+                j.write_state({"a": 1})                      # 예외 없이 지나가야 함
+            self.assertEqual(j.records[-1].payload.get("action"), "state_file_locked")
+            j.write_state({"a": 2})                          # 잠금이 풀리면 정상 갱신
+            self.assertEqual(json.loads((tmp / "r" / "engine_state.json").read_text(encoding="utf-8")), {"a": 2})
+            j.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)

@@ -85,6 +85,8 @@ def main() -> int:
     ap.add_argument("--flatten", action="store_true", help="비상용: --legs 종목 잔고를 시장가로 정리")
     ap.add_argument("--hold-s", type=float, default=5.0, help="진입 체결 후 청산까지 기다릴 초")
     ap.add_argument("--yes", action="store_true", help="확인 질문 생략")
+    ap.add_argument("--shared-account", action="store_true",
+                    help="공용 계좌로 보고 실행(주문을 특정 못 하면 멈춤). 기본은 엔진 전용 계좌 — 시작 잔고 0 확인이 그 점검")
     ap.add_argument("--out", default=str(ROOT / "results"))
     a = ap.parse_args()
 
@@ -96,12 +98,14 @@ def main() -> int:
     run_id = "live_" + datetime.now(KST).strftime("%Y%m%d_%H%M%S")
     out = Path(a.out)
     journal = Journal(out, run_id, ENV_NH_DEMO)
-    ex = Executor(conns, journal, Rules())          # 엔진이 여기서 O1 통보를 구독한다
+    # 모의계좌는 이 엔진만 주문한다(엔진 전용 계좌). 시작 잔고가 0이 아니면 아래에서 실행을 거부해 이 조건을 점검한다.
+    ex = Executor(conns, journal, Rules(dedicated_account=not a.shared_account))   # 엔진이 여기서 O1 통보를 구독한다
     ws = {acct: c.wait_ws(15) for acct, c in conns.items()}
     before = balances(conns, symbols)
     print(f"[연결] 모의서버 {DEMO_URL} · 실시간 통보 {ws} · 시작 잔고 {before}")
 
-    summary: dict = {"run_id": run_id, "env": ENV_NH_DEMO, "legs": a.legs, "ws_o1": ws, "balance_before": before}
+    summary: dict = {"run_id": run_id, "env": ENV_NH_DEMO, "legs": a.legs, "ws_o1": ws, "balance_before": before,
+                     "account_mode": "shared" if a.shared_account else "dedicated"}
     try:
         if a.check:
             summary["mode"] = "check"

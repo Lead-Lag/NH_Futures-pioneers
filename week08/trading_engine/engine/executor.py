@@ -187,10 +187,13 @@ class Executor:
         unwinds: list[LegResult] = []
         if all(r.state == OrderState.FILLED for r in results) and len(results) == len(intent.legs):
             state, msg = TradeState.COMPLETE, "모든 다리 체결"
-        elif any(r.state == OrderState.UNKNOWN for r in results):
+        elif any(r.state == OrderState.UNKNOWN for r in results) and not (
+                self.rules.dedicated_account and self._recover_by_balance(tid, results)):
             # 결과를 모르는 다리가 있으면 되돌리기도 위험하다(그 다리가 실제로 체결됐다면 되돌린 쪽이 새 노출이 됨).
             state, msg = TradeState.BROKEN, "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단"
             self._block(msg, tid)
+        elif all(r.state == OrderState.FILLED for r in results) and len(results) == len(intent.legs):
+            state, msg = TradeState.COMPLETE, "모든 다리 체결 (응답 없던 다리는 잔고로 확인)"
         elif not any(r.filled for r in results):
             state, msg = TradeState.ABORTED, f"체결 없이 끝남 ({results[-1].name}: {results[-1].state.value})"
         else:
@@ -201,6 +204,10 @@ class Executor:
                 state, msg = TradeState.BROKEN, "되돌리기 실패 — 안전한 중단"
                 self._block(msg, tid)
 
+        if state != TradeState.BROKEN and any(r.confirm == "balance" for r in results):
+            msg += " · 응답 없던 다리는 잔고로 확인(엔진 전용 계좌)"
+            if self.blocked:
+                msg += " · 미확정 미체결 주문이 있어 신규 주문 차단"
         if state != TradeState.BROKEN and not self._reconcile(tid, results + unwinds):
             state, msg = TradeState.BROKEN, "잔고 대조 불일치 — 안전한 중단"
             self._block(msg, tid)
@@ -253,6 +260,50 @@ class Executor:
                 self.positions[key] = self.positions.get(key, 0) + _signed(order.side, r.filled)
         self._publish()
         return r
+
+    def _recover_by_balance(self, tid: str, results: list[LegResult]) -> bool:
+        """엔진 전용 계좌에서만: 주문번호를 모르는 UNKNOWN 다리를 잔고 차이로 해소한다.
+        성공하면 그 다리의 체결 수량을 정하고 True(이후 평소대로 완료·되돌리기·중단 판단). 근거가 맞지 않으면 False."""
+        unknown = [r for r in results if r.state == OrderState.UNKNOWN]
+        keys = [(r.order.account, r.order.symbol) for r in unknown]
+        if any(r.order_id for r in unknown) or len(set(keys)) != len(keys):
+            # 주문번호를 아는 UNKNOWN(취소 뒤 최종 상태 모름)은 주문이 아직 살아 있을 수 있어 잔고만으로 끝낼 수 없다
+            return False
+        live: list[str] = []
+        plan: list[tuple[LegResult, int]] = []
+        for r in unknown:
+            acct, sym = r.order.account, r.order.symbol
+            try:
+                bal = self.conns[acct].balance().get(sym, 0)
+                rows = self.conns[acct].orders(since=r.sent_ts - timedelta(seconds=self.rules.match_before_s))
+            except Exception as exc:
+                self.j.write("risk", trade_id=tid, leg=r.name, action="balance_recover_error", error=str(exc)[:200])
+                return False
+            with self._lock:
+                expected = self.positions.get((acct, sym), 0)
+            diff = bal - expected
+            want = _signed(r.order.side, r.order.qty)
+            ok = diff == 0 or (diff * want > 0 and abs(diff) <= abs(want))
+            hi = r.sent_ts + timedelta(seconds=self.rules.resolve_limit_s)
+            lo = r.sent_ts - timedelta(seconds=self.rules.match_before_s)
+            live += [x.order_id for x in rows if self._matches(x, r.order, lo, hi) and x.filled + x.cancelled < x.qty]
+            self.j.write("risk", account=acct, trade_id=tid, leg=r.name, action="balance_recover", symbol=sym,
+                         engine=expected, balance=bal, diff=diff, consistent=ok, live_candidates=live)
+            if not ok:
+                return False
+            plan.append((r, abs(diff)))
+        for r, q in plan:
+            r.filled, r.confirm, r.done_ts = q, "balance", self.clock.now()
+            r.state = (OrderState.FILLED if q >= r.order.qty else OrderState.PARTIAL if q else OrderState.CANCELED)
+            r.message = f"응답 없음 · 주문 특정 불가 → 잔고 차이로 체결 {q} 확인(엔진 전용 계좌)"
+            if q:
+                with self._lock:
+                    key = (r.order.account, r.order.symbol)
+                    self.positions[key] = self.positions.get(key, 0) + _signed(r.order.side, q)
+        if live:
+            self._block(f"정체를 확정하지 못한 미체결 주문 {', '.join(live)} — 노출은 잔고 기준으로 정리, 사람 확인 전 신규 주문 차단", tid)
+        self._publish()
+        return True
 
     def _resolve_unknown(self, tid: str, name: str, order: Order, sent: datetime) -> str:
         """응답 없는 주문을 주문내역에서 찾는다. 재전송하지 않는다.

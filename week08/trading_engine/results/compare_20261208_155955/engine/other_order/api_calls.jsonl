@@ -1,0 +1,4 @@
+{"ts": "2026-12-08T16:06:40.203+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 20.9, "error_code": ""}
+{"ts": "2026-12-08T16:06:40.263+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 15.0, "error_code": ""}
+{"ts": "2026-12-08T16:06:42.787+09:00", "account": "domestic", "api": "order", "http_status": null, "latency_ms": 2518.6, "error_code": "ReadTimeout"}
+{"ts": "2026-12-08T16:06:42.818+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 30.2, "error_code": ""}

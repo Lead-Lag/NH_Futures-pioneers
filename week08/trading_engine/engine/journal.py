@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -64,4 +65,15 @@ class Journal:
         """엔진이 지금 아는 상태. 판정기는 엔진 코드를 쓰지 않고 이 파일을 읽는다."""
         tmp = self.dir / "engine_state.json.tmp"
         tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-        tmp.replace(self.dir / "engine_state.json")
+        # Windows: OneDrive 동기화·관제 화면이 파일을 잠깐 열고 있으면 바꿔치기가 거부된다(WinError 5).
+        # 상태 파일은 관제용 사본이고 원본 기록은 events.jsonl 이므로, 짧게 다시 해 보고 안 되면 이번 갱신만 건너뛴다
+        # (다음 갱신 때 최신 상태로 다시 씀). 주문 처리는 멈추지 않는다.
+        for wait in (0.05, 0.1, 0.2, 0.4, None):
+            try:
+                tmp.replace(self.dir / "engine_state.json")
+                return
+            except PermissionError:
+                if wait is None:
+                    self.write("risk", action="state_file_locked", message="engine_state.json 잠김 — 이번 갱신 건너뜀")
+                    return
+                time.sleep(wait)

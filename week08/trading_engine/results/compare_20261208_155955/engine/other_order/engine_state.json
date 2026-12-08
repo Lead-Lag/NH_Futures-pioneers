@@ -1,0 +1,10 @@
+{
+  "ts": "2026-12-08T16:06:42.820+09:00",
+  "positions": [],
+  "orders": {},
+  "trades": {
+    "other_order-entry": "BROKEN"
+  },
+  "blocked": true,
+  "blocked_reason": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단"
+}

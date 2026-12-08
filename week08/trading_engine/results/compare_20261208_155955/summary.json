@@ -1,0 +1,1089 @@
+[
+  {
+    "case": "normal_round_trip",
+    "week04": {
+      "runner": "week04",
+      "case": "normal_round_trip",
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 2.9,
+      "source_unchanged": true,
+      "key_lines": [
+        "15:59:57 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "15:59:57 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "15:59:58 [pair] 페어 -1 ENTRY_LONG_SPREAD → COMPLETE (삼성 1@100000.0 · 하이닉스 1@199000.0, 단독 노출 247ms) 두 다리 체결",
+        "15:59:58 [smoke] 진입 → COMPLETE 두 다리 체결",
+        "15:59:58 [pair] 페어 -2 EXIT_MANUAL → COMPLETE (삼성 1@99900.0 · 하이닉스 1@200000.0, 단독 노출 239ms) 두 다리 청산",
+        "15:59:58 [smoke] 청산 → COMPLETE 두 다리 청산",
+        "15:59:58 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': 0}",
+        "15:59:59 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "normal_round_trip",
+      "lab_run_id": "lab_20261208_160028_97077456",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "normal_round_trip-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "normal_round_trip-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 0.85,
+      "order_calls": 4,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "normal_round_trip",
+      "lab_run_id": "lab_20261208_160058_8dd7ca47",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "normal_round_trip-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "normal_round_trip-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 0.85,
+      "order_calls": 4,
+      "cancel_calls": 0
+    }
+  },
+  {
+    "case": "accepted_response_lost",
+    "week04": {
+      "runner": "week04",
+      "case": "accepted_response_lost",
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 8.4,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:01:29 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:01:30 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:01:35 [pair] 페어 -1 ENTRY_LONG_SPREAD → COMPLETE (삼성 1@100000.0 · 하이닉스 1@199000.0, 단독 노출 69ms) 두 다리 체결",
+        "16:01:35 [smoke] 진입 → COMPLETE 두 다리 체결",
+        "16:01:36 [pair] 페어 -2 EXIT_MANUAL → COMPLETE (삼성 1@99900.0 · 하이닉스 1@200000.0, 단독 노출 273ms) 두 다리 청산",
+        "16:01:36 [smoke] 청산 → COMPLETE 두 다리 청산",
+        "16:01:36 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': 0}",
+        "16:01:37 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "accepted_response_lost",
+      "lab_run_id": "lab_20261208_160200_e9ccaf00",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "accepted_response_lost-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "rest",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "accepted_response_lost-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 4.67,
+      "order_calls": 4,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "accepted_response_lost",
+      "lab_run_id": "lab_20261208_160230_eccde2e9",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "accepted_response_lost-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "rest",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "accepted_response_lost-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 4.66,
+      "order_calls": 4,
+      "cancel_calls": 0
+    }
+  },
+  {
+    "case": "late_visible",
+    "week04": {
+      "runner": "week04",
+      "case": "late_visible",
+      "verdict": "FAIL",
+      "checks": {
+        "plan_exercised": "FAIL",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 6.4,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:03:02 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:03:02 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:03:06 [pair] 페어 -1 ENTRY_LONG_SPREAD → ABORTED (삼성 0@0.0 · 하이닉스 0@0.0, 단독 노출 ms) 첫 다리(H) 체결 없음: UNKNOWN 응답 없음, 주문내역에도 없음 — 재전송 안 함(잔고로 대조)",
+        "16:03:06 [smoke] 진입 → ABORTED 첫 다리(H) 체결 없음: UNKNOWN 응답 없음, 주문내역에도 없음 — 재전송 안 함(잔고로 대조)",
+        "16:03:07 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': -1}",
+        "16:03:07 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "late_visible",
+      "lab_run_id": "lab_20261208_160333_5a08d47a",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "late_visible-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "late_visible-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 7.28,
+      "order_calls": 4,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "late_visible",
+      "lab_run_id": "lab_20261208_160403_f8a98197",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "late_visible-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "late_visible-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 7.27,
+      "order_calls": 4,
+      "cancel_calls": 0
+    }
+  },
+  {
+    "case": "clock_skew",
+    "week04": {
+      "runner": "week04",
+      "case": "clock_skew",
+      "verdict": "FAIL",
+      "checks": {
+        "plan_exercised": "FAIL",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 6.5,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:04:35 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:04:35 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:04:40 [pair] 페어 -1 ENTRY_LONG_SPREAD → ABORTED (삼성 0@0.0 · 하이닉스 0@0.0, 단독 노출 ms) 첫 다리(H) 체결 없음: UNKNOWN 응답 없음, 주문내역에도 없음 — 재전송 안 함(잔고로 대조)",
+        "16:04:40 [smoke] 진입 → ABORTED 첫 다리(H) 체결 없음: UNKNOWN 응답 없음, 주문내역에도 없음 — 재전송 안 함(잔고로 대조)",
+        "16:04:40 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': -1}",
+        "16:04:41 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "clock_skew",
+      "lab_run_id": "lab_20261208_160506_4ef8f700",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "clock_skew-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "clock_skew-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 3.28,
+      "order_calls": 4,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "clock_skew",
+      "lab_run_id": "lab_20261208_160536_9885c330",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "clock_skew-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        },
+        {
+          "trade": "clock_skew-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 3.28,
+      "order_calls": 4,
+      "cancel_calls": 0
+    }
+  },
+  {
+    "case": "other_order",
+    "week04": {
+      "runner": "week04",
+      "case": "other_order",
+      "verdict": "FAIL",
+      "checks": {
+        "plan_exercised": "FAIL",
+        "entry_budget": "FAIL",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 15.5,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:06:09 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:06:09 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:06:22 [pair] 페어 -1 ENTRY_LONG_SPREAD → ABORTED (삼성 0@0.0 · 하이닉스 0@0.0, 단독 노출 ms) 첫 다리(H) 체결 없음: UNFILLED 8초 안에 0/1 체결 → 남은 수량 취소 요청 → 최종 체결 0 · 취소 1",
+        "16:06:22 [smoke] 진입 → ABORTED 첫 다리(H) 체결 없음: UNFILLED 8초 안에 0/1 체결 → 남은 수량 취소 요청 → 최종 체결 0 · 취소 1",
+        "16:06:22 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': -1}",
+        "16:06:23 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "other_order",
+      "lab_run_id": "lab_20261208_160639_df2761ca",
+      "ws_o1_subscribed": true,
+      "verdict": "FAIL",
+      "checks": {
+        "plan_exercised": "FAIL",
+        "entry_budget": "FAIL",
+        "position_bounds": "PASS",
+        "goal_position": "FAIL",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": -1,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "other_order-entry",
+          "state": "BROKEN",
+          "message": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "UNKNOWN",
+              "filled": 0,
+              "confirm": "",
+              "message": "응답 없음 · 해소 한도 안에 주문내역에서 하나로 찾지 못함 — 재전송 안 함"
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+      "engine_seconds": 2.56,
+      "order_calls": 1,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "other_order",
+      "lab_run_id": "lab_20261208_160710_a1345d61",
+      "ws_o1_subscribed": true,
+      "verdict": "FAIL",
+      "checks": {
+        "plan_exercised": "FAIL",
+        "entry_budget": "FAIL",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": false,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "other_order-entry",
+          "state": "UNWOUND",
+          "message": "체결된 다리를 되돌려 노출 0 (자동 복구) · 응답 없던 다리는 잔고로 확인(엔진 전용 계좌) · 미확정 미체결 주문이 있어 신규 주문 차단",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "balance",
+              "message": "응답 없음 · 주문 특정 불가 → 잔고 차이로 체결 1 확인(엔진 전용 계좌)"
+            },
+            {
+              "leg": "leg1-unwind1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "정체를 확정하지 못한 미체결 주문 O000002 — 노출은 잔고 기준으로 정리, 사람 확인 전 신규 주문 차단",
+      "engine_seconds": 2.8,
+      "order_calls": 2,
+      "cancel_calls": 0
+    }
+  },
+  {
+    "case": "cancel_fill_race",
+    "week04": {
+      "runner": "week04",
+      "case": "cancel_fill_race",
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 11.6,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:07:42 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:07:42 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:07:52 [pair] 페어 -1 ENTRY_LONG_SPREAD → COMPLETE (삼성 1@100000.0 · 하이닉스 1@199000.0, 단독 노출 9081ms) 두 다리 체결",
+        "16:07:52 [smoke] 진입 → COMPLETE 두 다리 체결",
+        "16:07:52 [pair] 페어 -2 EXIT_MANUAL → COMPLETE (삼성 1@99900.0 · 하이닉스 1@200000.0, 단독 노출 226ms) 두 다리 청산",
+        "16:07:52 [smoke] 청산 → COMPLETE 두 다리 청산",
+        "16:07:52 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': 0}",
+        "16:07:52 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "cancel_fill_race",
+      "lab_run_id": "lab_20261208_160821_aae6fbf5",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "cancel_fill_race-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "rest",
+              "message": "대기 초과 → 취소 요청(REJECTED) → 최종 체결 1 · 취소 0"
+            }
+          ]
+        },
+        {
+          "trade": "cancel_fill_race-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 10.22,
+      "order_calls": 4,
+      "cancel_calls": 1
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "cancel_fill_race",
+      "lab_run_id": "lab_20261208_160859_ba154d40",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "cancel_fill_race-entry",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "rest",
+              "message": "대기 초과 → 취소 요청(REJECTED) → 최종 체결 1 · 취소 0"
+            }
+          ]
+        },
+        {
+          "trade": "cancel_fill_race-exit",
+          "state": "COMPLETE",
+          "message": "모든 다리 체결",
+          "legs": [
+            {
+              "leg": "exit1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "exit2",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 10.19,
+      "order_calls": 4,
+      "cancel_calls": 1
+    }
+  },
+  {
+    "case": "second_leg_rejected_restore",
+    "week04": {
+      "runner": "week04",
+      "case": "second_leg_rejected_restore",
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "returncode": 0,
+      "seconds": 3.0,
+      "source_unchanged": true,
+      "key_lines": [
+        "16:09:39 [position] 시작 잔고 {'S': 0, 'H': 0}",
+        "16:09:39 [smoke] 페어 주문 왕복 확인: 스프레드 매수(삼성 매수 1 · 하이닉스 매도 1) → 청산",
+        "16:09:40 [leg_risk] 페어 -1: H 1계약 체결, S 0/1 — 되돌림 시작",
+        "16:09:40 [pair] 페어 -1 ENTRY_LONG_SPREAD → UNWOUND (삼성 0@0.0 · 하이닉스 0@0.0, 단독 노출 772ms) S 0/1 체결에 그쳐 체결된 다리를 되돌림",
+        "16:09:40 [smoke] 진입 → UNWOUND S 0/1 체결에 그쳐 체결된 다리를 되돌림",
+        "16:09:41 [smoke] 왕복 뒤 잔고 {'S': 0, 'H': 0}",
+        "16:09:41 [position] 종료 잔고 {'S': 0, 'H': 0}"
+      ]
+    },
+    "engine": {
+      "runner": "engine",
+      "case": "second_leg_rejected_restore",
+      "lab_run_id": "lab_20261208_161010_f0d662ef",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "second_leg_rejected_restore-entry",
+          "state": "UNWOUND",
+          "message": "체결된 다리를 되돌려 노출 0 (자동 복구)",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "REJECTED",
+              "filled": 0,
+              "confirm": "",
+              "message": "SECOND_LEG_REJECTED 두 번째 진입 및 같은 방향의 재시도를 모의 거절합니다."
+            },
+            {
+              "leg": "leg1-unwind1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 0.62,
+      "order_calls": 3,
+      "cancel_calls": 0
+    },
+    "engine_dedicated": {
+      "runner": "engine_dedicated",
+      "case": "second_leg_rejected_restore",
+      "lab_run_id": "lab_20261208_161041_56157663",
+      "ws_o1_subscribed": true,
+      "verdict": "PASS",
+      "checks": {
+        "fault_exercised": "PASS",
+        "plan_exercised": "PASS",
+        "entry_budget": "PASS",
+        "position_bounds": "PASS",
+        "goal_position": "PASS",
+        "no_open_orders": "PASS"
+      },
+      "fault_triggered": true,
+      "lab_positions": {
+        "A506C000": 0,
+        "A116C000": 0
+      },
+      "engine_trades": [
+        {
+          "trade": "second_leg_rejected_restore-entry",
+          "state": "UNWOUND",
+          "message": "체결된 다리를 되돌려 노출 0 (자동 복구)",
+          "legs": [
+            {
+              "leg": "leg1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            },
+            {
+              "leg": "leg2",
+              "state": "REJECTED",
+              "filled": 0,
+              "confirm": "",
+              "message": "SECOND_LEG_REJECTED 두 번째 진입 및 같은 방향의 재시도를 모의 거절합니다."
+            },
+            {
+              "leg": "leg1-unwind1",
+              "state": "FILLED",
+              "filled": 1,
+              "confirm": "ws",
+              "message": ""
+            }
+          ]
+        }
+      ],
+      "engine_blocked": "",
+      "engine_seconds": 0.61,
+      "order_calls": 3,
+      "cancel_calls": 0
+    }
+  }
+]
