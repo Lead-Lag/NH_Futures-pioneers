@@ -49,6 +49,43 @@ def unwind_exposure_ms(run_dir: Path) -> int | None:
     return round((max(back) - min(orig)).total_seconds() * 1000) if orig and back else None
 
 
+def order_latencies(run_dir: Path) -> dict[str, dict[str, list[float]]]:
+    """events.jsonl 에서 다리마다: 주문 전송 → 응답 · 접수 통보(상태 1) · 전량 체결 통보 (ms, 계좌별).
+    규칙 값(응답 대기 2.5초 · 첫 조회 1.5초 · 체결 대기 8초)을 실제 실행으로 다시 확인하는 근거."""
+    p = run_dir / "events.jsonl"
+    out: dict[str, dict[str, list[float]]] = {}
+    if not p.exists():
+        return out
+    ev = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    sent: dict[str, tuple[datetime, str, int]] = {}
+    leg_of: dict[tuple[str, str], str] = {}
+    for e in ev:
+        pl = e.get("payload") or {}
+        if e["kind"] == "request" and pl.get("action") == "place":
+            sent[e["leg"]] = (datetime.fromisoformat(e["recv_ts"]), e["account"], int(pl.get("qty") or 1))
+        if e["kind"] == "response" and pl.get("action") == "place" and e.get("leg") in sent:
+            t0, acct, _ = sent[e["leg"]]
+            out.setdefault(acct, {}).setdefault("response", []).append(
+                (datetime.fromisoformat(e["recv_ts"]) - t0).total_seconds() * 1000)
+            if e.get("order_id"):
+                leg_of[(acct, e["order_id"])] = e["leg"]
+    done: set[tuple[str, str]] = set()
+    for e in ev:
+        pl = e.get("payload") or {}
+        leg = leg_of.get((e.get("account"), e.get("order_id")))
+        if e["kind"] != "fill" or not leg:
+            continue
+        t0, acct, qty = sent[leg]
+        dt = (datetime.fromisoformat(e["recv_ts"]) - t0).total_seconds() * 1000
+        if pl.get("state_code") == "1" and (leg, "ack") not in done:
+            done.add((leg, "ack"))
+            out[acct].setdefault("ack", []).append(dt)
+        if (pl.get("engine_cum") or 0) >= qty and (leg, "fill") not in done:
+            done.add((leg, "fill"))
+            out[acct].setdefault("fill", []).append(dt)
+    return out
+
+
 def ms(v: int | None) -> str:
     return f"{v:,}ms" if v is not None else "–"
 
@@ -62,6 +99,7 @@ def main() -> int:
     lat: dict[str, list[float]] = {}
     errors = 0
     error_list: list[str] = []
+    order_lat: dict[str, dict[str, list[float]]] = {}
     for d in sorted(res.glob("live_*")):
         s_path = d / "summary.json"
         if not s_path.exists():
@@ -83,6 +121,9 @@ def main() -> int:
             "unwind_exposure_ms": unwind_exposure_ms(d) if trades and trades[0]["state"] == "UNWOUND" else None,
             "note": "" if trades and trades[0]["state"] == "COMPLETE" else (trades[0].get("message", "") if trades else ""),
         })
+        for acct, kinds in order_latencies(d).items():
+            for k, v in kinds.items():
+                order_lat.setdefault(acct, {}).setdefault(k, []).extend(v)
         errors += len(s.get("api_errors") or [])
         error_list += [f'{d.name} {x.get("account")}:{x.get("api")} {x.get("error_code")}' for x in s.get("api_errors") or []]
         calls = d / "api_calls.jsonl"
@@ -108,6 +149,8 @@ def main() -> int:
         "one_leg_ms_by_accounts": {k: {"n": len(v), "mean": round(st.mean(v)), "max": max(v)} for k, v in by_type.items() if v},
         "latency_ms": {k: {"n": len(v), "median": round(st.median(v), 1), "p95": round(pct(v, 0.95), 1), "max": round(max(v), 1)}
                        for k, v in sorted(lat.items())},
+        "order_latency_ms": {a: {k: {"n": len(v), "median": round(st.median(v)), "max": round(max(v))}
+                                 for k, v in kinds.items() if v} for a, kinds in sorted(order_lat.items())},
         "runs": runs, "not_counted": other,
     }
     (res / "live_summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -125,6 +168,15 @@ def main() -> int:
     md += ["", "왕복의 한쪽 노출(두 다리가 모두 체결된 거래, 첫 체결 → 마지막 체결)", "",
            "| 계좌 조합 | 한쪽 노출 n | 평균 | 최대 |", "|---|---|---|---|"]
     md += [f"| {k} | {v['n']} | {v['mean']}ms | {v['max']}ms |" for k, v in out["one_leg_ms_by_accounts"].items()]
+    names = {"response": "전송 → 주문 응답", "ack": "전송 → 접수 통보", "fill": "전송 → 전량 체결 통보"}
+    rule = {"response": "응답 대기 2.5초", "ack": "첫 조회 1.5초", "fill": "체결 대기 8초"}
+    md += ["", "주문 시간(규칙 값 재확인 — 4주차 국내 기록으로 정한 값이 오늘 국내·해외 실행에서도 맞는지)", "",
+           "| 계좌 | 구간 | n | 중앙값 | 최대 | 규칙 |", "|---|---|---|---|---|---|"]
+    for a, kinds in out["order_latency_ms"].items():
+        for k in ("response", "ack", "fill"):
+            if k in kinds:
+                v = kinds[k]
+                md.append(f"| {a} | {names[k]} | {v['n']} | {v['median']}ms | {v['max']}ms | {rule[k]} |")
     md += ["", "| API | 호출 수 | 중앙값 | p95 | 최대 |", "|---|---|---|---|---|"]
     md += [f"| {k} | {v['n']} | {v['median']}ms | {v['p95']}ms | {v['max']}ms |" for k, v in out["latency_ms"].items()]
     (res / "live_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")

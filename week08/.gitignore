@@ -16,6 +16,9 @@ __pycache__/
 !**/results/compare_*/
 !**/results/overseas_cancel_probe_*/
 !**/results/overseas_history_*.json
+!**/results/overseas_cancel_*.json
+!**/results/demo_*/
+!**/results/demo_products_*.json
 test.config.json
 test.local.json
 *.sqlite*

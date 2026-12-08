@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 import time
 from datetime import datetime
 from typing import Any, Callable, Iterable
@@ -43,6 +45,7 @@ PATHS = {
 MIN_GAP = {"order": 0.25, "cancel": 0.25, "order-history": 0.12, "open-interest": 0.12}
 OK_CODES = {"", "0", "EGW002", "EGW013"}
 READ_RETRIES = (0.5, 1.0)          # 조회 재시도 대기(초). 해소 한도 12초 안에서 다음 차례가 오므로 짧게.
+LATE_RESPONSE_WAIT_S = 12.0        # 응답 없음(UNKNOWN) 뒤에도 주문 요청을 끊지 않고 기다리는 시간 = 해소 한도와 같게
 QUERY_TIMEOUT_S = 3.0              # 조회 응답 대기. 4주차 정상 REST 최대 2,096ms → 0.5초 단위 올림 + 여유.
 
 
@@ -110,8 +113,11 @@ class NHDomesticConnection:
         self.base = base_url.rstrip("/")
         self._key, self._secret = app_key, app_secret
         self.http = requests.Session()
+        self._order_http = requests.Session()    # 주문 전용(늦은 응답을 기다리는 동안 조회와 섞이지 않게)
+        self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="nh-order")
         if urlparse(self.base).hostname in ("127.0.0.1", "localhost"):
             self.http.trust_env = False          # 로컬 시험 서버는 프록시를 거치지 않음
+            self._order_http.trust_env = False
         self.call_log = call_log
         self._token = ""
         self._token_at = 0.0
@@ -138,8 +144,10 @@ class NHDomesticConnection:
             self._issue_token()
 
     # ───────────── 호출 한 번 ─────────────
-    def _post(self, api: str, payload: dict[str, Any], timeout_s: float) -> tuple[requests.Response, Any]:
+    def _post(self, api: str, payload: dict[str, Any], timeout_s: float,
+              http: requests.Session | None = None) -> tuple[requests.Response, Any]:
         """토큰 거절이면 재발급 후 한 번만 다시. 그 외 예외는 그대로 올린다(재전송 판단은 호출자)."""
+        http = http or self.http
         with self._http_lock:
             gap = self.MIN_GAP[api] - (time.monotonic() - self._last.get(api, 0.0))
             if gap > 0:
@@ -149,8 +157,8 @@ class NHDomesticConnection:
         for attempt in (1, 2):
             t0 = time.perf_counter()
             try:
-                r = self.http.post(self.base + self.PATHS[api], json=payload, timeout=timeout_s,
-                                   headers={"Authorization": f"Bearer {self._token}"})
+                r = http.post(self.base + self.PATHS[api], json=payload, timeout=timeout_s,
+                              headers={"Authorization": f"Bearer {self._token}"})
             except requests.RequestException as exc:
                 self._log(api, None, t0, type(exc).__name__)
                 raise
@@ -190,13 +198,32 @@ class NHDomesticConnection:
                    "ord_pric": "0" if order.type == "MKT" else _price_str(order.price), "exec_cnd_cd": "1"}
 
     def place(self, order: Order, timeout_s: float) -> PlaceResult:
+        """주문은 별도 세션·별도 스레드로 보내고 timeout_s 만 기다린다. 그 안에 응답이 없으면 UNKNOWN 으로 판단하되
+        요청은 끊지 않고 LATE_RESPONSE_WAIT_S 까지 계속 기다린다 → 엔진이 PlaceResult.late() 로 늦은 응답을 확인."""
         payload = self._order_payload(order)
         sent = datetime.now(KST)
+        fut = self._pool.submit(self._post, "order", payload, LATE_RESPONSE_WAIT_S, self._order_http)
         try:
-            r, body = self._post("order", payload, timeout_s)
+            r, body = fut.result(timeout=timeout_s)
+        except FutureTimeout:
+            return PlaceResult(PlaceStatus.UNKNOWN, raw=Raw(exception=f"ReadTimeout: {timeout_s:g}초 안에 응답 없음 "
+                                                                      "— 요청은 끊지 않고 늦은 응답을 기다림"),
+                               sent_ts=sent, recv_ts=datetime.now(KST), late=lambda: self._late_place(fut, sent))
         except requests.RequestException as exc:
             return PlaceResult(PlaceStatus.UNKNOWN, raw=Raw(exception=f"{type(exc).__name__}: {str(exc)[:160]}"),
                                sent_ts=sent, recv_ts=datetime.now(KST))
+        return self._place_result(r, body, sent)
+
+    def _late_place(self, fut: Any, sent: datetime) -> PlaceResult | None:
+        if not fut.done():
+            return None
+        try:
+            r, body = fut.result()
+        except Exception:                        # 늦게라도 연결이 실패하면 여전히 모름 → 근거 없음
+            return None
+        return self._place_result(r, body, sent)
+
+    def _place_result(self, r: requests.Response, body: Any, sent: datetime) -> PlaceResult:
         recv = datetime.now(KST)
         fail = _body_failure(body)
         ord_no = str(body.get("ord_no") or "").strip() if isinstance(body, dict) else ""
@@ -273,6 +300,7 @@ class NHDomesticConnection:
         return self.ws_live.wait(timeout_s)
 
     def close(self) -> None:
+        self._pool.shutdown(wait=False)
         self._ws_stop.set()
         if self._ws_thread:
             self._ws_thread.join(timeout=5)

@@ -241,7 +241,11 @@ class Executor:
             r.state, r.message, r.done_ts = OrderState.REJECTED, f"{pr.raw.code} {pr.raw.message}".strip(), self.clock.now()
             return r
         if pr.status == PlaceStatus.UNKNOWN:
-            found = self._resolve_unknown(tid, name, order, r.sent_ts)
+            found, late = self._resolve_unknown(tid, name, order, r.sent_ts, pr.late)
+            if late is not None and late.status == PlaceStatus.REJECTED:
+                r.state, r.done_ts = OrderState.REJECTED, self.clock.now()
+                r.message = f"늦게 온 응답: 거부 {late.raw.code} {late.raw.message}".strip()
+                return r
             if not found:
                 r.state, r.done_ts = OrderState.UNKNOWN, self.clock.now()
                 r.message = "응답 없음 · 해소 한도 안에 주문내역에서 하나로 찾지 못함 — 재전송 안 함"
@@ -283,12 +287,19 @@ class Executor:
                 expected = self.positions.get((acct, sym), 0)
             diff = bal - expected
             want = _signed(r.order.side, r.order.qty)
-            ok = diff == 0 or (diff * want > 0 and abs(diff) <= abs(want))
             hi = r.sent_ts + timedelta(seconds=self.rules.resolve_limit_s)
             lo = r.sent_ts - timedelta(seconds=self.rules.match_before_s)
-            live += [x.order_id for x in rows if self._matches(x, r.order, lo, hi) and x.filled + x.cancelled < x.qty]
+            seen = [x for x in rows if self._matches(x, r.order, lo, hi)]
+            live += [x.order_id for x in seen if x.filled + x.cancelled < x.qty]
+            ok = diff == 0 or (diff * want > 0 and abs(diff) <= abs(want))
+            # 주문내역에 후보가 하나도 안 보이면 「서버에 닿기 전 유실」과 「접수됐지만 아직 안 보임」을 구분할 수 없다.
+            # 그때 잔고로 끝낼 수 있는 건 다리 전량이 이미 체결된 경우뿐(더 체결될 수량이 없음). 0 · 일부 체결이면 멈춘다
+            # — 안 보이는 주문이 나중에 체결되면 모르는 포지션이 생기므로.
+            if ok and not seen and abs(diff) != abs(want):
+                ok = False
             self.j.write("risk", account=acct, trade_id=tid, leg=r.name, action="balance_recover", symbol=sym,
-                         engine=expected, balance=bal, diff=diff, consistent=ok, live_candidates=live)
+                         engine=expected, balance=bal, diff=diff, consistent=ok, candidates_seen=len(seen),
+                         live_candidates=live)
             if not ok:
                 return False
             plan.append((r, abs(diff)))
@@ -305,17 +316,31 @@ class Executor:
         self._publish()
         return True
 
-    def _resolve_unknown(self, tid: str, name: str, order: Order, sent: datetime) -> str:
-        """응답 없는 주문을 주문내역에서 찾는다. 재전송하지 않는다.
-        첫 조회 1.5초 → 1초마다 → 전송 후 12초까지. 후보가 하나일 때만 채택."""
+    def _resolve_unknown(self, tid: str, name: str, order: Order, sent: datetime,
+                         late: Any = None) -> tuple[str, Any]:
+        """응답 없는 주문을 찾는다. 재전송하지 않는다. 반환: (주문번호 또는 "", 늦게 온 응답 또는 None).
+        근거 두 가지를 해소 한도(전송 후 12초)까지 1초마다 본다.
+          · 늦게 온 주문 응답(late): 서버가 붙인 주문번호를 직접 알려 주므로 가장 확실 → 오면 바로 채택
+          · 주문내역: 계좌·종목·방향·수량·시간 창이 맞는 후보가 하나일 때만 채택
+        후보가 여럿이면 추측하지 않는다. 늦은 응답을 기다릴 수 있으면 한도까지 기다리고, 없으면 바로 포기."""
         rules, conn = self.rules, self.conns[order.account]
         lo = sent - timedelta(seconds=rules.match_before_s)
         hi = sent + timedelta(seconds=rules.resolve_limit_s)
         t_next = sent + timedelta(seconds=rules.first_query_s)
         tries = 0
+        ambiguous_logged = False
         while True:
             self._sleep_until(t_next)
             tries += 1
+            got = late() if late else None
+            if got is not None:
+                self.j.write("risk", account=order.account, trade_id=tid, leg=name, client_id=order.client_id,
+                             action="late_response", attempt=tries, status=got.status.value, order_id=got.order_id)
+                if got.status == PlaceStatus.ACCEPTED and got.order_id:
+                    return got.order_id, got
+                if got.status == PlaceStatus.REJECTED:
+                    return "", got
+                late = None                          # 늦은 응답도 판단 불가(UNKNOWN) → 주문내역만 봄
             try:
                 rows = conn.orders(since=lo)
             except Exception as exc:                   # 조회 실패도 기록하고 다음 차례에 다시
@@ -327,13 +352,16 @@ class Executor:
                 self.j.write("risk", account=order.account, trade_id=tid, leg=name, client_id=order.client_id,
                              action="unknown_query", attempt=tries, candidates=[c.order_id for c in cands])
                 if len(cands) == 1:
-                    return cands[0].order_id
+                    return cands[0].order_id, None
                 if len(cands) > 1:
-                    self.j.write("risk", account=order.account, trade_id=tid, leg=name, action="unknown_ambiguous",
-                                 candidates=[c.order_id for c in cands])
-                    return ""
+                    if not ambiguous_logged:
+                        self.j.write("risk", account=order.account, trade_id=tid, leg=name, action="unknown_ambiguous",
+                                     candidates=[c.order_id for c in cands], waiting_late_response=late is not None)
+                        ambiguous_logged = True
+                    if late is None:
+                        return "", None
             if self.clock.now() >= hi:
-                return ""
+                return "", None
             t_next = min(t_next + timedelta(seconds=rules.query_interval_s), hi)
 
     def _matches(self, row: OrderRow, order: Order, lo: datetime, hi: datetime) -> bool:

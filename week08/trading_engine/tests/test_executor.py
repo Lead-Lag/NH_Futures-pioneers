@@ -223,13 +223,21 @@ class DedicatedAccount(Base):
         self.assertEqual(res.state, TradeState.BROKEN)
         self.assertEqual(self.dom.place_calls, 1)
 
-    def test_lost_before_accept_ends_aborted_not_broken(self):
-        # 서버에 닿기 전 유실: 잔고 차이 0, 남은 후보 없음 → 체결 없이 끝, 차단 안 함
+    def test_nothing_visible_and_no_balance_change_still_stops(self):
+        # 후보도 안 보이고 잔고 차이 0: 「유실」인지 「접수됐지만 아직 안 보임」인지 모름 → 잔고로 끝내지 않고 멈춤
         self.dom.lose_before_accept_next = 1
         res = self.ex.execute(self.pair())
-        self.assertEqual(res.state, TradeState.ABORTED)
-        self.assertFalse(self.ex.blocked)
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertTrue(self.ex.blocked)
         self.assertEqual(self.dom.place_calls, 1)
+
+    def test_nothing_visible_but_fully_filled_in_balance_unwinds(self):
+        # 주문내역엔 안 보이지만 잔고에 다리 전량(−1)이 반영 → 더 체결될 수량이 없으므로 잔고로 해소하고 되돌림
+        self.dom.drop_response_next = 1
+        self.dom.hide_from_history = True
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.UNWOUND)
+        self.assertEqual(self.dom.balance(), {})
 
     def test_shared_account_default_still_stops(self):
         self.ex.rules = Rules()
@@ -253,3 +261,27 @@ class JournalLocked(unittest.TestCase):
             j.close()
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class LateResponse(Base):
+    """응답 대기(2.5초) 뒤 UNKNOWN 이어도 요청을 끊지 않고, 늦게 온 응답의 주문번호를 근거로 쓴다."""
+
+    def test_ambiguous_resolved_by_late_response(self):
+        other = self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))   # other_order 와 같은 상황
+        self.dom.drop_response_next = 1
+        self.dom.late_response_after_s = 6.0
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertNotEqual(res.legs[0].order_id, other)                      # 남의 주문을 고르지 않음
+        self.assertEqual(len(self.kinds("unknown_ambiguous")), 1)
+        self.assertEqual(len(self.kinds("late_response")), 1)
+        self.assertFalse(self.ex.blocked)
+        self.assertEqual(self.dom.ledger[other].cancelled, 0)
+
+    def test_late_response_after_limit_is_not_used(self):
+        self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))
+        self.dom.drop_response_next = 1
+        self.dom.late_response_after_s = 20.0                                 # 해소 한도(12초) 뒤 → 쓰지 않음
+        res = self.ex.execute(self.pair())
+        self.assertEqual(res.state, TradeState.BROKEN)
+        self.assertEqual(len(self.kinds("late_response")), 0)

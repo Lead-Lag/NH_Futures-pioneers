@@ -1,0 +1,4 @@
+{"ts": "2026-12-08T17:18:48.438+09:00", "kind": "fault.injected", "mode": "other_order", "order_no": "O000001", "delay_s": 6.0, "message": "첫 신규주문을 서버에 넘긴 뒤 응답을 지연, 같은 종목·방향·수량의 수동 주문을 하나 더 넣음"}
+{"ts": "2026-12-08T17:18:48.458+09:00", "kind": "other_order.placed", "order_no": "O000002", "symbol": "A506C000", "side": "2", "qty": "1", "price": "999000000"}
+{"ts": "2026-12-08T17:18:54.437+09:00", "kind": "response.released", "order_no": "O000001"}
+{"ts": "2026-12-08T17:19:08.488+09:00", "kind": "other_order.withdrawn", "order_no": "O000002", "result": "OK"}

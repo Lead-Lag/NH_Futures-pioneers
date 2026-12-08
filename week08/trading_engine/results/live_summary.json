@@ -87,6 +87,42 @@
       "max": 270.3
     }
   },
+  "order_latency_ms": {
+    "domestic": {
+      "response": {
+        "n": 31,
+        "median": 74,
+        "max": 137
+      },
+      "ack": {
+        "n": 31,
+        "median": 91,
+        "max": 148
+      },
+      "fill": {
+        "n": 30,
+        "median": 146,
+        "max": 202
+      }
+    },
+    "overseas": {
+      "response": {
+        "n": 16,
+        "median": 101,
+        "max": 118
+      },
+      "ack": {
+        "n": 16,
+        "median": 126,
+        "max": 141
+      },
+      "fill": {
+        "n": 12,
+        "median": 202,
+        "max": 216
+      }
+    }
+  },
   "runs": [
     {
       "run": "live_20261208_100512",

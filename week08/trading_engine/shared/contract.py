@@ -91,6 +91,10 @@ class PlaceResult:
     raw: Raw = field(default_factory=Raw)
     sent_ts: datetime | None = None
     recv_ts: datetime | None = None
+    # 응답 대기(2.5초)가 지나 UNKNOWN 으로 판단했어도 요청 자체는 끊지 않는다. 늦게 온 응답을 확인하는 함수:
+    # 호출하면 아직 안 왔으면 None, 왔으면 그 응답으로 만든 PlaceResult. 연결부가 지원하지 않으면 None.
+    # 근거: other_order 사례에서 붙잡힌 응답이 6초 뒤 주문번호를 담고 돌아왔는데 엔진은 2.5초에 끊어 버렸다.
+    late: Any = field(default=None, repr=False, compare=False)
 
 
 @dataclass
@@ -186,6 +190,7 @@ class Rules:
     # True 면 「응답 없고 주문내역에서도 하나로 못 찾은 다리」를 잔고로 해소한다: 실제 잔고 − 엔진이 아는 포지션의
     # 차이가 그 다리의 방향·수량과 맞을 때만 그만큼 체결된 것으로 보고 평소처럼 되돌린다. 주문을 추측해 고르지 않고,
     # 다른 주문을 취소하지도 않는다. 같은 조건의 미체결 주문이 남아 있으면 신규 주문은 계속 막는다(사람 확인).
+    # 주문내역에 후보가 하나도 없으면(유실인지 늦게 보이는지 모름) 다리 전량이 잔고에 반영된 경우만 해소하고 나머지는 멈춘다.
     # False(공용 계좌)면 지금처럼 멈춘다 — 잔고 차이가 엔진 것이라는 근거가 없기 때문.
     dedicated_account: bool = False
 

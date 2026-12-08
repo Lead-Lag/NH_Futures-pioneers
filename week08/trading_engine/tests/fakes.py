@@ -52,6 +52,8 @@ class FakeConnection:
     id_prefix: str | None = None         # None 이면 계좌 첫 글자(D1001…). "" 이면 숫자만 → 두 계좌에 같은 번호가 생김
     exch_time_shift_s: float = 0.0       # 거래소 접수 시각 = 전송 시각 + shift, 초 단위로 자름
     price: float = 100.0
+    late_response_after_s: float | None = None   # 응답 유실 주문의 응답이 전송 후 이 초 뒤 늦게 도착(None 이면 안 옴)
+    hide_from_history: bool = False      # 주문내역 조회에 아무것도 안 보이게 (접수됐지만 조회 반영이 늦는 상황)
 
     def __post_init__(self):
         self.ledger: dict[str, _Ord] = {}
@@ -109,7 +111,13 @@ class FakeConnection:
         if self.drop_response_next:
             self.drop_response_next -= 1
             self.clock.sleep(timeout_s)
-            return PlaceResult(PlaceStatus.UNKNOWN, raw=Raw(exception="Timeout"), sent_ts=sent, recv_ts=self.clock.now())
+            late = None
+            if self.late_response_after_s is not None:
+                due = sent + timedelta(seconds=self.late_response_after_s)
+                late = lambda: (PlaceResult(PlaceStatus.ACCEPTED, oid, Raw(http_status=200), sent, due)
+                                if self.clock.now() >= due else None)
+            return PlaceResult(PlaceStatus.UNKNOWN, raw=Raw(exception="Timeout"), sent_ts=sent, recv_ts=self.clock.now(),
+                               late=late)
         return PlaceResult(PlaceStatus.ACCEPTED, oid, Raw(http_status=200), sent, sent)
 
     def cancel(self, order: Order, order_id: str, qty: int, timeout_s: float) -> CancelResult:
@@ -122,6 +130,8 @@ class FakeConnection:
 
     def orders(self, since: datetime | None = None) -> list[OrderRow]:
         out = []
+        if self.hide_from_history:
+            return out
         for o in self.ledger.values():
             st = (OrderState.REJECTED if o.rejected else OrderState.FILLED if o.filled >= o.order.qty
                   else OrderState.CANCELED if o.cancelled else OrderState.PARTIAL if o.filled else OrderState.ACCEPTED)

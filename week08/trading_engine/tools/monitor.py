@@ -23,14 +23,14 @@ PAGE = Path(__file__).with_name("monitor.html")
 
 
 def find_runs(results: Path) -> list[dict]:
-    """events.jsonl 이 있는 실행 폴더(실제 실행 live_* · 시험 서버 engine_lab_*/<사례>)를 최근 순으로."""
+    """events.jsonl 이 있는 실행 폴더(실제 실행 live_* · 데모 전략 demo_* · 시험 서버 engine_lab_*/<사례>)를 최근 순으로."""
     runs = []
     for ev in results.rglob("events.jsonl"):
         d = ev.parent
         if "_lab_server" in d.parts:
             continue
         runs.append({"id": d.relative_to(results).as_posix(), "mtime": ev.stat().st_mtime,
-                     "kind": "live" if d.name.startswith("live_") else "lab"})
+                     "kind": "live" if d.name.startswith(("live_", "demo_")) else "lab"})
     return sorted(runs, key=lambda r: r["mtime"], reverse=True)[:60]
 
 
