@@ -129,6 +129,11 @@ function model() {
     } else if (e.kind === "state" && p.action === "reconcile") {
       recon.set(`${e.account}|${p.symbol}`, { account: e.account, symbol: p.symbol, engine: p.engine, balance: p.balance, match: p.match, ts: e.recv_ts });
       if (!p.match) alerts.push({ bad: true, ts: e.recv_ts, text: `${ACCT[e.account] || e.account} ${p.symbol} 잔고 불일치: 엔진 ${p.engine} / 계좌 ${p.balance}` });
+    } else if (e.kind === "request" && p.action === "place") {
+      // 되돌리기 다리(…-unwindN)는 거래 시작 때 계획에 없으므로 전송 요청을 보고 표에 추가한다
+      const t = trades.get(e.trade_id);
+      if (t && e.leg && !t.legs.has(e.leg))
+        t.legs.set(e.leg, { leg: e.leg, account: e.account, symbol: p.symbol, side: p.side, qty: p.qty, state: "SENT", filled: 0, order_id: "", confirm: "" });
     } else if (e.kind === "response" && p.action === "place") {
       const t = trades.get(e.trade_id), l = t && t.legs.get(e.leg);
       if (l) { l.order_id = e.order_id || l.order_id; l.state = p.status === "ACCEPTED" ? "ACCEPTED" : p.status; }
@@ -137,7 +142,10 @@ function model() {
       if (p.status === "REJECTED") alerts.push({ ts: e.recv_ts, text: `${e.leg}: 주문 거부 ${p.raw?.code || ""} ${p.raw?.message || ""}` });
     } else if (e.kind === "fill") {
       const l = orderLeg.get(`${e.account}|${e.order_id}`);
-      if (l && p.engine_cum != null) { l.filled = Math.max(l.filled || 0, p.engine_cum); if (l.filled >= l.qty) l.state = "FILLED"; }
+      if (l && p.engine_cum != null) {
+        l.filled = Math.max(l.filled || 0, p.engine_cum);
+        if (l.filled >= l.qty) { l.state = "FILLED"; l.filled_ts = l.filled_ts || e.recv_ts; }
+      }
     } else if (e.kind === "risk" && p.action === "unknown_query") {
       if ((p.candidates || []).length === 1) alerts.push({ ts: e.recv_ts, text: `${e.leg}: 응답 없던 주문을 ${p.attempt}회차 조회에서 찾음 (#${p.candidates[0]}) — 재전송 없이 이어서 진행` });
     } else if (e.kind === "risk") {
@@ -184,8 +192,15 @@ function render() {
 
   const ts = m.trades;
   const done = (s) => ts.filter((t) => t.state === s).length;
+  for (const t of ts) {
+    // 되돌린 거래의 한쪽 노출 = 원래 다리가 처음 체결된 때 → 마지막 되돌리기 체결 통보까지(실시간 통보 수신 시각 기준)
+    const all = [...t.legs.values()], orig = all.filter((l) => !/-unwind\d+$/.test(l.leg) && l.filled_ts),
+          back = all.filter((l) => /-unwind\d+$/.test(l.leg) && l.filled_ts);
+    t.unwind_ms = t.state === "UNWOUND" && orig.length && back.length
+      ? Math.round(Math.max(...back.map((l) => Date.parse(l.filled_ts))) - Math.min(...orig.map((l) => Date.parse(l.filled_ts)))) : null;
+  }
   const legs = ts.flatMap((t) => [...t.legs.values()]);
-  const oneLeg = ts.map((t) => t.one_leg_ms).filter((v) => v != null);
+  const oneLeg = ts.map((t) => t.one_leg_ms ?? t.unwind_ms).filter((v) => v != null);
   const kpi = (v, l) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   $("kpis").innerHTML = kpi(ts.length, "거래") + kpi(`${done("COMPLETE")} / ${done("UNWOUND")} / ${done("BROKEN")}`, "완료 / 자동 복구 / 안전한 중단")
     + kpi(legs.length, "주문 다리") + kpi(oneLeg.length ? Math.max(...oneLeg) + "ms" : "–", "최대 한쪽 노출 시간")
@@ -195,12 +210,13 @@ function render() {
     <div class="trade"><div class="trade-head">${chip(TRADE[t.state] || [t.state, "c-mute"])}
       <strong>${esc(t.purpose || "")}</strong><span class="id">${esc(t.id)}</span>
       ${t.one_leg_ms != null ? `<span class="small muted">한쪽 노출 ${t.one_leg_ms}ms</span>` : ""}
+      ${t.unwind_ms != null ? `<span class="small muted">되돌리기까지 한쪽 노출 ${t.unwind_ms.toLocaleString()}ms</span>` : ""}
       <span class="msg">${esc(t.message || "")}</span></div>
       <table><thead><tr><th>#</th><th>계좌</th><th>종목</th><th>방향</th><th>수량</th><th>주문번호</th><th>상태</th><th>체결</th><th>확인</th></tr></thead><tbody>
       ${[...t.legs.values()].map((l, i) => `<tr><td>${i + 1}</td><td>${esc(ACCT[l.account] || l.account)}</td><td class="mono">${esc(l.symbol)}</td>
         <td class="side-${l.side}">${l.side === "BUY" ? "매수" : "매도"}</td><td>${l.qty}</td><td class="mono">${esc(l.order_id || "")}</td>
         <td>${chip(ORDER[l.state] || [l.state, "c-mute"])}</td><td>${l.filled ?? 0}/${l.qty}</td>
-        <td class="small muted">${l.confirm === "ws" ? "실시간 통보" : l.confirm === "rest" ? "주문내역" : ""}</td></tr>`).join("")}
+        <td class="small muted">${l.confirm === "ws" ? "실시간 통보" : l.confirm === "rest" ? "최종 조회" : ""}${/-unwind\d+$/.test(l.leg) ? " · 되돌리기" : ""}</td></tr>`).join("")}
       </tbody></table></div>`).join("") : `<div class="empty">아직 거래가 없습니다.</div>`;
 
   $("alerts").innerHTML = m.alerts.length ? m.alerts.slice(0, 12).map((a) => `<div class="alert ${a.bad ? "bad" : ""}"><span class="mono small">${hms(a.ts)}</span> ${esc(a.text)}</div>`).join("")

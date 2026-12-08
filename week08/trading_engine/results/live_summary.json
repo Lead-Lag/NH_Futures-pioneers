@@ -1,0 +1,305 @@
+{
+  "round_trips": 12,
+  "all_complete_and_flat": 7,
+  "api_errors": 1,
+  "one_leg_ms": {
+    "n": 14,
+    "mean": 536,
+    "max": 674
+  },
+  "one_leg_ms_by_accounts": {
+    "domestic": {
+      "n": 2,
+      "mean": 297,
+      "max": 314
+    },
+    "domestic+overseas": {
+      "n": 12,
+      "mean": 576,
+      "max": 674
+    }
+  },
+  "latency_ms": {
+    "domestic:cancel": {
+      "n": 1,
+      "median": 78.5,
+      "p95": 78.5,
+      "max": 78.5
+    },
+    "domestic:open-interest": {
+      "n": 34,
+      "median": 75.2,
+      "p95": 83.1,
+      "max": 86.2
+    },
+    "domestic:order": {
+      "n": 31,
+      "median": 73.9,
+      "p95": 79.7,
+      "max": 136.8
+    },
+    "domestic:order-history": {
+      "n": 38,
+      "median": 89.0,
+      "p95": 109.8,
+      "max": 142.8
+    },
+    "domestic:token": {
+      "n": 9,
+      "median": 176.6,
+      "p95": 249.3,
+      "max": 249.3
+    },
+    "overseas:cancel": {
+      "n": 3,
+      "median": 73.6,
+      "p95": 81.9,
+      "max": 81.9
+    },
+    "overseas:open-interest": {
+      "n": 34,
+      "median": 72.5,
+      "p95": 77.4,
+      "max": 85.5
+    },
+    "overseas:order": {
+      "n": 16,
+      "median": 100.3,
+      "p95": 105.5,
+      "max": 108.5
+    },
+    "overseas:order-history": {
+      "n": 66,
+      "median": 83.1,
+      "p95": 108.3,
+      "max": 156.2
+    },
+    "overseas:token": {
+      "n": 10,
+      "median": 181.7,
+      "p95": 270.3,
+      "max": 270.3
+    }
+  },
+  "runs": [
+    {
+      "run": "live_20261208_100512",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1",
+      "accounts": [
+        "domestic"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 280,
+      "exit_one_leg_ms": 314,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_100552",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 583,
+      "exit_one_leg_ms": 504,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_103409",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 638,
+      "exit_one_leg_ms": 524,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_103426",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 551,
+      "exit_one_leg_ms": 549,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_103442",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 576,
+      "exit_one_leg_ms": 554,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_103459",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 582,
+      "exit_one_leg_ms": 674,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_103515",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 629,
+      "exit_one_leg_ms": 544,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_111312",
+      "legs": "domestic:A116C000:BUY:1:170000",
+      "accounts": [
+        "domestic"
+      ],
+      "entry": "ABORTED",
+      "exit": "",
+      "entry_one_leg_ms": null,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "rest"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_111351",
+      "legs": "overseas:SFCZ26:BUY:1:12000",
+      "accounts": [
+        "overseas"
+      ],
+      "entry": "BROKEN",
+      "exit": "",
+      "entry_one_leg_ms": null,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": true,
+      "confirm": [
+        "rest"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_114859",
+      "legs": "overseas:SFCZ26:BUY:1:12000",
+      "accounts": [
+        "overseas"
+      ],
+      "entry": "BROKEN",
+      "exit": "",
+      "entry_one_leg_ms": null,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": true,
+      "confirm": [
+        "rest"
+      ],
+      "api_errors": 1
+    },
+    {
+      "run": "live_20261208_123321",
+      "legs": "overseas:SFCZ26:BUY:1:12000",
+      "accounts": [
+        "overseas"
+      ],
+      "entry": "ABORTED",
+      "exit": "",
+      "entry_one_leg_ms": null,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "rest"
+      ],
+      "api_errors": 0
+    },
+    {
+      "run": "live_20261208_123447",
+      "legs": "domestic:A506C000:SELL:1,overseas:SFCZ26:BUY:1:12000",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": null,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "rest",
+        "ws"
+      ],
+      "api_errors": 0
+    }
+  ],
+  "not_counted": [
+    {
+      "run": "live_20261208_100451",
+      "mode": "check",
+      "aborted": ""
+    }
+  ]
+}

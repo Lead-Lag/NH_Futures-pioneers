@@ -1,0 +1,21 @@
+{
+  "ts": "2026-12-08T11:13:26.066+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:351": {
+      "trade_id": "live_20261208_111312-entry",
+      "leg": "dom1_A116C000",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    }
+  },
+  "trades": {
+    "live_20261208_111312-entry": "ABORTED"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

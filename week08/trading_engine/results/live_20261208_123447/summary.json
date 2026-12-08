@@ -1,0 +1,82 @@
+{
+  "run_id": "live_20261208_123447",
+  "env": "nh_demo",
+  "legs": "domestic:A506C000:SELL:1,overseas:SFCZ26:BUY:1:12000",
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": {
+      "A506C000": 0
+    },
+    "overseas": {
+      "SFCZ26": 0
+    }
+  },
+  "mode": "round_trip",
+  "balance_after": {
+    "domestic": {
+      "A506C000": 0
+    },
+    "overseas": {
+      "SFCZ26": 0
+    }
+  },
+  "flat_after": true,
+  "engine_blocked": "",
+  "trades": [
+    {
+      "trade": "live_20261208_123447-entry",
+      "state": "UNWOUND",
+      "one_leg_ms": null,
+      "message": "체결된 다리를 되돌려 노출 0 (자동 복구)",
+      "legs": [
+        {
+          "leg": "dom1_A506C000",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1235000.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "ove2_SFCZ26",
+          "account": "overseas",
+          "symbol": "SFCZ26",
+          "side": "BUY",
+          "qty": 1,
+          "state": "CANCELED",
+          "filled": 0,
+          "avg_price": 0.0,
+          "confirm": "rest",
+          "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1"
+        },
+        {
+          "leg": "dom1_A506C000-unwind1",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1236000.0,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "api_calls": {
+    "cancel": 1,
+    "open-interest": 6,
+    "order": 3,
+    "order-history": 10,
+    "token": 2
+  },
+  "api_errors": []
+}

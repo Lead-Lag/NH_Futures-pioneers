@@ -1,0 +1,51 @@
+{
+  "run_id": "live_20261208_111312",
+  "env": "nh_demo",
+  "legs": "domestic:A116C000:BUY:1:170000",
+  "ws_o1": {
+    "domestic": true
+  },
+  "balance_before": {
+    "domestic": {
+      "A116C000": 0
+    }
+  },
+  "mode": "round_trip",
+  "balance_after": {
+    "domestic": {
+      "A116C000": 0
+    }
+  },
+  "flat_after": true,
+  "engine_blocked": "",
+  "trades": [
+    {
+      "trade": "live_20261208_111312-entry",
+      "state": "ABORTED",
+      "one_leg_ms": null,
+      "message": "체결 없이 끝남 (dom1_A116C000: CANCELED)",
+      "legs": [
+        {
+          "leg": "dom1_A116C000",
+          "account": "domestic",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "CANCELED",
+          "filled": 0,
+          "avg_price": 0.0,
+          "confirm": "rest",
+          "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1"
+        }
+      ]
+    }
+  ],
+  "api_calls": {
+    "cancel": 1,
+    "open-interest": 3,
+    "order": 1,
+    "order-history": 8,
+    "token": 1
+  },
+  "api_errors": []
+}

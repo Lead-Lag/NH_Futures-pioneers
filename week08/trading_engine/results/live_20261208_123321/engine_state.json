@@ -1,0 +1,21 @@
+{
+  "ts": "2026-12-08T12:33:34.488+09:00",
+  "positions": [],
+  "orders": {
+    "overseas:208": {
+      "trade_id": "live_20261208_123321-entry",
+      "leg": "ove1_SFCZ26",
+      "account": "overseas",
+      "symbol": "SFCZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    }
+  },
+  "trades": {
+    "live_20261208_123321-entry": "ABORTED"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

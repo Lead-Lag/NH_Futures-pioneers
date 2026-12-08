@@ -12,7 +12,9 @@
     python -m tools.run_live --legs "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1"
     python -m tools.run_live --flatten                                 # 비상용: --legs 종목의 잔고를 시장가로 0으로
 
-다리 형식: 계좌:종목코드:BUY|SELL:수량  (앞에 쓴 다리부터 전송 — 거래가 얇은 다리를 앞에)
+다리 형식: 계좌:종목코드:BUY|SELL:수량[:지정가]  (앞에 쓴 다리부터 전송 — 거래가 얇은 다리를 앞에)
+    지정가를 시장과 먼 값으로 주면 「미체결 → 8초 뒤 취소 → 최종 수량 확인」 경로를,
+    거래소가 받지 않는 값(예: 1)으로 주면 「거부 → 앞 다리 되돌리기」 경로를 실제 서버에서 확인할 수 있다.
 결과: results/live_<시각>/ events.jsonl · engine_state.json · api_calls.jsonl · summary.json (계좌·사용자 정보는 기록 안 함)
 """
 from __future__ import annotations
@@ -41,13 +43,19 @@ MAX_QTY = 2                                         # 모의 시험용 안전 �
 
 
 def parse_legs(text: str) -> list[Leg]:
+    """계좌:종목:BUY|SELL:수량[:지정가]. 지정가를 쓰면 지정가 주문(안 쓰면 시장가)."""
     legs = []
     for i, part in enumerate(x.strip() for x in text.split(",") if x.strip()):
-        acct, sym, side, qty = [p.strip() for p in part.split(":")]
+        fields = [p.strip() for p in part.split(":")]
+        if len(fields) not in (4, 5):
+            raise SystemExit(f"다리 형식 오류: {part}  (계좌:종목:BUY|SELL:수량[:지정가])")
+        acct, sym, side, qty = fields[:4]
         side, q = side.upper(), int(qty)
-        if acct not in KEYS or side not in ("BUY", "SELL") or not 1 <= q <= MAX_QTY:
-            raise SystemExit(f"다리 형식 오류: {part}  (계좌 domestic|overseas, BUY|SELL, 수량 1~{MAX_QTY})")
-        legs.append(Leg(f"{acct[:3]}{i + 1}_{sym}", Order(acct, sym, side, q)))
+        price = float(fields[4]) if len(fields) == 5 else None
+        if acct not in KEYS or side not in ("BUY", "SELL") or not 1 <= q <= MAX_QTY or (price is not None and price <= 0):
+            raise SystemExit(f"다리 형식 오류: {part}  (계좌 domestic|overseas, BUY|SELL, 수량 1~{MAX_QTY}, 지정가 > 0)")
+        legs.append(Leg(f"{acct[:3]}{i + 1}_{sym}",
+                        Order(acct, sym, side, q, type="LMT" if price else "MKT", price=price)))
     return legs
 
 
@@ -126,7 +134,8 @@ def main() -> int:
         now = datetime.now(KST).time()
         if "domestic" in accounts and not (now.hour * 60 + now.minute) in range(8 * 60 + 45, 15 * 60 + 40):
             print("[주의] 국내 주간장(08:45~15:45) 밖입니다. 주문이 거부될 수 있습니다.")
-        plan = " → ".join(f"{l.order.account} {l.order.symbol} {l.order.side} {l.order.qty}" for l in legs)
+        plan = " → ".join(f"{l.order.account} {l.order.symbol} {l.order.side} {l.order.qty}"
+                          + (f" 지정가 {l.order.price:g}" if l.order.type == "LMT" else "") for l in legs)
         print(f"[계획] 진입: {plan}\n        체결 확인 뒤 {a.hold_s:.0f}초 기다렸다가 반대로 청산(나중 다리부터)")
         if not a.yes and input("모의계좌에 주문을 보냅니다. 진행하려면 yes 입력: ").strip() != "yes":
             summary["aborted"] = "사용자 취소"
@@ -134,7 +143,7 @@ def main() -> int:
 
         entry = ex.execute(TradeIntent(f"{run_id}-entry", legs, "진입"))
         trades = [entry]
-        print(f"[진입] {entry.state.value} · 한쪽 노출 {entry.one_leg_ms}ms · {entry.message}")
+        print(f"[진입] {entry.state.value} · 한쪽 노출 {entry.one_leg_ms if entry.one_leg_ms is not None else '–'}ms · {entry.message}")
         if entry.state == TradeState.COMPLETE:
             time.sleep(a.hold_s)
             back = [Leg(f"exit_{l.name}", Order(l.order.account, l.order.symbol,
@@ -142,7 +151,7 @@ def main() -> int:
                     for l in reversed(legs)]
             exit_ = ex.execute(TradeIntent(f"{run_id}-exit", back, "청산"))
             trades.append(exit_)
-            print(f"[청산] {exit_.state.value} · 한쪽 노출 {exit_.one_leg_ms}ms · {exit_.message}")
+            print(f"[청산] {exit_.state.value} · 한쪽 노출 {exit_.one_leg_ms if exit_.one_leg_ms is not None else '–'}ms · {exit_.message}")
         time.sleep(2)
         after = balances(conns, symbols)
         flat = all(q == 0 for d in after.values() for q in d.values())

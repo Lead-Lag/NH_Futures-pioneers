@@ -1,0 +1,21 @@
+{
+  "ts": "2026-12-08T11:49:23.159+09:00",
+  "positions": [],
+  "orders": {
+    "overseas:201": {
+      "trade_id": "live_20261208_114859-entry",
+      "leg": "ove1_SFCZ26",
+      "account": "overseas",
+      "symbol": "SFCZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "UNKNOWN"
+    }
+  },
+  "trades": {
+    "live_20261208_114859-entry": "BROKEN"
+  },
+  "blocked": true,
+  "blocked_reason": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단"
+}

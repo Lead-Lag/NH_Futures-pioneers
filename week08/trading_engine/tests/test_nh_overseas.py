@@ -72,3 +72,62 @@ class OverseasRequests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# 12/8 실측(results/overseas_cancel_probe_20261208_114243): 미체결 197 → 취소. 통보 4건의 핵심 칸 그대로.
+CANCEL_NOW = datetime(2026, 12, 8, 11, 43, 0, tzinfo=KST)
+N197_ACCEPT = {"ord_no": "0000000197", "org_ord_no": "", "mod_tp": "1", "ord_sts": "1", "ord_qty": "1",
+               "exec_qty": "0000000", "cxl_qty": "0000000", "rem_ord_qty": "1", "err_cd": "", "sym": "SFCZ26",
+               "trd_div": "1", "rcv_tm": ""}
+N197_CONFIRM = dict(N197_ACCEPT, org_ord_no="0000000000", ord_sts="3", exec_qty="0", cxl_qty="0", err_cd="0",
+                    rcv_tm="20261208114234")
+N198_ACCEPT = {"ord_no": "0000000198", "org_ord_no": "0000000197", "mod_tp": "3", "ord_sts": "1", "ord_qty": "1",
+               "exec_qty": "0000000", "cxl_qty": "0000000", "rem_ord_qty": "0000000", "err_cd": "", "sym": "SFCZ26",
+               "trd_div": "1", "rcv_tm": ""}
+N198_CONFIRM = dict(N198_ACCEPT, ord_sts="3", exec_qty="0", cxl_qty="1", rem_ord_qty="0", err_cd="0")
+
+
+class OverseasCancelByNotice(unittest.TestCase):
+    """해외 주문내역에는 취소된 미체결 주문이 안 나옴(12/8, inq_div 0~3) → 확인된 취소 통보로만 최종 상태를 만든다."""
+
+    def _rows(self, notices):
+        from engine.nh_overseas import notice_rows
+        return {r.order_id: r for r in notice_rows(notices, "overseas", CANCEL_NOW)}
+
+    def test_real_cancel_notices_make_canceled_row(self):
+        rows = self._rows([N197_ACCEPT, N197_CONFIRM, N198_ACCEPT, N198_CONFIRM])
+        self.assertEqual(list(rows), ["197"])                     # 취소 주문 198 자체는 주문으로 만들지 않음
+        r = rows["197"]
+        self.assertEqual((r.qty, r.filled, r.cancelled, r.state, r.side, r.symbol),
+                         (1, 0, 1, OrderState.CANCELED, "BUY", "SFCZ26"))
+
+    def test_cancel_not_yet_confirmed_gives_nothing(self):
+        # ② 와 같은 순간: 취소 접수 통보(ord_sts 1, cxl_qty 0)만 있음 → 확정하지 않음
+        self.assertEqual(self._rows([N197_ACCEPT, N197_CONFIRM, N198_ACCEPT]), {})
+
+    def test_cancel_without_original_notice_gives_nothing(self):
+        self.assertEqual(self._rows([N198_CONFIRM]), {})          # 원주문 수량을 모름 → 추측 금지
+
+    def test_cancel_with_error_gives_nothing(self):
+        self.assertEqual(self._rows([N197_CONFIRM, dict(N198_CONFIRM, err_cd="E1234")]), {})
+
+    def test_partial_fill_then_cancel(self):
+        o = dict(N197_CONFIRM, ord_qty="2")
+        filled = dict(o, ord_sts="6", exec_qty="1", exec_avg_pric="13001.5")
+        c = dict(N198_CONFIRM, ord_qty="1", cxl_qty="1")
+        r = self._rows([o, filled, c])["197"]
+        self.assertEqual((r.qty, r.filled, r.cancelled, r.state, r.avg_price), (2, 1, 1, OrderState.PARTIAL, 13001.5))
+
+    def test_quantities_that_dont_add_up_give_nothing(self):
+        o = dict(N197_CONFIRM, ord_qty="2")
+        self.assertEqual(self._rows([o, N198_CONFIRM]), {})       # 2 주문인데 체결 0 + 취소 1 → 확정 안 함
+
+    def test_orders_adds_notice_row_only_when_missing_from_history(self):
+        from unittest import mock
+        from engine.nh_domestic import NHDomesticConnection
+        c = NHOverseasConnection("https://example.invalid", "k", "s", env="test")
+        for b in (N197_ACCEPT, N197_CONFIRM, N198_ACCEPT, N198_CONFIRM):
+            c._ws_handle(None, json.dumps({"header": {"action_code": "O1"}, "body": b}))
+        with mock.patch.object(NHDomesticConnection, "orders", return_value=[]):
+            got = c.orders()
+        self.assertEqual([(r.order_id, r.state) for r in got], [("197", OrderState.CANCELED)])
