@@ -1,0 +1,51 @@
+{
+  "ts": "2026-12-09T09:50:46.276+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:185": {
+      "trade_id": "live_20261209_095043-entry",
+      "leg": "dom1_A506C000",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:186": {
+      "trade_id": "live_20261209_095043-entry",
+      "leg": "dom2_A116C000",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:187": {
+      "trade_id": "live_20261209_095043-entry",
+      "leg": "dom2_A116C000-unwind1",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:188": {
+      "trade_id": "live_20261209_095043-entry",
+      "leg": "dom1_A506C000-unwind1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "live_20261209_095043-entry": "UNWOUND"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

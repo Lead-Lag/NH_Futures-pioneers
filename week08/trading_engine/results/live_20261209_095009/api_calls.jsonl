@@ -1,0 +1,17 @@
+{"ts": "2026-12-09T09:50:09.777+09:00", "account": "overseas", "api": "token", "http_status": 200, "latency_ms": 204.8, "error_code": ""}
+{"ts": "2026-12-09T09:50:09.779+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 207.0, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.089+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 86.6, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.183+09:00", "account": "overseas", "api": "open-interest", "http_status": 200, "latency_ms": 93.6, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.338+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 149.6, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.542+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 102.7, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.648+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 104.3, "error_code": ""}
+{"ts": "2026-12-09T09:50:10.872+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 123.2, "error_code": ""}
+{"ts": "2026-12-09T09:50:11.147+09:00", "account": "overseas", "api": "order", "http_status": 400, "latency_ms": 270.9, "error_code": "7027"}
+{"ts": "2026-12-09T09:50:11.259+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 111.8, "error_code": ""}
+{"ts": "2026-12-09T09:50:11.482+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 121.7, "error_code": ""}
+{"ts": "2026-12-09T09:50:11.607+09:00", "account": "domestic", "api": "order", "http_status": 200, "latency_ms": 122.0, "error_code": ""}
+{"ts": "2026-12-09T09:50:11.836+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 127.7, "error_code": ""}
+{"ts": "2026-12-09T09:50:11.960+09:00", "account": "overseas", "api": "open-interest", "http_status": 200, "latency_ms": 121.4, "error_code": ""}
+{"ts": "2026-12-09T09:50:12.074+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 114.0, "error_code": ""}
+{"ts": "2026-12-09T09:50:14.191+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 112.2, "error_code": ""}
+{"ts": "2026-12-09T09:50:14.301+09:00", "account": "overseas", "api": "open-interest", "http_status": 200, "latency_ms": 110.5, "error_code": ""}

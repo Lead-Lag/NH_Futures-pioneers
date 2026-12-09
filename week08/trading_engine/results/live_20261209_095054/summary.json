@@ -1,0 +1,117 @@
+{
+  "run_id": "live_20261209_095054",
+  "env": "nh_demo",
+  "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": {
+      "A116C000": 0,
+      "A506C000": 0
+    },
+    "overseas": {
+      "SFCZ26": 0
+    }
+  },
+  "account_mode": "dedicated",
+  "mode": "round_trip",
+  "balance_after": {
+    "domestic": {
+      "A116C000": 0,
+      "A506C000": 0
+    },
+    "overseas": {
+      "SFCZ26": 0
+    }
+  },
+  "flat_after": true,
+  "engine_blocked": "",
+  "trades": [
+    {
+      "trade": "live_20261209_095054-entry",
+      "state": "UNWOUND",
+      "one_leg_ms": 386,
+      "message": "체결된 다리를 되돌려 노출 0 (자동 복구)",
+      "legs": [
+        {
+          "leg": "dom1_A506C000",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "SELL",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1245000.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "dom2_A116C000",
+          "account": "domestic",
+          "symbol": "A116C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 183400.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "ove3_SFCZ26",
+          "account": "overseas",
+          "symbol": "SFCZ26",
+          "side": "BUY",
+          "qty": 1,
+          "state": "REJECTED",
+          "filled": 0,
+          "avg_price": 0.0,
+          "confirm": "",
+          "message": "7027 장 종료후 입니다."
+        },
+        {
+          "leg": "dom2_A116C000-unwind1",
+          "account": "domestic",
+          "symbol": "A116C000",
+          "side": "SELL",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 183300.0,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "dom1_A506C000-unwind1",
+          "account": "domestic",
+          "symbol": "A506C000",
+          "side": "BUY",
+          "qty": 1,
+          "state": "FILLED",
+          "filled": 1,
+          "avg_price": 1247000.0,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "api_calls": {
+    "open-interest": 6,
+    "order": 5,
+    "order-history": 4,
+    "token": 2
+  },
+  "api_errors": [
+    {
+      "ts": "2026-12-09T09:50:56.578+09:00",
+      "account": "overseas",
+      "api": "order",
+      "http_status": 400,
+      "latency_ms": 266.4,
+      "error_code": "7027"
+    }
+  ]
+}

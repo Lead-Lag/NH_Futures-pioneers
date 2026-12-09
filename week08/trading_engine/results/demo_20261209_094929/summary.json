@@ -1,0 +1,1776 @@
+{
+  "run_id": "demo_20261209_094929",
+  "env": "nh_demo",
+  "mode": "collect",
+  "params": {
+    "minutes": 60.0,
+    "collect_only": true,
+    "poll": 1.0,
+    "window": 120,
+    "entry_z": 2.0,
+    "exit_z": 0.5,
+    "max_hold": 300.0,
+    "min_hold": 30.0,
+    "max_trades": 3,
+    "resolve_limit": 12.0,
+    "force_first": false,
+    "max_book_ticks": 5.0,
+    "yes": false,
+    "out": null
+  },
+  "symbols": {
+    "domestic": "A756C000",
+    "overseas": "MKUZ26"
+  },
+  "account_mode": "dedicated",
+  "trades": [],
+  "signals": {
+    "BUY": 0,
+    "SELL": 0,
+    "EXIT": 0
+  },
+  "quotes": 3028,
+  "price_changes": {
+    "mku_px_changes": 99,
+    "dom_px_changes": 784
+  },
+  "entries_skipped_wide_book": 0,
+  "spread_krw": {
+    "mean": -0.03,
+    "sd": 0.164,
+    "min": -0.682,
+    "max": 0.728
+  },
+  "resolve_limit": {
+    "budget_krw": 100000,
+    "prob": 0.01,
+    "samples": 3028,
+    "limit_mku_only_s": 120.0,
+    "limit_dom_only_s": 120.0,
+    "limit_s": 120.0,
+    "max_horizon_s": 120,
+    "share_at_12s_pct": {
+      "mku": 0.0,
+      "dom": 0.0
+    },
+    "note": "120초 안에서 한도에 닿지 않으면 120초(측정 범위 끝)로 표시 — 실제 한도는 그보다 길 수 있음"
+  },
+  "api_calls": {
+    "price": 6270,
+    "token": 4
+  },
+  "api_errors": [
+    {
+      "ts": "2026-12-09T09:49:41.345+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:49:58.011+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:50:08.858+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3022.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:50:23.504+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:50:27.330+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:50:47.157+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:50:58.947+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:51:43.730+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:51:50.478+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:06.165+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:09.833+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:24.480+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:33.103+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:39.760+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3003.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:52:47.385+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:53:14.038+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:53:19.645+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:53:24.260+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:53:41.902+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:53:49.559+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:54:04.230+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:54:15.894+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3003.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:54:25.555+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:54:46.218+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:03.866+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:14.504+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:23.147+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:32.788+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3021.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:41.419+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:55:53.118+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:06.763+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:17.440+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:24.074+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:46.725+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:54.348+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:56:58.983+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:57:09.667+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:57:21.276+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3002.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:57:45.938+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:57:56.575+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:06.214+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:17.888+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:27.526+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:35.165+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:40.109+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:58:49.774+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:01.422+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:05.093+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:19.763+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:35.452+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:44.134+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:51.792+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T09:59:55.385+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3093.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:00:18.526+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:00:23.319+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3020.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:00:38.985+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:00:51.646+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:00:57.342+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:01:05.025+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:01:18.708+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:01:44.358+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:01:53.997+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:00.660+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:04.326+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:16.047+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:26.998+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:32.616+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:42.292+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:02:53.940+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:03:14.595+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3003.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:03:23.218+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:03:45.998+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:06.647+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:14.302+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:22.943+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:45.608+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:56.243+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:04:56.838+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": 401,
+      "latency_ms": 94.3,
+      "error_code": "EGW052"
+    },
+    {
+      "ts": "2026-12-09T10:04:57.560+09:00",
+      "account": "overseas",
+      "api": "price",
+      "http_status": 401,
+      "latency_ms": 14.5,
+      "error_code": "EGW052"
+    },
+    {
+      "ts": "2026-12-09T10:05:01.441+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:08.080+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:17.717+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:26.346+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:30.987+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:34.672+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:43.324+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:05:54.966+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:23.775+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:27.326+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3051.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:32.598+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:37.230+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:40.889+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:06:51.515+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:06.151+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:10.797+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:25.425+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:34.066+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:44.724+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:07:56.381+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:06.055+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:10.692+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:15.342+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:32.034+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3021.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:37.679+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:08:51.354+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:02.971+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:19.601+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:34.245+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:42.912+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:50.557+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:09:54.230+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:10:36.074+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:10:46.737+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:10:53.372+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:11:15.073+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:11:33.728+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3024.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:11:38.379+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:11:53.029+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:07.685+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3002.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:18.351+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:22.004+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3002.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:29.642+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:45.320+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:12:54.972+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:13:01.593+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:13:07.241+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:13:13.886+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:13:34.548+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3038.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:14:05.264+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:14:16.963+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:14:28.619+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:14:37.266+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:14:43.966+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:15:08.602+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:15:16.276+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:15:46.919+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:16:06.586+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:16:23.232+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:16:46.897+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:06.581+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:23.280+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:34.187+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:37.847+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:45.476+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:17:57.114+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:18:16.770+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:18:25.455+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:18:43.111+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:18:50.801+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:18:57.431+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:19:19.077+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:19:43.708+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:19:53.367+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:05.021+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:16.705+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:29.334+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:33.969+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:50.612+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:20:59.295+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:21:16.938+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:21:28.608+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:21:45.294+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:22:00.775+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:22:21.451+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:22:39.138+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:22:49.814+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:23:14.480+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:23:26.143+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:23:44.845+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:23:54.501+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:02.149+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:16.823+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:25.480+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3004.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:32.109+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:46.751+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:24:56.405+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:25:18.097+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:25:27.726+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:25:44.384+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:26:09.061+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:26:19.740+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:26:34.407+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:26:47.087+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3009.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:27:09.774+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:27:21.446+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:27:27.090+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:27:46.783+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3011.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:27:54.442+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:28:08.102+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:28:18.805+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:28:29.479+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:28:37.114+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3002.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:28:51.797+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:29:01.487+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3014.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:29:07.136+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.1,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:29:21.832+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3018.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:29:36.486+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3023.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:29:48.178+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:30:02.852+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3012.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:30:14.490+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:30:36.133+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3010.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:30:58.771+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:31:13.414+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3007.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:31:28.116+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3016.5,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:32:20.776+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:32:28.404+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3006.3,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:32:31.998+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3093.4,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:32:44.163+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3017.8,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:32:55.803+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.0,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:33:07.454+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3013.2,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:33:26.121+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3008.7,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:33:43.807+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3005.6,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:34:05.480+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3015.9,
+      "error_code": "ReadTimeout"
+    },
+    {
+      "ts": "2026-12-09T10:34:14.137+09:00",
+      "account": "domestic",
+      "api": "price",
+      "http_status": null,
+      "latency_ms": 3019.9,
+      "error_code": "ReadTimeout"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "ts": "2026-12-09T10:46:19.567+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:321": {
+      "trade_id": "live_20261209_104611-entry",
+      "leg": "dom1_A506C000",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:322": {
+      "trade_id": "live_20261209_104611-entry",
+      "leg": "dom2_A116C000",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "overseas:385": {
+      "trade_id": "live_20261209_104611-entry",
+      "leg": "ove3_SFCZ26",
+      "account": "overseas",
+      "symbol": "SFCZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "overseas:386": {
+      "trade_id": "live_20261209_104611-exit",
+      "leg": "exit_ove3_SFCZ26",
+      "account": "overseas",
+      "symbol": "SFCZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:323": {
+      "trade_id": "live_20261209_104611-exit",
+      "leg": "exit_dom2_A116C000",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:324": {
+      "trade_id": "live_20261209_104611-exit",
+      "leg": "exit_dom1_A506C000",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "live_20261209_104611-entry": "COMPLETE",
+    "live_20261209_104611-exit": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

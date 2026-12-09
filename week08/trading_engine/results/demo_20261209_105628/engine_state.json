@@ -1,0 +1,157 @@
+{
+  "ts": "2026-12-09T11:05:06.581+09:00",
+  "positions": [
+    {
+      "account": "domestic",
+      "symbol": "A2K6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2R6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2W6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2X6C000",
+      "qty": 1
+    }
+  ],
+  "orders": {
+    "overseas:409": {
+      "trade_id": "demo_20261209_105628-t1_in",
+      "leg": "t1_in_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:368": {
+      "trade_id": "demo_20261209_105628-t1_in",
+      "leg": "t1_in_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "SELL",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:410": {
+      "trade_id": "demo_20261209_105628-t1_out",
+      "leg": "t1_out_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:369": {
+      "trade_id": "demo_20261209_105628-t1_out",
+      "leg": "t1_out_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "BUY",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:411": {
+      "trade_id": "demo_20261209_105628-t2_in",
+      "leg": "t2_in_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:389": {
+      "trade_id": "demo_20261209_105628-t2_in",
+      "leg": "t2_in_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "SELL",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:412": {
+      "trade_id": "demo_20261209_105628-t2_out",
+      "leg": "t2_out_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:390": {
+      "trade_id": "demo_20261209_105628-t2_out",
+      "leg": "t2_out_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "BUY",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:413": {
+      "trade_id": "demo_20261209_105628-t3_in",
+      "leg": "t3_in_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:400": {
+      "trade_id": "demo_20261209_105628-t3_in",
+      "leg": "t3_in_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "SELL",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:414": {
+      "trade_id": "demo_20261209_105628-t3_out",
+      "leg": "t3_out_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:401": {
+      "trade_id": "demo_20261209_105628-t3_out",
+      "leg": "t3_out_dom",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "BUY",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "demo_20261209_105628-t1_in": "COMPLETE",
+    "demo_20261209_105628-t1_out": "COMPLETE",
+    "demo_20261209_105628-t2_in": "COMPLETE",
+    "demo_20261209_105628-t2_out": "COMPLETE",
+    "demo_20261209_105628-t3_in": "COMPLETE",
+    "demo_20261209_105628-t3_out": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

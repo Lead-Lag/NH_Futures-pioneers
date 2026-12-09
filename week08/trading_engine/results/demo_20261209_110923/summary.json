@@ -1,0 +1,175 @@
+{
+  "run_id": "demo_20261209_110923",
+  "env": "nh_demo",
+  "mode": "demo",
+  "params": {
+    "minutes": 20.0,
+    "collect_only": false,
+    "poll": 1.0,
+    "window": 120,
+    "entry_z": 2.5,
+    "exit_z": 0.5,
+    "max_hold": 300.0,
+    "min_hold": 30.0,
+    "max_trades": 5,
+    "resolve_limit": 12.0,
+    "force_first": false,
+    "max_book_ticks": 5.0,
+    "yes": false,
+    "out": null
+  },
+  "symbols": {
+    "domestic": "A756C000",
+    "overseas": "MKUZ26"
+  },
+  "account_mode": "dedicated",
+  "trades": [
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=2.81",
+      "entry_one_leg_ms": 325,
+      "entry_px": {
+        "mku": 0.7584,
+        "dom": 1318.5
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=-0.47",
+      "exit_one_leg_ms": 287,
+      "exit_px": {
+        "mku": 0.7586,
+        "dom": 1318.4
+      },
+      "held_s": 30.1,
+      "pnl_krw": -4592
+    },
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=2.65",
+      "entry_one_leg_ms": 308,
+      "entry_px": {
+        "mku": 0.7584,
+        "dom": 1318.5
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=0.49",
+      "exit_one_leg_ms": 421,
+      "exit_px": {
+        "mku": 0.7585,
+        "dom": 1318.6
+      },
+      "held_s": 91.1,
+      "pnl_krw": -5296
+    },
+    {
+      "side": "BUY",
+      "entry": "COMPLETE",
+      "entry_reason": "z=-12.97",
+      "entry_one_leg_ms": 281,
+      "entry_px": {
+        "mku": 0.7585,
+        "dom": 1318.5
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=0.31",
+      "exit_one_leg_ms": 282,
+      "exit_px": {
+        "mku": 0.7584,
+        "dom": 1318.5
+      },
+      "held_s": 30.1,
+      "pnl_krw": -3296
+    },
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=3.28",
+      "entry_one_leg_ms": 282,
+      "entry_px": {
+        "mku": 0.7583,
+        "dom": 1318.6
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=-0.07",
+      "exit_one_leg_ms": 287,
+      "exit_px": {
+        "mku": 0.7581,
+        "dom": 1319.2
+      },
+      "held_s": 31.2,
+      "pnl_krw": -5404
+    },
+    {
+      "side": "BUY",
+      "entry": "COMPLETE",
+      "entry_reason": "z=-2.95",
+      "entry_one_leg_ms": 326,
+      "entry_px": {
+        "mku": 0.7582,
+        "dom": 1319.2
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=-0.23",
+      "exit_one_leg_ms": 284,
+      "exit_px": {
+        "mku": 0.7582,
+        "dom": 1318.7
+      },
+      "held_s": 56.1,
+      "pnl_krw": -10000
+    }
+  ],
+  "signals": {
+    "BUY": 2,
+    "SELL": 3,
+    "EXIT": 5
+  },
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "balance_after": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "engine_blocked": "",
+  "quotes": 1199,
+  "price_changes": {
+    "mku_px_changes": 14,
+    "dom_px_changes": 221
+  },
+  "entries_skipped_wide_book": 0,
+  "spread_krw": {
+    "mean": 0.073,
+    "sd": 0.188,
+    "min": -0.389,
+    "max": 0.698
+  },
+  "resolve_limit": {
+    "budget_krw": 100000,
+    "prob": 0.01,
+    "samples": 1199,
+    "limit_mku_only_s": 120.0,
+    "limit_dom_only_s": 120.0,
+    "limit_s": 120.0,
+    "max_horizon_s": 120,
+    "share_at_12s_pct": {
+      "mku": 0.0,
+      "dom": 0.0
+    },
+    "note": "120초 안에서 한도에 닿지 않으면 120초(측정 범위 끝)로 표시 — 실제 한도는 그보다 길 수 있음"
+  },
+  "api_calls": {
+    "open-interest": 26,
+    "order": 20,
+    "order-history": 20,
+    "price": 2398,
+    "token": 2
+  },
+  "api_errors": []
+}

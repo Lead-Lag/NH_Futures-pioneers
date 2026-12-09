@@ -1,0 +1,6 @@
+{"ts": "2026-12-09T10:58:36.050+09:00", "kind": "trade", "purpose": "진입", "side": "SELL", "reason": "z=2.26", "state": "COMPLETE", "one_leg_ms": 337, "prices": {"mku": 0.759, "dom": 1317.3}, "message": "모든 다리 체결"}
+{"ts": "2026-12-09T10:59:33.939+09:00", "kind": "trade", "purpose": "청산", "side": "BUY", "reason": "z=0.49", "state": "COMPLETE", "one_leg_ms": 267, "prices": {"mku": 0.7592, "dom": 1317.3}, "message": "모든 다리 체결"}
+{"ts": "2026-12-09T11:01:32.256+09:00", "kind": "trade", "purpose": "진입", "side": "SELL", "reason": "z=2.11", "state": "COMPLETE", "one_leg_ms": 341, "prices": {"mku": 0.7592, "dom": 1317.2}, "message": "모든 다리 체결"}
+{"ts": "2026-12-09T11:02:18.235+09:00", "kind": "trade", "purpose": "청산", "side": "BUY", "reason": "z=0.06", "state": "COMPLETE", "one_leg_ms": 280, "prices": {"mku": 0.7592, "dom": 1317.3}, "message": "모든 다리 체결"}
+{"ts": "2026-12-09T11:04:27.514+09:00", "kind": "trade", "purpose": "진입", "side": "SELL", "reason": "z=3.47", "state": "COMPLETE", "one_leg_ms": 317, "prices": {"mku": 0.7588, "dom": 1317.7}, "message": "모든 다리 체결"}
+{"ts": "2026-12-09T11:05:06.588+09:00", "kind": "trade", "purpose": "청산", "side": "BUY", "reason": "z=0.31", "state": "COMPLETE", "one_leg_ms": 302, "prices": {"mku": 0.759, "dom": 1317.7}, "message": "모든 다리 체결"}

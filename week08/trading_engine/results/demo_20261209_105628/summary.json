@@ -1,0 +1,137 @@
+{
+  "run_id": "demo_20261209_105628",
+  "env": "nh_demo",
+  "mode": "demo",
+  "params": {
+    "minutes": 40.0,
+    "collect_only": false,
+    "poll": 1.0,
+    "window": 120,
+    "entry_z": 2.0,
+    "exit_z": 0.5,
+    "max_hold": 300.0,
+    "min_hold": 30.0,
+    "max_trades": 3,
+    "resolve_limit": 12.0,
+    "force_first": false,
+    "max_book_ticks": 5.0,
+    "yes": false,
+    "out": null
+  },
+  "symbols": {
+    "domestic": "A756C000",
+    "overseas": "MKUZ26"
+  },
+  "account_mode": "dedicated",
+  "trades": [
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=2.26",
+      "entry_one_leg_ms": 337,
+      "entry_px": {
+        "mku": 0.759,
+        "dom": 1317.3
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=0.49",
+      "exit_one_leg_ms": 267,
+      "exit_px": {
+        "mku": 0.7592,
+        "dom": 1317.3
+      },
+      "held_s": 57.1,
+      "pnl_krw": -6586
+    },
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=2.11",
+      "entry_one_leg_ms": 341,
+      "entry_px": {
+        "mku": 0.7592,
+        "dom": 1317.2
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=0.06",
+      "exit_one_leg_ms": 280,
+      "exit_px": {
+        "mku": 0.7592,
+        "dom": 1317.3
+      },
+      "held_s": 45.1,
+      "pnl_krw": -2000
+    },
+    {
+      "side": "SELL",
+      "entry": "COMPLETE",
+      "entry_reason": "z=3.47",
+      "entry_one_leg_ms": 317,
+      "entry_px": {
+        "mku": 0.7588,
+        "dom": 1317.7
+      },
+      "exit": "COMPLETE",
+      "exit_reason": "z=0.31",
+      "exit_one_leg_ms": 302,
+      "exit_px": {
+        "mku": 0.759,
+        "dom": 1317.7
+      },
+      "held_s": 38.1,
+      "pnl_krw": -6588
+    }
+  ],
+  "signals": {
+    "BUY": 0,
+    "SELL": 3,
+    "EXIT": 3
+  },
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "balance_after": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "engine_blocked": "",
+  "quotes": 725,
+  "price_changes": {
+    "mku_px_changes": 20,
+    "dom_px_changes": 160
+  },
+  "entries_skipped_wide_book": 0,
+  "spread_krw": {
+    "mean": 0.011,
+    "sd": 0.145,
+    "min": -0.36,
+    "max": 0.387
+  },
+  "resolve_limit": {
+    "budget_krw": 100000,
+    "prob": 0.01,
+    "samples": 725,
+    "limit_mku_only_s": 120.0,
+    "limit_dom_only_s": 120.0,
+    "limit_s": 120.0,
+    "max_horizon_s": 120,
+    "share_at_12s_pct": {
+      "mku": 0.0,
+      "dom": 0.0
+    },
+    "note": "120초 안에서 한도에 닿지 않으면 120초(측정 범위 끝)로 표시 — 실제 한도는 그보다 길 수 있음"
+  },
+  "api_calls": {
+    "open-interest": 18,
+    "order": 12,
+    "order-history": 12,
+    "price": 1450,
+    "token": 2
+  },
+  "api_errors": []
+}

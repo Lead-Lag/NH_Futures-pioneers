@@ -1,17 +1,27 @@
 {
-  "runs_total": 12,
-  "round_trips": 7,
-  "all_complete_and_flat": 7,
-  "cancel_unwind_checks": 5,
-  "flat_after_all": 12,
-  "api_errors": 1,
+  "runs_total": 32,
+  "round_trips": 17,
+  "all_complete_and_flat": 17,
+  "cancel_unwind_checks": 15,
+  "flat_after_all": 32,
+  "api_errors": 11,
   "api_error_list": [
-    "live_20261208_114859 overseas:cancel 7043"
+    "live_20261208_114859 overseas:cancel 7043",
+    "live_20261209_094947 overseas:order 7027",
+    "live_20261209_094958 overseas:order 7027",
+    "live_20261209_095009 overseas:order 7027",
+    "live_20261209_095020 overseas:order 7027",
+    "live_20261209_095031 overseas:order 7027",
+    "live_20261209_095043 overseas:order 7027",
+    "live_20261209_095054 overseas:order 7027",
+    "live_20261209_095105 overseas:order 7027",
+    "live_20261209_095116 overseas:order 7027",
+    "live_20261209_095128 overseas:order 7027"
   ],
   "one_leg_ms": {
-    "n": 14,
-    "mean": 536,
-    "max": 674
+    "n": 34,
+    "mean": 606,
+    "max": 910
   },
   "one_leg_ms_by_accounts": {
     "domestic": {
@@ -20,9 +30,9 @@
       "max": 314
     },
     "domestic+overseas": {
-      "n": 12,
-      "mean": 576,
-      "max": 674
+      "n": 32,
+      "mean": 625,
+      "max": 910
     }
   },
   "latency_ms": {
@@ -33,28 +43,28 @@
       "max": 78.5
     },
     "domestic:open-interest": {
-      "n": 34,
-      "median": 75.2,
-      "p95": 83.1,
-      "max": 86.2
+      "n": 104,
+      "median": 79.4,
+      "p95": 123.9,
+      "max": 153.6
     },
     "domestic:order": {
-      "n": 31,
-      "median": 73.9,
-      "p95": 79.7,
-      "max": 136.8
+      "n": 111,
+      "median": 78.5,
+      "p95": 136.8,
+      "max": 274.3
     },
     "domestic:order-history": {
-      "n": 38,
-      "median": 89.0,
-      "p95": 109.8,
-      "max": 142.8
+      "n": 118,
+      "median": 108.7,
+      "p95": 167.2,
+      "max": 320.5
     },
     "domestic:token": {
-      "n": 9,
+      "n": 29,
       "median": 176.6,
-      "p95": 249.3,
-      "max": 249.3
+      "p95": 326.2,
+      "max": 334.3
     },
     "overseas:cancel": {
       "n": 3,
@@ -63,63 +73,63 @@
       "max": 81.9
     },
     "overseas:open-interest": {
-      "n": 34,
-      "median": 72.5,
-      "p95": 77.4,
-      "max": 85.5
+      "n": 104,
+      "median": 75.0,
+      "p95": 116.4,
+      "max": 137.9
     },
     "overseas:order": {
-      "n": 16,
-      "median": 100.3,
-      "p95": 105.5,
-      "max": 108.5
+      "n": 36,
+      "median": 102.2,
+      "p95": 153.4,
+      "max": 169.0
     },
     "overseas:order-history": {
-      "n": 66,
-      "median": 83.1,
-      "p95": 108.3,
+      "n": 86,
+      "median": 83.3,
+      "p95": 106.9,
       "max": 156.2
     },
     "overseas:token": {
-      "n": 10,
+      "n": 30,
       "median": 181.7,
-      "p95": 270.3,
-      "max": 270.3
+      "p95": 321.6,
+      "max": 331.9
     }
   },
   "order_latency_ms": {
     "domestic": {
       "response": {
-        "n": 31,
-        "median": 74,
-        "max": 137
+        "n": 111,
+        "median": 80,
+        "max": 275
       },
       "ack": {
-        "n": 31,
-        "median": 91,
-        "max": 148
+        "n": 111,
+        "median": 96,
+        "max": 290
       },
       "fill": {
-        "n": 30,
-        "median": 146,
-        "max": 202
+        "n": 110,
+        "median": 149,
+        "max": 531
       }
     },
     "overseas": {
       "response": {
-        "n": 16,
-        "median": 101,
-        "max": 118
+        "n": 46,
+        "median": 107,
+        "max": 289
       },
       "ack": {
-        "n": 16,
-        "median": 126,
-        "max": 141
+        "n": 36,
+        "median": 128,
+        "max": 194
       },
       "fill": {
-        "n": 12,
-        "median": 202,
-        "max": 216
+        "n": 32,
+        "median": 206,
+        "max": 273
       }
     }
   },
@@ -359,6 +369,406 @@
       "api_errors": 0,
       "unwind_exposure_ms": 10068,
       "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_094947",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 254,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 884,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_094958",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 292,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1078,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095009",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 310,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1268,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095020",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 396,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1349,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095031",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 394,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1369,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095043",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 396,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1347,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095054",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 386,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1329,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095105",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 272,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 985,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095116",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 313,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 1008,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_095128",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "UNWOUND",
+      "exit": "",
+      "entry_one_leg_ms": 285,
+      "exit_one_leg_ms": null,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 1,
+      "unwind_exposure_ms": 991,
+      "note": "체결된 다리를 되돌려 노출 0 (자동 복구)"
+    },
+    {
+      "run": "live_20261209_104611",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 672,
+      "exit_one_leg_ms": 910,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104627",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 648,
+      "exit_one_leg_ms": 551,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104644",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 649,
+      "exit_one_leg_ms": 564,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104700",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 696,
+      "exit_one_leg_ms": 567,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104716",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 710,
+      "exit_one_leg_ms": 782,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104733",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 710,
+      "exit_one_leg_ms": 586,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104750",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 669,
+      "exit_one_leg_ms": 587,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104806",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 772,
+      "exit_one_leg_ms": 530,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104822",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 724,
+      "exit_one_leg_ms": 578,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
+    },
+    {
+      "run": "live_20261209_104839",
+      "legs": "domestic:A506C000:SELL:1,domestic:A116C000:BUY:1,overseas:SFCZ26:BUY:1",
+      "accounts": [
+        "domestic",
+        "overseas"
+      ],
+      "entry": "COMPLETE",
+      "exit": "COMPLETE",
+      "entry_one_leg_ms": 619,
+      "exit_one_leg_ms": 582,
+      "flat_after": true,
+      "blocked": false,
+      "confirm": [
+        "ws"
+      ],
+      "api_errors": 0,
+      "unwind_exposure_ms": null,
+      "note": ""
     }
   ],
   "not_counted": [

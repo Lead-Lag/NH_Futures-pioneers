@@ -116,7 +116,7 @@ def main() -> int:
             "entry_one_leg_ms": trades[0].get("one_leg_ms") if trades else None,
             "exit_one_leg_ms": trades[1].get("one_leg_ms") if len(trades) > 1 else None,
             "flat_after": s.get("flat_after"), "blocked": bool(s.get("engine_blocked")),
-            "confirm": sorted({l["confirm"] for t in trades for l in t["legs"]}),
+            "confirm": sorted({l["confirm"] for t in trades for l in t["legs"] if l.get("confirm")}),
             "api_errors": len(s.get("api_errors") or []),
             "unwind_exposure_ms": unwind_exposure_ms(d) if trades and trades[0]["state"] == "UNWOUND" else None,
             "note": "" if trades and trades[0]["state"] == "COMPLETE" else (trades[0].get("message", "") if trades else ""),
@@ -136,11 +136,15 @@ def main() -> int:
     ok = [r for r in runs if r["entry"] == "COMPLETE" and r["exit"] == "COMPLETE" and r["flat_after"]]
     trips = [r for r in runs if r["entry"] == "COMPLETE"]
     checks = [r for r in runs if r["entry"] != "COMPLETE"]
-    one = [v for r in runs for v in (r["entry_one_leg_ms"], r["exit_one_leg_ms"]) if v is not None]
+    # 한쪽 노출은 「모든 다리가 체결된 거래」(COMPLETE)만 센다. 되돌린 거래는 「되돌리기까지」로 따로 본다.
+    def complete_ms(r):
+        return [v for st_, v in ((r["entry"], r["entry_one_leg_ms"]), (r["exit"], r["exit_one_leg_ms"]))
+                if st_ == "COMPLETE" and v is not None]
+    one = [v for r in runs for v in complete_ms(r)]
     by_type: dict[str, list[float]] = {}
     for r in runs:
         key = "+".join(r["accounts"])
-        by_type.setdefault(key, []).extend(v for v in (r["entry_one_leg_ms"], r["exit_one_leg_ms"]) if v is not None)
+        by_type.setdefault(key, []).extend(complete_ms(r))
     out = {
         "runs_total": len(runs), "round_trips": len(trips), "all_complete_and_flat": len(ok),
         "cancel_unwind_checks": len(checks), "flat_after_all": sum(1 for r in runs if r["flat_after"]),

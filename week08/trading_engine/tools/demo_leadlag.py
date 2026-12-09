@@ -418,4 +418,8 @@ def render_md(s: dict) -> str:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:          # Ctrl+C: 요약은 main 의 finally 에서 이미 저장됨
+        print("Ctrl+C 로 멈춤 — 요약은 저장됨")
+        raise SystemExit(130)
