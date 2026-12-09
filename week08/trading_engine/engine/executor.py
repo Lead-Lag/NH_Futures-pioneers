@@ -48,6 +48,12 @@ class RealClock:
 class Leg:
     name: str
     order: Order
+    # 이 다리의 체결 대기(초). None 이면 Rules.fill_timeout_s. 지정가 다리는 일부러 길게 기다렸다가
+    # 안 체결되면 남은 수량을 취소하고 최종 수량을 확정한다(시장가와 같은 _cancel_rest 경로).
+    fill_timeout_s: float | None = None
+    # 지정가 다리가 대기 안에 다 체결되지 않으면(취소 확인 뒤 남은 수량) 그 수량을 바로 시장가로 보낸다.
+    # 헤지 다리용: 되돌리기(첫 다리를 시장가로 반대 매매)보다 남은 다리를 시장가로 채우는 편이 노출·비용이 작다.
+    fallback_market: bool = False
 
 
 @dataclass
@@ -179,20 +185,31 @@ class Executor:
 
         results: list[LegResult] = []
         for leg in intent.legs:
-            r = self._run_leg(tid, leg.name, leg.order)
+            r = self._run_leg(tid, leg.name, leg.order, leg.fill_timeout_s)
             results.append(r)
+            if (r.state in (OrderState.CANCELED, OrderState.PARTIAL) and leg.fallback_market
+                    and leg.order.type == "LMT" and r.filled < leg.order.qty):
+                # 지정가 대기 끝 → 취소로 최종 수량 확정됨 → 남은 수량만 시장가 (재전송이 아니라 확정된 잔량)
+                self.j.write("risk", trade_id=tid, leg=leg.name, action="limit_fallback_market",
+                             remaining=leg.order.qty - r.filled)
+                fb = self._run_leg(tid, f"{leg.name}-mkt", replace(leg.order, qty=leg.order.qty - r.filled,
+                                                                    type="MKT", price=None))
+                results.append(fb)
+                if fb.state != OrderState.FILLED:
+                    break
+                continue
             if r.state != OrderState.FILLED:
                 break
 
         unwinds: list[LegResult] = []
-        if all(r.state == OrderState.FILLED for r in results) and len(results) == len(intent.legs):
+        if self._all_done(intent, results):
             state, msg = TradeState.COMPLETE, "모든 다리 체결"
         elif any(r.state == OrderState.UNKNOWN for r in results) and not (
                 self.rules.dedicated_account and self._recover_by_balance(tid, results)):
             # 결과를 모르는 다리가 있으면 되돌리기도 위험하다(그 다리가 실제로 체결됐다면 되돌린 쪽이 새 노출이 됨).
             state, msg = TradeState.BROKEN, "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단"
             self._block(msg, tid)
-        elif all(r.state == OrderState.FILLED for r in results) and len(results) == len(intent.legs):
+        elif self._all_done(intent, results):
             state, msg = TradeState.COMPLETE, "모든 다리 체결 (응답 없던 다리는 잔고로 확인)"
         elif not any(r.filled for r in results):
             state, msg = TradeState.ABORTED, f"체결 없이 끝남 ({results[-1].name}: {results[-1].state.value})"
@@ -222,8 +239,19 @@ class Executor:
         self._publish()
         return TradeResult(tid, state, results, unwinds, msg, one_leg)
 
+    @staticmethod
+    def _all_done(intent: TradeIntent, results: list[LegResult]) -> bool:
+        """거래의 모든 다리가 수량만큼 체결됐나. 지정가 다리의 시장가 보충(<이름>-mkt)은 그 다리 수량에 합친다."""
+        if any(r.state == OrderState.UNKNOWN for r in results):
+            return False
+        for leg in intent.legs:
+            got = sum(r.filled for r in results if r.name == leg.name or r.name == f"{leg.name}-mkt")
+            if got < leg.order.qty:
+                return False
+        return True
+
     # ── 다리 하나: 전송 → (UNKNOWN 해소) → 체결 대기 → (남은 수량 취소 → 최종 확정) ──
-    def _run_leg(self, tid: str, name: str, order: Order) -> LegResult:
+    def _run_leg(self, tid: str, name: str, order: Order, fill_timeout_s: float | None = None) -> LegResult:
         self._seq += 1
         order = replace(order, client_id=f"{tid}:{name}:{self._seq}")
         conn = self.conns[order.account]
@@ -256,7 +284,7 @@ class Executor:
             self._known[order.account].add(r.order_id)
             self.orders[_okey(order.account, r.order_id)] = {"trade_id": tid, "leg": name, "account": order.account, "symbol": order.symbol,
                                        "side": order.side, "qty": order.qty, "filled": 0, "state": OrderState.ACCEPTED}
-        self._await_fill(tid, r, conn)
+        self._await_fill(tid, r, conn, fill_timeout_s)
         with self._lock:
             self.orders[_okey(order.account, r.order_id)].update(filled=r.filled, state=r.state)
             if r.filled:
@@ -373,10 +401,10 @@ class Executor:
             return True
         return lo <= row.exch_time <= hi
 
-    def _await_fill(self, tid: str, r: LegResult, conn: Connection) -> None:
+    def _await_fill(self, tid: str, r: LegResult, conn: Connection, timeout_s: float | None = None) -> None:
         rules = self.rules
         start = self.clock.now()
-        deadline = start + timedelta(seconds=rules.fill_timeout_s)
+        deadline = start + timedelta(seconds=rules.fill_timeout_s if timeout_s is None else timeout_s)
         next_rest = start + timedelta(seconds=rules.first_query_s)
         row: OrderRow | None = None
         while self.clock.now() < deadline:

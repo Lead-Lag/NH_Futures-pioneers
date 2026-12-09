@@ -285,3 +285,98 @@ class LateResponse(Base):
         res = self.ex.execute(self.pair())
         self.assertEqual(res.state, TradeState.BROKEN)
         self.assertEqual(len(self.kinds("late_response")), 0)
+
+
+class _LimitBase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.clock = FakeClock()
+        self.dom = FakeConnection("domestic", self.clock)
+        self.ovs = FakeConnection("overseas", self.clock)
+        self.j = Journal(self.tmp, "run_test", "local_test", clock_now=self.clock.now)
+        self.ex = Executor({"domestic": self.dom, "overseas": self.ovs}, self.j, Rules(dedicated_account=True), self.clock)
+        self.ex.sync_from_balance()
+
+    def tearDown(self):
+        self.j.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _intent(self, wait=20.0):  # noqa: E301
+        return TradeIntent("L1", [Leg("mku", Order("overseas", "MKU", "BUY", 1, "LMT", 0.7582), wait),
+                                  Leg("dom", Order("domestic", "USD", "BUY", 2))])
+
+
+
+class LimitLeg(_LimitBase):
+    """지정가 첫 다리(데모의 MKU): 기다렸다가 안 체결되면 취소 → 아무것도 안 남음, 체결되면 둘째 다리 바로 시장가."""
+
+    def test_unfilled_limit_is_cancelled_and_aborts_flat(self):
+        self.ovs.fill_mode = {"MKU": "never"}
+        t0 = self.clock.now()
+        res = self.ex.execute(self._intent(wait=20.0))
+        self.assertEqual(res.state, TradeState.ABORTED)
+        self.assertEqual(self.dom.place_calls, 0)                         # 둘째 다리는 보내지 않음
+        self.assertEqual(res.legs[0].state.value, "CANCELED")
+        self.assertGreaterEqual((res.legs[0].done_ts - t0).total_seconds(), 20.0)   # 지정가 대기 시간을 지킴
+        self.assertEqual(self.ovs.balance(), {})
+
+    def test_limit_filled_while_waiting_then_hedge_completes(self):
+        self.ovs.fill_mode, self.ovs.fill_delay_s = {"MKU": "delayed"}, 6.0
+        res = self.ex.execute(self._intent(wait=20.0))
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertLess(res.one_leg_ms, 2_000)               # 노출은 첫 다리 「체결」부터: 6초 대기는 노출이 아님
+        self.assertEqual(self.ovs.balance(), {"MKU": 1})
+        self.assertEqual(self.dom.balance(), {"USD": 2})
+
+    def test_fill_during_cancel_is_detected_and_hedged(self):
+        # 대기 끝에 취소를 보냈는데 그 직전에 체결 → 취소 거절. 최종 수량을 주문내역으로 확인해 둘째 다리 진행
+        self.ovs.fill_mode = {"MKU": "fill_on_cancel"}
+        res = self.ex.execute(self._intent(wait=10.0))
+        self.assertEqual(res.legs[0].state.value, "FILLED")
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(self.ovs.balance(), {"MKU": 1})
+
+    def test_market_leg_keeps_default_wait(self):
+        self.ovs.fill_mode = {"MKU": "never"}
+        t0 = self.clock.now()
+        res = self.ex.execute(TradeIntent("M1", [Leg("mku", Order("overseas", "MKU", "BUY", 1))]))
+        self.assertLess((res.legs[0].done_ts - t0).total_seconds(), 8.0 + 12.0 + 1)
+        self.assertGreaterEqual((res.legs[0].done_ts - t0).total_seconds(), 8.0)
+
+
+class BothLimit(_LimitBase):
+    """운영진 제안처럼 두 다리 모두 지정가. 둘째(헤지) 다리가 대기 안에 안 체결되면 남은 수량을 시장가로 보충."""
+
+    def _both(self, wait2=3.0, fallback=True):
+        return TradeIntent("B1", [Leg("mku", Order("overseas", "MKU", "BUY", 1, "LMT", 0.7582), 20.0),
+                                  Leg("dom", Order("domestic", "USD", "BUY", 2, "LMT", 1319.0), wait2, fallback)])
+
+    def test_both_limit_filled(self):
+        self.dom.fill_mode, self.dom.fill_delay_s = {"USD": "delayed"}, 2.0
+        res = self.ex.execute(self._both())
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual([r.name for r in res.legs], ["mku", "dom"])
+
+    def test_hedge_limit_unfilled_falls_back_to_market(self):
+        self.dom.fill_mode = {"USD": "never"}
+        calls = []
+        orig = self.dom.place
+
+        def place(order, timeout_s):
+            calls.append(order.type)
+            if order.type == "MKT":
+                self.dom.fill_mode = {}
+            return orig(order, timeout_s)
+        self.dom.place = place
+        res = self.ex.execute(self._both(wait2=3.0))
+        self.assertEqual(res.state, TradeState.COMPLETE)
+        self.assertEqual(calls, ["LMT", "MKT"])                       # 취소 확인 뒤 남은 수량만 시장가 1번
+        self.assertEqual([r.name for r in res.legs], ["mku", "dom", "dom-mkt"])
+        self.assertEqual(self.dom.balance(), {"USD": 2})
+        self.assertLess(res.one_leg_ms, 12_000)                       # 대기 3초 + 취소 확인 + 시장가 < 해소 한도
+
+    def test_hedge_limit_without_fallback_unwinds(self):
+        self.dom.fill_mode = {"USD": "never"}
+        res = self.ex.execute(self._both(fallback=False))
+        self.assertEqual(res.state, TradeState.UNWOUND)
+        self.assertEqual(self.ovs.balance(), {})

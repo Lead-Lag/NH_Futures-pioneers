@@ -1,0 +1,76 @@
+{
+  "ts": "2026-12-10T00:05:33.771+09:00",
+  "positions": [],
+  "orders": {
+    "overseas:523": {
+      "trade_id": "limit_probe_20261210_000215-far1",
+      "leg": "mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:525": {
+      "trade_id": "limit_probe_20261210_000215-join1",
+      "leg": "mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "overseas:526": {
+      "trade_id": "limit_probe_20261210_000215-join1-flat",
+      "leg": "flat",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "overseas:527": {
+      "trade_id": "limit_probe_20261210_000215-join2",
+      "leg": "mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:529": {
+      "trade_id": "limit_probe_20261210_000215-join3",
+      "leg": "mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:531": {
+      "trade_id": "limit_probe_20261210_000215-join4",
+      "leg": "mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    }
+  },
+  "trades": {
+    "limit_probe_20261210_000215-far1": "ABORTED",
+    "limit_probe_20261210_000215-join1": "COMPLETE",
+    "limit_probe_20261210_000215-join1-flat": "COMPLETE",
+    "limit_probe_20261210_000215-join2": "ABORTED",
+    "limit_probe_20261210_000215-join3": "ABORTED",
+    "limit_probe_20261210_000215-join4": "ABORTED"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

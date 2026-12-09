@@ -1,0 +1,84 @@
+{
+  "run_id": "limit_probe_20261210_000215",
+  "env": "nh_demo",
+  "symbol": "MKUZ26",
+  "params": {
+    "rounds": 4,
+    "wait": 30.0,
+    "far_ticks": 20,
+    "yes": false,
+    "out": null
+  },
+  "attempts": [
+    {
+      "kind": "far",
+      "side": "BUY",
+      "price": 0.7562,
+      "bid": 0.7582,
+      "ask": 0.7583,
+      "trade_state": "ABORTED",
+      "mku_state": "CANCELED",
+      "confirm": "rest",
+      "filled": 0,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "wait_ms": 32106
+    },
+    {
+      "kind": "join",
+      "side": "BUY",
+      "price": 0.7582,
+      "bid": 0.7582,
+      "ask": 0.7583,
+      "trade_state": "COMPLETE",
+      "mku_state": "FILLED",
+      "confirm": "rest",
+      "filled": 1,
+      "message": "대기 초과 → 취소 요청(REJECTED) → 최종 체결 1 · 취소 0",
+      "wait_ms": 38965,
+      "flatten": "COMPLETE"
+    },
+    {
+      "kind": "join",
+      "side": "SELL",
+      "price": 0.7583,
+      "bid": 0.7582,
+      "ask": 0.7583,
+      "trade_state": "ABORTED",
+      "mku_state": "CANCELED",
+      "confirm": "rest",
+      "filled": 0,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "wait_ms": 31915
+    },
+    {
+      "kind": "join",
+      "side": "BUY",
+      "price": 0.7581,
+      "bid": 0.7581,
+      "ask": 0.7582,
+      "trade_state": "ABORTED",
+      "mku_state": "CANCELED",
+      "confirm": "rest",
+      "filled": 0,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "wait_ms": 31920
+    },
+    {
+      "kind": "join",
+      "side": "SELL",
+      "price": 0.7582,
+      "bid": 0.7581,
+      "ask": 0.7582,
+      "trade_state": "ABORTED",
+      "mku_state": "CANCELED",
+      "confirm": "rest",
+      "filled": 0,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "wait_ms": 31857
+    }
+  ],
+  "ws_o1": true,
+  "balance_before": 0,
+  "balance_after": 0,
+  "engine_blocked": ""
+}

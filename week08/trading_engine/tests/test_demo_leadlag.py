@@ -86,3 +86,31 @@ class Book(unittest.TestCase):
         self.assertEqual(book({"last_pric": "1319.1"})["basis"], "last")
         b = book({"last_pric": "1319.1", "bid_pric": "1320", "ask_pric": "1319"})                # 뒤집힌 호가
         self.assertEqual((b["basis"], b["px"], b["bid"]), ("last", 1319.1, None))
+
+
+class LimitPrice(unittest.TestCase):
+    def test_passive_price_joins_own_side(self):
+        from tools.demo_leadlag import passive_price
+        self.assertEqual(passive_price("BUY", 0.7580, 0.7582), 0.7580)
+        self.assertEqual(passive_price("SELL", 0.7580, 0.7582), 0.7582)
+        self.assertEqual(passive_price("BUY", 0.7580, 0.7582, improve_ticks=1), 0.7581)
+        self.assertEqual(passive_price("BUY", 0.7580, 0.7582, improve_ticks=5), 0.7581)   # 상대 호가를 넘지 않음
+        self.assertEqual(passive_price("BUY", 0.7580, 0.7581, improve_ticks=1), 0.7580)   # 1틱 차이면 개선 불가
+        self.assertIsNone(passive_price("BUY", None, 0.7582))
+
+    def test_limit_bundle_only_mku_is_limit(self):
+        legs = bundle_legs("SELL", "t1_in", 0.7582, 20.0)
+        self.assertEqual((legs[0].order.type, legs[0].order.price, legs[0].fill_timeout_s), ("LMT", 0.7582, 20.0))
+        self.assertEqual((legs[1].order.type, legs[1].fill_timeout_s), ("MKT", None))
+
+    def test_saved_vs_market(self):
+        from tools.demo_leadlag import saved_vs_market_krw
+        # 1틱(0.0001) = 2.5달러 × 1,320원 = 3,300원
+        self.assertEqual(saved_vs_market_krw("BUY", 0.7580, 0.7580, 0.7581, 1320.0), 3300)
+
+    def test_both_limit_bundle_hedge_has_fallback(self):
+        legs = bundle_legs("BUY", "t1_in", 0.7580, 20.0, 1323.5, 3.0)
+        self.assertEqual((legs[1].order.type, legs[1].order.price, legs[1].fill_timeout_s, legs[1].fallback_market),
+                         ("LMT", 1323.5, 3.0, True))
+        from tools.demo_leadlag import passive_price, DOM_TICK
+        self.assertEqual(passive_price("SELL", 1323.5, 1323.6, 0, DOM_TICK), 1323.6)
