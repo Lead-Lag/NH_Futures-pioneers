@@ -3,9 +3,11 @@
 3주차 운영진 안내(「REST 는 처음에만, 이후는 웹소켓 실시간」)대로 시세를 서버가 밀어주는 값으로 받는다.
 REST 1초 조회로 잰 시차(measure_leadlag)를 1,000분의 1초 수신 시각으로 다시 잰다.
 
-  국내 미국달러 F  KA(시세체결) 구독 — 국내 모의 키   NH_APP_KEY / NH_APP_SECRET
-  SGX 미니 원달러  FA(시세체결) 구독 — 해외 모의 키   NH_OVS_APP_KEY / NH_OVS_APP_SECRET
-  두 시세 모두 체결 한 건마다 오고, 그때의 매수·매도 1호가가 같이 온다(체결 없이 호가만 바뀐 건 안 옴).
+  국내 미국달러 F  KA(시세체결) + KB(시세호가) 구독 — 국내 모의 키   NH_APP_KEY / NH_APP_SECRET
+  SGX 미니 원달러  FA(시세체결) + FB(시세호가) 구독 — 해외 모의 키   NH_OVS_APP_KEY / NH_OVS_APP_SECRET
+  체결(KA·FA)은 체결이 있을 때만 오고, 호가(KB·FB)는 호가가 바뀔 때마다 온다(1호가 bid_pric_1·ask_pric_1).
+  시차는 호가(KB·FB)로 계산한다 — 체결이 드문 MKU 도 호가가 바뀐 순간을 놓치지 않음. 호가가 없으면 체결로.
+  --trades-only 로 체결만 받을 수 있음(12/10 09:00 첫 기록과 같은 방식).
 
     # week08/trading_engine 에서. 키 4개를 이 터미널에. 데모(demo_leadlag)와 「동시에」 켜지 말 것 —
     # 같은 키로 웹소켓을 하나 더 열면 엔진의 주문 통보(O1) 연결과 부딪칠 수 있음(확인 안 됨)
@@ -42,9 +44,10 @@ from tools.check_demo_products import DEMO_URL, DomQuote, OvsQuote  # noqa: E402
 from tools.demo_leadlag import DOM_SYM, MKU_SYM  # noqa: E402
 
 KEEP = ("last_pric", "bid_best_pric", "ask_best_pric", "bid_qty", "ask_qty", "exec_qty", "exch_tm", "ko_exec_tm",
-        "seq_no", "cum_trd_qty")
-HORIZONS = [0, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30]
-STEP = 0.1
+        "seq_no", "cum_trd_qty", "bid_pric_1", "ask_pric_1", "bid_qty_1", "ask_qty_1")
+BOOK = {"KB", "FB"}
+HORIZONS = [0, 1, 2, 3, 5, 10, 15, 20, 30, 60, 120]
+STEP = 1.0
 
 
 class Recorder:
@@ -77,7 +80,7 @@ class Recorder:
             self.events.close()
 
 
-def run_stream(rec: Recorder, acct: str, conn: Any, code: str, sym: str) -> None:
+def run_stream(rec: Recorder, acct: str, conn: Any, codes: list[str], sym: str) -> None:
     """한 계정의 웹소켓: 접속키 → 세션 초기화 → 시세 구독 → pingpong 되돌림. 끊기면 다시 붙음."""
     from websockets.sync.client import connect
     backoff, tries = (1.0, 2.0, 5.0, 10.0), 0
@@ -99,8 +102,9 @@ def run_stream(rec: Recorder, acct: str, conn: Any, code: str, sym: str) -> None
                     if m.get("code") == "INIT" and m.get("msg") == "INIT_SUCCESS":
                         break
                     raise ConnectionError(f"세션 초기화 거절: {str(m)[:160]}")
-                ws.send(_msg("A", {"action_code": code, "action_sym": sym}))
-                rec.event(acct, f"연결 · {code} {sym} 구독 요청")
+                for code in codes:
+                    ws.send(_msg("A", {"action_code": code, "action_sym": sym}))
+                rec.event(acct, f"연결 · {'+'.join(codes)} {sym} 구독 요청")
                 tries = 0
                 last = time.monotonic()
                 while not rec.stop.is_set():
@@ -126,8 +130,8 @@ def run_stream(rec: Recorder, acct: str, conn: Any, code: str, sym: str) -> None
                             rec.event(acct, f"서버 응답 {c}: {str(m.get('msg') or m.get('message') or '')[:160]}")
                         continue
                     h, b = m.get("header") or {}, m.get("body") or {}
-                    if str(h.get("action_code")) == code and isinstance(b, dict):
-                        rec.tick(acct, code, str(h.get("action_sym") or b.get("sym") or sym), b)
+                    if str(h.get("action_code")) in codes and isinstance(b, dict):
+                        rec.tick(acct, str(h.get("action_code")), str(h.get("action_sym") or b.get("sym") or sym), b)
         except Exception as exc:  # noqa: BLE001 — 끊김은 기록하고 다시 붙는다
             if rec.stop.is_set():
                 break
@@ -163,19 +167,26 @@ def analyze(folder: Path) -> dict[str, Any]:
     events = [json.loads(x) for x in (folder / "events.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     out: dict[str, Any] = {"folder": folder.name, "ticks": {}, "feed_delay_s": {}, "disconnects":
                            sum(1 for e in events if str(e.get("msg", "")).startswith("끊김"))}
-    series: dict[str, list[tuple[float, float]]] = {"dom": [], "mku": []}
+    trades: dict[str, list[tuple[float, float]]] = {"dom": [], "mku": []}
+    books: dict[str, list[tuple[float, float]]] = {"dom": [], "mku": []}
     for r in rows:
-        k = "dom" if r.get("code") == "KA" else "mku"
-        out["ticks"][k] = out["ticks"].get(k, 0) + 1
+        code = r.get("code")
+        k = "dom" if code in ("KA", "KB") else "mku"
+        out["ticks"][code] = out["ticks"].get(code, 0) + 1
         recv = datetime.fromisoformat(r["recv"])
-        # 국내 exch_tm 은 한국 시각. 해외는 ko_exec_tm(한국 시각)이 있으면 그것, 없으면 exch_tm
-        ex = _exch_dt(recv, r.get("ko_exec_tm") or r.get("exch_tm"))
-        if ex is not None:
-            out["feed_delay_s"].setdefault(k, []).append((recv - ex).total_seconds())
-        b, a = _num(r.get("bid_best_pric")), _num(r.get("ask_best_pric"))
+        if code not in BOOK:      # 전달 지연은 체결로(체결 시각이 실제 사건 시각)
+            ex = _exch_dt(recv, r.get("ko_exec_tm") or r.get("exch_tm"))
+            if ex is not None:
+                out["feed_delay_s"].setdefault(k, []).append((recv - ex).total_seconds())
+        if code in BOOK:
+            b, a = _num(r.get("bid_pric_1")), _num(r.get("ask_pric_1"))
+        else:
+            b, a = _num(r.get("bid_best_pric")), _num(r.get("ask_best_pric"))
         if a >= b > 0:
             mid = (a + b) / 2
-            series[k].append((r["t"], mid if k == "dom" else 1000 / mid))
+            (books if code in BOOK else trades)[k].append((r["t"], mid if k == "dom" else 1000 / mid))
+    series = {k: (books[k] or trades[k]) for k in ("dom", "mku")}
+    out["price_source"] = {k: ("호가(KB·FB)" if books[k] else "체결(KA·FA)") for k in ("dom", "mku")}
     for k, v in list(out["feed_delay_s"].items()):
         v.sort()
         out["feed_delay_s"][k] = {"n": len(v), "median": round(st.median(v), 2),
@@ -186,7 +197,7 @@ def analyze(folder: Path) -> dict[str, Any]:
     t0 = max(series["dom"][0][0], series["mku"][0][0])
     t1 = min(series["dom"][-1][0], series["mku"][-1][0])
     n = int((t1 - t0) / STEP)
-    if n < 600:
+    if n < 300:
         out["lead_lag"] = f"겹치는 시간이 너무 짧음({n * STEP:.0f}초)"
         return out
     grid: list[tuple[float, float]] = []
@@ -221,8 +232,9 @@ def analyze(folder: Path) -> dict[str, Any]:
 
 def render(s: dict[str, Any]) -> str:
     md = [f"# {s['folder']} · 웹소켓 실시간 시세 (주문 없음)", "",
-          f"- 받은 시세 수: 국내(KA) {s['ticks'].get('dom', 0):,}건 · MKU(FA) {s['ticks'].get('mku', 0):,}건 · "
-          f"연결 끊김 {s['disconnects']}회"]
+          "- 받은 시세 수: " + " · ".join(f"{c} {s['ticks'].get(c, 0):,}건" for c in ("KA", "KB", "FA", "FB"))
+          + f" · 연결 끊김 {s['disconnects']}회",
+          f"- 시차 계산에 쓴 가격: 국내 {s.get('price_source', {}).get('dom', '–')} · MKU {s.get('price_source', {}).get('mku', '–')}"]
     for k, name in (("dom", "국내"), ("mku", "MKU")):
         d = s["feed_delay_s"].get(k)
         if d:
@@ -230,16 +242,17 @@ def render(s: dict[str, Any]) -> str:
                       f"중앙값 {d['median']}초 · 90% {d['p90']}초 · 최대 {d['max']}초 ({d['n']:,}건)")
     ll = s.get("lead_lag")
     if isinstance(ll, dict):
-        md += ["", f"따라온 비율(겹친 시간 {ll['overlap_s']}초, 0.1초 격자) — 1.0 = 다 따라옴", "",
+        md += ["", f"따라온 비율(겹친 시간 {ll['overlap_s']}초, 1초 격자) — 1.0 = 다 따라옴", "",
                "| 방향 | " + " | ".join(f"{h}초" for h in HORIZONS) + " | 절반 따라온 시간 |",
                "|---|" + "---|" * len(HORIZONS) + "---|"]
         for key, name in (("mku_follows_dom", "국내 → MKU"), ("dom_follows_mku", "MKU → 국내")):
             half = ll["half_" + key]
             md.append(f"| {name} | " + " | ".join(f"{ll[key][str(h)]:.2f}" for h in HORIZONS)
-                      + f" | {str(half) + '초' if half is not None else '30초 안에 안 됨'} |")
+                      + f" | {str(half) + '초' if half is not None else '120초 안에 안 됨'} |")
     else:
         md += ["", f"- 시차: {ll}"]
-    md += ["", "주의: 두 시세 모두 「체결이 있을 때만」 와서 체결 없이 바뀐 호가는 빠짐 · 전달 지연에는 PC 시계 오차가 섞임."]
+    md += ["", "주의: 전달 지연은 체결(KA·FA) 기준, 체결 시각이 초 단위라 ±0.5초 · PC 시계 오차가 섞임. "
+           "호가(KB·FB)가 없으면 시차를 체결 가격으로 계산 — 체결이 드문 MKU 는 실제보다 늦어 보임."]
     return "\n".join(md) + "\n"
 
 
@@ -249,6 +262,7 @@ def main() -> int:
     ap.add_argument("--dom", default=DOM_SYM)
     ap.add_argument("--mku", default=MKU_SYM)
     ap.add_argument("--analyze", help="기록된 폴더만 다시 분석")
+    ap.add_argument("--trades-only", action="store_true", help="체결(KA·FA)만 구독")
     ap.add_argument("--out", default=str(ROOT / "results"))
     a = ap.parse_args()
 
@@ -262,11 +276,13 @@ def main() -> int:
         dk, ds = os.getenv("NH_APP_KEY", ""), os.getenv("NH_APP_SECRET", "")
         ok, os_ = os.getenv("NH_OVS_APP_KEY", ""), os.getenv("NH_OVS_APP_SECRET", "")
         if dk and ds:
-            streams.append(("domestic", DomQuote(DEMO_URL, dk, ds, env=ENV_NH_DEMO), "KA", a.dom))
+            streams.append(("domestic", DomQuote(DEMO_URL, dk, ds, env=ENV_NH_DEMO),
+                            ["KA"] if a.trades_only else ["KA", "KB"], a.dom))
         else:
             print("국내 키가 없어 국내 시세는 건너뜀 (NH_APP_KEY / NH_APP_SECRET)")
         if ok and os_:
-            streams.append(("overseas", OvsQuote(DEMO_URL, ok, os_, env=ENV_NH_DEMO), "FA", a.mku))
+            streams.append(("overseas", OvsQuote(DEMO_URL, ok, os_, env=ENV_NH_DEMO),
+                            ["FA"] if a.trades_only else ["FA", "FB"], a.mku))
         else:
             print("해외 키가 없어 MKU 시세는 건너뜀 (NH_OVS_APP_KEY / NH_OVS_APP_SECRET)")
         if not streams:
@@ -275,7 +291,7 @@ def main() -> int:
         for t in threads:
             t.start()
         end = time.monotonic() + a.minutes * 60
-        print(f"[기록] {a.minutes:g}분 · {', '.join(f'{c} {s}' for _, _, c, s in streams)} · Ctrl+C 로 일찍 끝내도 저장됨")
+        print(f"[기록] {a.minutes:g}분 · {', '.join(f"{'+'.join(c)} {s}" for _, _, c, s in streams)} · Ctrl+C 로 일찍 끝내도 저장됨")
         try:
             while time.monotonic() < end:
                 time.sleep(30)

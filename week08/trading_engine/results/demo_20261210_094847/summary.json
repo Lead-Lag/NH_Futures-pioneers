@@ -1,0 +1,209 @@
+{
+  "run_id": "demo_20261210_094847",
+  "env": "nh_demo",
+  "mode": "demo",
+  "params": {
+    "minutes": 30.0,
+    "collect_only": false,
+    "poll": 1.0,
+    "window": 120,
+    "entry_z": 2.0,
+    "exit_z": 0.5,
+    "max_hold": 300.0,
+    "min_hold": 30.0,
+    "max_trades": 3,
+    "resolve_limit": 12.0,
+    "force_first": false,
+    "max_book_ticks": 5.0,
+    "limit": true,
+    "limit_wait": 20.0,
+    "limit_improve": 0,
+    "dom_limit_wait": 3.0,
+    "max_attempts": 15,
+    "yes": false,
+    "out": null
+  },
+  "symbols": {
+    "domestic": "A756C000",
+    "overseas": "MKUZ26"
+  },
+  "account_mode": "dedicated",
+  "trades": [
+    {
+      "side": "SELL",
+      "entry": "BROKEN",
+      "entry_reason": "z=2.12",
+      "entry_one_leg_ms": null,
+      "entry_px": {
+        "mku": 0.0,
+        "dom": 0.0
+      },
+      "entry_mode": "limit"
+    }
+  ],
+  "signals": {
+    "BUY": 1,
+    "SELL": 4,
+    "EXIT": 0
+  },
+  "order_mode": "limit",
+  "limit_attempts": [
+    {
+      "purpose": "진입",
+      "side": "BUY",
+      "price": 0.7599,
+      "bid": 0.7599,
+      "ask": 0.76,
+      "mku_state": "CANCELED",
+      "mku_confirm": "rest",
+      "wait_ms": 21855,
+      "trade_state": "ABORTED",
+      "one_leg_ms": null,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "saved_vs_market_krw": null,
+      "dom_price": 1315.5,
+      "dom_bid": 1315.5,
+      "dom_ask": 1315.6,
+      "dom_state": "–",
+      "dom_filled_limit": 0,
+      "dom_fallback_market": false
+    },
+    {
+      "purpose": "진입",
+      "side": "SELL",
+      "price": 0.7602,
+      "bid": 0.76,
+      "ask": 0.7602,
+      "mku_state": "CANCELED",
+      "mku_confirm": "rest",
+      "wait_ms": 21785,
+      "trade_state": "ABORTED",
+      "one_leg_ms": null,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "saved_vs_market_krw": null,
+      "dom_price": 1315.7,
+      "dom_bid": 1315.6,
+      "dom_ask": 1315.7,
+      "dom_state": "–",
+      "dom_filled_limit": 0,
+      "dom_fallback_market": false
+    },
+    {
+      "purpose": "진입",
+      "side": "SELL",
+      "price": 0.7601,
+      "bid": 0.76,
+      "ask": 0.7601,
+      "mku_state": "CANCELED",
+      "mku_confirm": "rest",
+      "wait_ms": 21790,
+      "trade_state": "ABORTED",
+      "one_leg_ms": null,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "saved_vs_market_krw": null,
+      "dom_price": 1315.8,
+      "dom_bid": 1315.7,
+      "dom_ask": 1315.8,
+      "dom_state": "–",
+      "dom_filled_limit": 0,
+      "dom_fallback_market": false
+    },
+    {
+      "purpose": "진입",
+      "side": "SELL",
+      "price": 0.7601,
+      "bid": 0.7599,
+      "ask": 0.7601,
+      "mku_state": "CANCELED",
+      "mku_confirm": "rest",
+      "wait_ms": 21858,
+      "trade_state": "ABORTED",
+      "one_leg_ms": null,
+      "message": "대기 초과 → 취소 요청(CANCEL_ACCEPTED) → 최종 체결 0 · 취소 1",
+      "saved_vs_market_krw": null,
+      "dom_price": 1315.9,
+      "dom_bid": 1315.8,
+      "dom_ask": 1315.9,
+      "dom_state": "–",
+      "dom_filled_limit": 0,
+      "dom_fallback_market": false
+    },
+    {
+      "purpose": "진입",
+      "side": "SELL",
+      "price": 0.7601,
+      "bid": 0.7599,
+      "ask": 0.7601,
+      "mku_state": "UNKNOWN",
+      "mku_confirm": "rest",
+      "wait_ms": 32282,
+      "trade_state": "BROKEN",
+      "one_leg_ms": null,
+      "message": "취소 요청(REJECTED) 뒤 최종 상태를 확인하지 못함 — 남은 수량 재전송 금지",
+      "saved_vs_market_krw": null,
+      "dom_price": 1315.9,
+      "dom_bid": 1315.8,
+      "dom_ask": 1315.9,
+      "dom_state": "–",
+      "dom_filled_limit": 0,
+      "dom_fallback_market": false
+    }
+  ],
+  "ws_o1": {
+    "domestic": true,
+    "overseas": true
+  },
+  "balance_before": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "balance_after": {
+    "domestic": 0,
+    "overseas": 0
+  },
+  "engine_blocked": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+  "quotes": 289,
+  "price_changes": {
+    "mku_px_changes": 13,
+    "dom_px_changes": 57
+  },
+  "entries_skipped_wide_book": 0,
+  "spread_krw": {
+    "mean": -0.108,
+    "sd": 0.094,
+    "min": -0.326,
+    "max": 0.101
+  },
+  "resolve_limit": {
+    "budget_krw": 100000,
+    "prob": 0.01,
+    "samples": 289,
+    "limit_mku_only_s": 120.0,
+    "limit_dom_only_s": 120.0,
+    "limit_s": 120.0,
+    "max_horizon_s": 120,
+    "share_at_12s_pct": {
+      "mku": 0.0,
+      "dom": 0.0
+    },
+    "note": "120초 안에서 한도에 닿지 않으면 120초(측정 범위 끝)로 표시 — 실제 한도는 그보다 길 수 있음"
+  },
+  "api_calls": {
+    "cancel": 5,
+    "open-interest": 10,
+    "order": 5,
+    "order-history": 106,
+    "price": 578,
+    "token": 2
+  },
+  "api_errors": [
+    {
+      "ts": "2026-12-10T09:55:21.445+09:00",
+      "account": "overseas",
+      "api": "cancel",
+      "http_status": 400,
+      "latency_ms": 84.5,
+      "error_code": "7043"
+    }
+  ]
+}
