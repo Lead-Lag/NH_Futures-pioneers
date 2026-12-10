@@ -1,5 +1,0 @@
-{"ts": "2026-12-08T16:03:02.857+09:00", "kind": "fault.injected", "mode": "late_visible", "order_no": "O000001", "delay_s": 6.0, "message": "첫 신규주문을 서버에 넘긴 뒤 응답·주문내역·통보를 지연"}
-{"ts": "2026-12-08T16:03:02.860+09:00", "kind": "o1.held", "order_no": "O000001", "ord_sts": "1"}
-{"ts": "2026-12-08T16:03:02.868+09:00", "kind": "o1.held", "order_no": "O000001", "ord_sts": "6"}
-{"ts": "2026-12-08T16:03:06.853+09:00", "kind": "history.hidden", "order_no": "O000001", "hidden": 1}
-{"ts": "2026-12-08T16:03:08.848+09:00", "kind": "response.released", "order_no": "O000001"}

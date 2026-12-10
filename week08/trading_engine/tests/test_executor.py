@@ -203,8 +203,8 @@ class DedicatedAccount(Base):
         super().setUp()
         self.ex.rules = Rules(dedicated_account=True)
 
-    def test_ambiguous_with_resting_other_order_unwinds_by_balance(self):
-        # other_order 와 같은 상황: 같은 조건의 다른 주문은 미체결로 남아 있고, 내 주문만 체결됨 → 잔고 −1
+    def test_ambiguous_with_resting_external_order_unwinds_by_balance(self):
+        # 외부 주문이 섞인 사례(ambiguous_order_candidates)와 같은 상황: 같은 조건의 다른 주문은 미체결로 남아 있고, 내 주문만 체결됨 → 잔고 −1
         other = self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))
         self.dom.drop_response_next = 1
         res = self.ex.execute(self.pair())
@@ -267,7 +267,7 @@ class LateResponse(Base):
     """응답 대기(2.5초) 뒤 UNKNOWN 이어도 요청을 끊지 않고, 늦게 온 응답의 주문번호를 근거로 쓴다."""
 
     def test_ambiguous_resolved_by_late_response(self):
-        other = self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))   # other_order 와 같은 상황
+        other = self.dom.inject_order(Order("domestic", "HYNIX", "SELL", 1))   # 외부 주문이 섞인 사례와 같은 상황
         self.dom.drop_response_next = 1
         self.dom.late_response_after_s = 6.0
         res = self.ex.execute(self.pair())

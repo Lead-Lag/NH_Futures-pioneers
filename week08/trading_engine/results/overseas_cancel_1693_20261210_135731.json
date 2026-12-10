@@ -1,0 +1,16 @@
+{
+ "cancel": {
+  "status": "REJECTED",
+  "code": "7037",
+  "message": "이미 처리완료된 [주문] 건 입니다.",
+  "body": {
+   "errorTime": "2026-12-10 13:57:24",
+   "errorMessage": "이미 처리완료된 [주문] 건 입니다.",
+   "errorStatus": 400,
+   "errorCode": "7037",
+   "errorPath": "/trade/v1/overseas/order"
+  }
+ },
+ "balance": 1,
+ "o1": []
+}

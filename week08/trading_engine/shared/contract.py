@@ -93,7 +93,7 @@ class PlaceResult:
     recv_ts: datetime | None = None
     # 응답 대기(2.5초)가 지나 UNKNOWN 으로 판단했어도 요청 자체는 끊지 않는다. 늦게 온 응답을 확인하는 함수:
     # 호출하면 아직 안 왔으면 None, 왔으면 그 응답으로 만든 PlaceResult. 연결부가 지원하지 않으면 None.
-    # 근거: other_order 사례에서 붙잡힌 응답이 6초 뒤 주문번호를 담고 돌아왔는데 엔진은 2.5초에 끊어 버렸다.
+    # 근거: 응답이 6초 늦게 오는 시험에서, 늦은 응답이 주문번호를 담고 돌아왔는데 엔진은 2.5초에 끊어 버렸다.
     late: Any = field(default=None, repr=False, compare=False)
 
 

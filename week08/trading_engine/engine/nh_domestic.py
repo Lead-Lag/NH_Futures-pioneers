@@ -126,6 +126,11 @@ class NHDomesticConnection:
         self._ws_stop = threading.Event()
         self._ws_thread: threading.Thread | None = None
         self._order_cbs: list[Callable[[Fill], None]] = []
+        # 실시간 호가(KB 국내 · FB 해외): 주문 통보(O1)와 같은 웹소켓 연결에 구독을 얹는다(연결을 더 열지 않음)
+        self._book_subs: list[tuple[str, str]] = []
+        self._books: dict[str, dict[str, Any]] = {}
+        self._book_lock = threading.Lock()
+        self._ws_obj: Any = None
         self.ws_live = threading.Event()
 
     # ───────────── 인증 ─────────────
@@ -296,6 +301,24 @@ class NHDomesticConnection:
             self._ws_thread = threading.Thread(target=self._ws_run, name="nh-domestic-o1", daemon=True)
             self._ws_thread.start()
 
+    def watch_book(self, code: str, symbol: str) -> None:
+        """실시간 호가 구독(KB · FB). 웹소켓이 이미 붙어 있으면 바로, 아니면 다음 연결 때(재연결 포함) 구독한다."""
+        if (code, symbol) in self._book_subs:
+            return
+        self._book_subs.append((code, symbol))
+        ws = self._ws_obj
+        if ws is not None:
+            try:
+                ws.send(_msg("A", {"action_code": code, "action_sym": symbol}))
+            except Exception:
+                pass
+
+    def book_snapshot(self, symbol: str) -> dict[str, Any] | None:
+        """가장 최근 실시간 1호가 {bid, ask, recv_mono, updates}. 아직 못 받았으면 None."""
+        with self._book_lock:
+            b = self._books.get(symbol)
+            return dict(b) if b else None
+
     def wait_ws(self, timeout_s: float = 10.0) -> bool:
         return self.ws_live.wait(timeout_s)
 
@@ -337,6 +360,9 @@ class NHDomesticConnection:
                             break
                         raise ConnectionError(f"세션 초기화 거절: {str(m)[:160]}")
                     ws.send(_msg("A", {"action_code": "O1"}))
+                    for code, sym in list(self._book_subs):
+                        ws.send(_msg("A", {"action_code": code, "action_sym": sym}))
+                    self._ws_obj = ws
                     tries = 0
                     while not self._ws_stop.is_set():
                         try:
@@ -347,6 +373,7 @@ class NHDomesticConnection:
             except Exception:
                 if self._ws_stop.is_set():
                     break
+            self._ws_obj = None
             self.ws_live.clear()
             self._ws_stop.wait(backoff[min(tries, len(backoff) - 1)])
             tries += 1
@@ -363,12 +390,31 @@ class NHDomesticConnection:
             elif code == "RT_INIT" and (m.get("data") or {}).get("action_code") == "O1":
                 self.ws_live.set()
             return
-        if str((m.get("header") or {}).get("action_code")) != "O1":
+        ac = str((m.get("header") or {}).get("action_code"))
+        if ac in ("KB", "FB"):
+            self._on_book(m.get("header") or {}, m.get("body") or {})
+            return
+        if ac != "O1":
             return
         f = parse_o1(m.get("body") or {}, datetime.now(KST))
         if f:
             for cb in self._order_cbs:
                 cb(f)
+
+    def _on_book(self, header: dict[str, Any], body: dict[str, Any]) -> None:
+        def num(x: Any) -> float | None:
+            try:
+                v = float(str(x).replace(",", ""))
+                return v if v > 0 else None
+            except (TypeError, ValueError):
+                return None
+        bid, ask = num(body.get("bid_pric_1")), num(body.get("ask_pric_1"))
+        sym = str(header.get("action_sym") or body.get("sym") or "").strip()
+        if not sym or bid is None or ask is None or ask < bid:
+            return
+        with self._book_lock:
+            prev = self._books.get(sym) or {}
+            self._books[sym] = {"bid": bid, "ask": ask, "recv_mono": time.monotonic(), "updates": prev.get("updates", 0) + 1}
 
     def _log(self, api: str, status: int | None, t0: float, code: str) -> None:
         if self.call_log:
