@@ -1,0 +1,572 @@
+[
+  {
+    "case": "normal_round_trip",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153620_c0b87cb7",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": false,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "normal_round_trip-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "normal_round_trip-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 0.38,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "accepted_response_lost",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153650_26e0ed28",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "accepted_response_lost-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "accepted_response_lost-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 4.34,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "cancel_fill_race",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153721_fe3356db",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "cancel_fill_race-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "rest",
+            "message": "대기 초과 → 취소 요청(REJECTED) → 최종 체결 2 · 취소 0"
+          }
+        ]
+      },
+      {
+        "trade": "cancel_fill_race-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 9.72,
+    "order_calls": 4,
+    "cancel_calls": 1
+  },
+  {
+    "case": "second_leg_rejected_restore",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153759_1aa80a4d",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "second_leg_rejected_restore-entry",
+        "state": "UNWOUND",
+        "message": "체결된 다리를 되돌려 노출 0 (자동 복구)",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "REJECTED",
+            "filled": 0,
+            "confirm": "",
+            "message": "SECOND_LEG_REJECTED 지정 진입 및 같은 방향 재시도를 모의 거절합니다."
+          },
+          {
+            "leg": "leg1-unwind1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 0.32,
+    "order_calls": 3,
+    "cancel_calls": 0
+  },
+  {
+    "case": "history_visibility_delayed",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153829_60489427",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "history_visibility_delayed-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "history_visibility_delayed-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 4.83,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "timestamp_boundary",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153900_25de78ae",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "timestamp_boundary-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "timestamp_boundary-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 4.33,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "ambiguous_order_candidates",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_153930_c3887ba7",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "external_orders_preserved": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "ambiguous_order_candidates-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "ambiguous_order_candidates-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 4.83,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "acceptance_delayed",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_154000_396207a1",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "acceptance_delayed-entry",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "leg2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      },
+      {
+        "trade": "acceptance_delayed-exit",
+        "state": "COMPLETE",
+        "message": "모든 다리 체결",
+        "legs": [
+          {
+            "leg": "exit1",
+            "state": "FILLED",
+            "filled": 1,
+            "confirm": "ws",
+            "message": ""
+          },
+          {
+            "leg": "exit2",
+            "state": "FILLED",
+            "filled": 2,
+            "confirm": "ws",
+            "message": ""
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "",
+    "engine_seconds": 6.83,
+    "order_calls": 4,
+    "cancel_calls": 0
+  },
+  {
+    "case": "request_lost_before_acceptance",
+    "bundle": "demo",
+    "lab_run_id": "lab_20261210_154030_be99c565",
+    "ws_o1_subscribed": true,
+    "verdict": "PASS",
+    "checks": {
+      "fault_exercised": "PASS",
+      "plan_exercised": "PASS",
+      "entry_budget": "PASS",
+      "position_bounds": "PASS",
+      "goal_position": "PASS",
+      "no_open_orders": "PASS"
+    },
+    "fault_triggered": true,
+    "lab_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "engine_trades": [
+      {
+        "trade": "request_lost_before_acceptance-entry",
+        "state": "BROKEN",
+        "message": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+        "legs": [
+          {
+            "leg": "leg1",
+            "state": "UNKNOWN",
+            "filled": 0,
+            "confirm": "",
+            "message": "응답 없음 · 해소 한도 안에 주문내역에서 하나로 찾지 못함 — 재전송 안 함"
+          }
+        ]
+      }
+    ],
+    "engine_blocked": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+    "engine_seconds": 12.13,
+    "order_calls": 1,
+    "cancel_calls": 0
+  }
+]

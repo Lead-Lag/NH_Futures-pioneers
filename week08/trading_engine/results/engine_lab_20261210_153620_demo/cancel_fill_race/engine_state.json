@@ -1,0 +1,52 @@
+{
+  "ts": "2026-12-10T15:37:31.005+09:00",
+  "positions": [],
+  "orders": {
+    "overseas:O000001": {
+      "trade_id": "cancel_fill_race-entry",
+      "leg": "leg1",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000002": {
+      "trade_id": "cancel_fill_race-entry",
+      "leg": "leg2",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "SELL",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    },
+    "overseas:O000003": {
+      "trade_id": "cancel_fill_race-exit",
+      "leg": "exit1",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000004": {
+      "trade_id": "cancel_fill_race-exit",
+      "leg": "exit2",
+      "account": "domestic",
+      "symbol": "A756C000",
+      "side": "BUY",
+      "qty": 2,
+      "filled": 2,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "cancel_fill_race-entry": "COMPLETE",
+    "cancel_fill_race-exit": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

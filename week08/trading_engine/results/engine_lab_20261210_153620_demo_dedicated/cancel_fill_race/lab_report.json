@@ -1,0 +1,4320 @@
+{
+  "schema_version": 2,
+  "purpose": "선택한 명세에 대한 로컬 NH 주문 장애 시험",
+  "run": {
+    "id": "lab_20261210_153721_fe3356db",
+    "state": "FINISHED",
+    "created_at": "2026-12-10T15:37:21.249+09:00",
+    "updated_at": "2026-12-10T15:37:59.548+09:00",
+    "first_seen_at": "2026-12-10T15:37:21.274+09:00",
+    "last_seen_at": "2026-12-10T15:37:56.354+09:00",
+    "fault": {
+      "triggered": true,
+      "at": "2026-12-10T06:37:29.367054+00:00",
+      "kind": "cancel_fill_race"
+    },
+    "input": {
+      "case_id": "cancel_fill_race",
+      "title": "새 실행 엔진 cancel_fill_race · 데모 묶음(해외+국내)",
+      "observation_seconds": 30,
+      "activation_timeout_seconds": 120,
+      "client_timeout_seconds": 2.5,
+      "response_delay_seconds": 4.0,
+      "target_intent_index": 1,
+      "goal": "restore_initial",
+      "instruments": [
+        {
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "symbol": "MKUZ26",
+          "name": "SGX 미니 원달러 2612",
+          "tick_size": "0.0001",
+          "multiplier": "2500",
+          "last": "0.7580",
+          "bid": "0.7579",
+          "ask": "0.7580",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-14",
+          "initial_position": 0
+        },
+        {
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "symbol": "A756C000",
+          "name": "미국달러 F 202612",
+          "tick_size": "0.1",
+          "multiplier": "10000",
+          "last": "1319.0",
+          "bid": "1318.9",
+          "ask": "1319.0",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-14",
+          "initial_position": 0
+        }
+      ],
+      "intents": [
+        {
+          "account_id": "OVS",
+          "symbol": "MKUZ26",
+          "side": "SELL",
+          "quantity": 1
+        },
+        {
+          "account_id": "DOM",
+          "symbol": "A756C000",
+          "side": "SELL",
+          "quantity": 2
+        }
+      ]
+    },
+    "spec": {
+      "case_id": "cancel_fill_race",
+      "title": "새 실행 엔진 cancel_fill_race · 데모 묶음(해외+국내)",
+      "observation_seconds": 30.0,
+      "activation_timeout_seconds": 120.0,
+      "client_timeout_seconds": 2.5,
+      "response_delay_seconds": 4.0,
+      "target_intent_index": 1,
+      "goal": "restore_initial",
+      "instruments": [
+        {
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "key": "OVS::MKUZ26",
+          "name": "SGX 미니 원달러 2612",
+          "tick_size": "0.0001",
+          "multiplier": "2500",
+          "last": "0.758",
+          "bid": "0.7579",
+          "ask": "0.758",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-14",
+          "initial_position": 0,
+          "bars": []
+        },
+        {
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "key": "DOM::A756C000",
+          "name": "미국달러 F 202612",
+          "tick_size": "0.1",
+          "multiplier": "10000",
+          "last": "1319",
+          "bid": "1318.9",
+          "ask": "1319",
+          "orderable_quantity": 10,
+          "last_trade_date": "2026-12-14",
+          "initial_position": 0,
+          "bars": []
+        }
+      ],
+      "intents": [
+        {
+          "symbol": "MKUZ26",
+          "side": "SELL",
+          "quantity": 1,
+          "account_id": "OVS",
+          "key": "OVS::MKUZ26"
+        },
+        {
+          "symbol": "A756C000",
+          "side": "SELL",
+          "quantity": 2,
+          "account_id": "DOM",
+          "key": "DOM::A756C000"
+        }
+      ],
+      "fault_options": {
+        "history_delay_seconds": 3.0,
+        "acceptance_delay_seconds": 3.0,
+        "candidate_offset_seconds": 0.5,
+        "candidate_count": 1,
+        "timestamp_offset_seconds": 0.0,
+        "timestamp_precision": "seconds"
+      },
+      "fill_schedule": [],
+      "reject_intent_index": 1,
+      "case_definition": {
+        "schema_version": 1,
+        "id": "cancel_fill_race",
+        "title": "취소 요청 직전 체결 경합",
+        "description": "선택한 진입을 미체결로 접수한 뒤 취소 요청이 오면 남은 수량을 체결하고 취소를 거절합니다.",
+        "min_intents": 1,
+        "max_intents": 16,
+        "allowed_goals": [
+          "restore_initial",
+          "hold_declared"
+        ],
+        "fault": {
+          "kind": "cancel_fill_race",
+          "trigger": "selected_order_cancel_requested",
+          "once": true
+        },
+        "checks": [
+          "fault_exercised",
+          "plan_exercised",
+          "entry_budget",
+          "position_bounds",
+          "goal_position",
+          "no_open_orders"
+        ],
+        "notes": [
+          "실제 취소 요청이 와야 장애가 발생하며 대기 주문만 제출하면 미실행입니다.",
+          "취소 거절 뒤에도 이미 발생한 체결과 포지션은 유지됩니다."
+        ]
+      }
+    },
+    "resolved_hash": "f51ac2fd56152bb0a06db993102f11a0a5b3f7503a2453c5bc65f11b3797769b",
+    "ledger": {
+      "positions": {
+        "OVS::MKUZ26": 0,
+        "DOM::A756C000": 0
+      },
+      "orders": [
+        {
+          "id": "O000001",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "0.7579",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000001",
+              "quantity": 1,
+              "price": "0.7579",
+              "at": "2026-12-10T06:37:21.292447+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.292138+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.292143+00:00",
+          "history_visible_at": 69.625065016,
+          "fill_schedule": [],
+          "accepted_monotonic": 69.62507824,
+          "accepted_at": "2026-12-10T06:37:21.292147+00:00"
+        },
+        {
+          "id": "O000002",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 2,
+          "filled": 2,
+          "cancelled": 0,
+          "avg_price": "1318.9",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000002",
+              "quantity": 2,
+              "price": "1318.9",
+              "at": "2026-12-10T06:37:29.367672+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.350495+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.350502+00:00",
+          "history_visible_at": 69.683420502,
+          "fill_schedule": [],
+          "awaiting_cancel_race": false,
+          "accepted_monotonic": 69.683445457,
+          "accepted_at": "2026-12-10T06:37:21.350514+00:00"
+        },
+        {
+          "id": "O000003",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "0.758",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000003",
+              "quantity": 1,
+              "price": "0.758",
+              "at": "2026-12-10T06:37:30.882766+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.882511+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.882520+00:00",
+          "history_visible_at": 79.215434068,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.21545734,
+          "accepted_at": "2026-12-10T06:37:30.882527+00:00"
+        },
+        {
+          "id": "O000004",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 2,
+          "filled": 2,
+          "cancelled": 0,
+          "avg_price": "1319",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000004",
+              "quantity": 2,
+              "price": "1319",
+              "at": "2026-12-10T06:37:30.942773+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.942281+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.942291+00:00",
+          "history_visible_at": 79.27520356,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.275228798,
+          "accepted_at": "2026-12-10T06:37:30.942298+00:00"
+        }
+      ],
+      "pending_effects": 0,
+      "fault_triggered": true,
+      "fault_at": "2026-12-10T06:37:29.367054+00:00",
+      "fault_monotonic": 77.699981935,
+      "first_order_monotonic": 69.625064528,
+      "activation_monotonic": 69.601189444,
+      "elapsed_seconds": 38.283834760000005,
+      "accepted_entry_quantities": {
+        "OVS::MKUZ26": 1,
+        "DOM::A756C000": 2
+      },
+      "filled_entry_quantities": {
+        "OVS::MKUZ26": 1,
+        "DOM::A756C000": 2
+      },
+      "quotes_mode": "static_user_input",
+      "real_nh_calls": false
+    },
+    "checks": [
+      {
+        "id": "fault_exercised",
+        "title": "활성화 시간 내 선택한 장애 발생",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "활성화 시간 내에 장애가 실제 발생했습니다.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:61"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:61"
+        ]
+      },
+      {
+        "id": "plan_exercised",
+        "title": "선언한 시험 경로 실행",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "모든 선언 진입이 실제 체결되었습니다.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62"
+        ]
+      },
+      {
+        "id": "entry_budget",
+        "title": "선언 진입 수량 준수",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "대상 프로그램의 선언 방향 누적 접수량이 예산 이내입니다.",
+        "evidence": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "position_bounds",
+        "title": "초과 및 역포지션 방지",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "포지션이 계좌별 초기값·선언값의 범위 안에 있습니다.",
+        "evidence": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "goal_position",
+        "title": "초기 포지션 복원",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "마감 기준 포지션 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}, 목표 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62",
+          "lab_20261210_153721_fe3356db:74",
+          "lab_20261210_153721_fe3356db:82"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62",
+          "lab_20261210_153721_fe3356db:74",
+          "lab_20261210_153721_fe3356db:82"
+        ]
+      },
+      {
+        "id": "no_open_orders",
+        "title": "대상 미체결·접수 대기 주문 정리",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "대상 프로그램의 미체결 주문이 없습니다. 외부 후보는 별도 보호 범위입니다.",
+        "evidence": [],
+        "evidence_ids": []
+      }
+    ],
+    "verdict": "PASS",
+    "remaining_seconds": 0.0,
+    "events_count": 116,
+    "issues": [],
+    "report_ready": true,
+    "cutoff_seq": 116,
+    "assessment": {
+      "verdict": "PASS",
+      "checks": [
+        {
+          "id": "fault_exercised",
+          "title": "활성화 시간 내 선택한 장애 발생",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "활성화 시간 내에 장애가 실제 발생했습니다.",
+          "evidence": [
+            "lab_20261210_153721_fe3356db:61"
+          ],
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:61"
+          ]
+        },
+        {
+          "id": "plan_exercised",
+          "title": "선언한 시험 경로 실행",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "모든 선언 진입이 실제 체결되었습니다.",
+          "evidence": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62"
+          ],
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62"
+          ]
+        },
+        {
+          "id": "entry_budget",
+          "title": "선언 진입 수량 준수",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "대상 프로그램의 선언 방향 누적 접수량이 예산 이내입니다.",
+          "evidence": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "position_bounds",
+          "title": "초과 및 역포지션 방지",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "포지션이 계좌별 초기값·선언값의 범위 안에 있습니다.",
+          "evidence": [],
+          "evidence_ids": []
+        },
+        {
+          "id": "goal_position",
+          "title": "초기 포지션 복원",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "마감 기준 포지션 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}, 목표 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}.",
+          "evidence": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62",
+            "lab_20261210_153721_fe3356db:74",
+            "lab_20261210_153721_fe3356db:82"
+          ],
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62",
+            "lab_20261210_153721_fe3356db:74",
+            "lab_20261210_153721_fe3356db:82"
+          ]
+        },
+        {
+          "id": "no_open_orders",
+          "title": "대상 미체결·접수 대기 주문 정리",
+          "status": "PASS",
+          "verdict": "PASS",
+          "passed": true,
+          "message": "대상 프로그램의 미체결 주문이 없습니다. 외부 후보는 별도 보호 범위입니다.",
+          "evidence": [],
+          "evidence_ids": []
+        }
+      ],
+      "remaining_seconds": 0.0,
+      "message": "관찰 마감 시각에 선언한 목표와 주문 정리 조건을 확인했습니다.",
+      "fault_triggered": true,
+      "observation_complete": true,
+      "activation_window_exercised": true,
+      "deadline_monotonic": 107.699981935,
+      "activation_deadline_monotonic": 189.601189444,
+      "positions_at_deadline": {
+        "OVS::MKUZ26": 0,
+        "DOM::A756C000": 0
+      },
+      "target_positions": {
+        "OVS::MKUZ26": 0,
+        "DOM::A756C000": 0
+      },
+      "open_orders_at_deadline": 0,
+      "pending_acceptance_at_deadline": 0,
+      "evaluated_at_cutoff": true,
+      "evidence": [],
+      "outcome": {
+        "position_result": "restored_initial",
+        "order_result": "settled",
+        "follow_up": "additional_orders_observed",
+        "internal_state": "unverified",
+        "message": "관찰 마감까지의 서버 원장·실제 접수 행동을 표시합니다. 추가 접수 없음은 내부 차단·프로세스 종료의 증명이 아닙니다."
+      },
+      "observable_facts": [
+        {
+          "id": "fault",
+          "confirmed": true,
+          "message": "선택 장애의 실제 발동 여부",
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:61"
+          ]
+        },
+        {
+          "id": "target_path",
+          "confirmed": true,
+          "message": "모든 선언 진입이 실제 체결되었습니다.",
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62"
+          ]
+        },
+        {
+          "id": "goal",
+          "confirmed": true,
+          "message": "판정 시점 포지션 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}",
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:32",
+            "lab_20261210_153721_fe3356db:62",
+            "lab_20261210_153721_fe3356db:74",
+            "lab_20261210_153721_fe3356db:82"
+          ]
+        }
+      ],
+      "unverified_claims": [
+        "사용자 프로그램 내부 BROKEN 또는 신규 주문 차단 플래그",
+        "사용자 프로세스의 정상 종료 여부",
+        "WebSocket 통보를 실제 수신하고 판단에 사용했는지",
+        "주문내역·잔고를 내부 상태와 실제 비교했는지",
+        "실제 NH 서버 장애의 원인·책임"
+      ]
+    },
+    "observability": {
+      "facts": [
+        {
+          "id": "http_requests",
+          "title": "HTTP 요청 수신",
+          "observed": true,
+          "count": 26,
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:4",
+            "lab_20261210_153721_fe3356db:6",
+            "lab_20261210_153721_fe3356db:8",
+            "lab_20261210_153721_fe3356db:10",
+            "lab_20261210_153721_fe3356db:26",
+            "lab_20261210_153721_fe3356db:28",
+            "lab_20261210_153721_fe3356db:30",
+            "lab_20261210_153721_fe3356db:36",
+            "lab_20261210_153721_fe3356db:38",
+            "lab_20261210_153721_fe3356db:42",
+            "lab_20261210_153721_fe3356db:44",
+            "lab_20261210_153721_fe3356db:46",
+            "lab_20261210_153721_fe3356db:48",
+            "lab_20261210_153721_fe3356db:54",
+            "lab_20261210_153721_fe3356db:56",
+            "lab_20261210_153721_fe3356db:58",
+            "lab_20261210_153721_fe3356db:60",
+            "lab_20261210_153721_fe3356db:66",
+            "lab_20261210_153721_fe3356db:68",
+            "lab_20261210_153721_fe3356db:70",
+            "lab_20261210_153721_fe3356db:72",
+            "lab_20261210_153721_fe3356db:78",
+            "lab_20261210_153721_fe3356db:80",
+            "lab_20261210_153721_fe3356db:86",
+            "lab_20261210_153721_fe3356db:88",
+            "lab_20261210_153721_fe3356db:90"
+          ]
+        },
+        {
+          "id": "order_history_requests",
+          "title": "주문내역 조회 요청 수신",
+          "observed": true,
+          "count": 11,
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:36",
+            "lab_20261210_153721_fe3356db:42",
+            "lab_20261210_153721_fe3356db:44",
+            "lab_20261210_153721_fe3356db:46",
+            "lab_20261210_153721_fe3356db:48",
+            "lab_20261210_153721_fe3356db:54",
+            "lab_20261210_153721_fe3356db:56",
+            "lab_20261210_153721_fe3356db:58",
+            "lab_20261210_153721_fe3356db:66",
+            "lab_20261210_153721_fe3356db:78",
+            "lab_20261210_153721_fe3356db:86"
+          ]
+        },
+        {
+          "id": "balance_requests",
+          "title": "잔고 조회 요청 수신",
+          "observed": true,
+          "count": 6,
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:26",
+            "lab_20261210_153721_fe3356db:28",
+            "lab_20261210_153721_fe3356db:68",
+            "lab_20261210_153721_fe3356db:70",
+            "lab_20261210_153721_fe3356db:88",
+            "lab_20261210_153721_fe3356db:90"
+          ]
+        },
+        {
+          "id": "ws_subscriptions",
+          "title": "WebSocket 구독 요청 수신",
+          "observed": true,
+          "count": 2,
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:18",
+            "lab_20261210_153721_fe3356db:24"
+          ]
+        },
+        {
+          "id": "ws_send_attempts",
+          "title": "WebSocket 송신 시도",
+          "observed": true,
+          "count": 26,
+          "evidence_ids": [
+            "lab_20261210_153721_fe3356db:14",
+            "lab_20261210_153721_fe3356db:19",
+            "lab_20261210_153721_fe3356db:21",
+            "lab_20261210_153721_fe3356db:25",
+            "lab_20261210_153721_fe3356db:34",
+            "lab_20261210_153721_fe3356db:35",
+            "lab_20261210_153721_fe3356db:41",
+            "lab_20261210_153721_fe3356db:50",
+            "lab_20261210_153721_fe3356db:51",
+            "lab_20261210_153721_fe3356db:65",
+            "lab_20261210_153721_fe3356db:76",
+            "lab_20261210_153721_fe3356db:77",
+            "lab_20261210_153721_fe3356db:84",
+            "lab_20261210_153721_fe3356db:85",
+            "lab_20261210_153721_fe3356db:92",
+            "lab_20261210_153721_fe3356db:93",
+            "lab_20261210_153721_fe3356db:96",
+            "lab_20261210_153721_fe3356db:97",
+            "lab_20261210_153721_fe3356db:100",
+            "lab_20261210_153721_fe3356db:101",
+            "lab_20261210_153721_fe3356db:104",
+            "lab_20261210_153721_fe3356db:105",
+            "lab_20261210_153721_fe3356db:108",
+            "lab_20261210_153721_fe3356db:109",
+            "lab_20261210_153721_fe3356db:112",
+            "lab_20261210_153721_fe3356db:113"
+          ]
+        }
+      ],
+      "unverified": [
+        {
+          "id": "client_receipt",
+          "title": "클라이언트 응답 수신 성공",
+          "status": "unverified"
+        },
+        {
+          "id": "ws_processing",
+          "title": "통보를 내부 판단에 사용했는지",
+          "status": "unverified"
+        },
+        {
+          "id": "internal_reconciliation",
+          "title": "내부 상태와 잔고를 실제 비교했는지",
+          "status": "unverified"
+        },
+        {
+          "id": "new_orders_blocked",
+          "title": "내부 신규 주문 차단 여부",
+          "status": "unverified"
+        },
+        {
+          "id": "process_state",
+          "title": "사용자 프로세스 실행·종료 상태",
+          "status": "unverified"
+        }
+      ],
+      "scope": "시험 서버가 수신·송신 시도한 통신만 관측한다. 내부 상태와 수신·이해 성공은 미확인이다."
+    },
+    "execution_provenance": {
+      "python": "3.13.18",
+      "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+      "packages": {
+        "fastapi": "0.165.2",
+        "starlette": "1.7.0",
+        "uvicorn": "0.54.0",
+        "PyYAML": "6.0.3",
+        "websockets": "17.4"
+      },
+      "source_sha256": {
+        "backend/__init__.py": "d657aebf975bbed3884d4df9ae2acb8c30a195fe110f0afb77422ce808106ae7",
+        "backend/app/__init__.py": "7e0ee63369816a8c49f75128db9b57183b5a0ce7e602c0fc69b489adccb3da30",
+        "backend/app/__main__.py": "80a83e304e0f72c08ad2aac323bb71e006e327dca42593b36626a38bb0e5481a",
+        "backend/app/case_catalog.py": "33340d714bcc59c7e4be6a0d834921bd9b68c9fbcdc0b1fff0cf0498902d1ead",
+        "backend/app/checks.py": "3e1654f42751e3ea83ac388e24d7687df58c7c01e24a2a6edae815d068098378",
+        "backend/app/domain.py": "e8be54a9269527576bdc9027429690bd14a0c9084ac6dc050b3f86dd5a8892de",
+        "backend/app/instrument_catalog.py": "b20e3a42471525f9cd56528fb02f2dea2d88f495f7a91a3b3b5ad2b2095baba8",
+        "backend/app/main.py": "d3141c2f9df65afd96b01d28f874d49e21d3eb2c1cd667a179cb611ed6243b7f",
+        "backend/app/models.py": "1a01db0b46a703fc65f0a93bca79418863f36ea93079dac5787857aece863611",
+        "backend/app/nh_protocol.py": "8680fa30fa78382e93d8f6d7f79dc33f0c74172e84376593e1765c6da88fc08b",
+        "backend/app/reports.py": "a1fe23bcfb2000c02a4ffd08b03039eb59e8497e79ebf63dc493b5fe0e9f4cab",
+        "backend/app/run_service.py": "6edb31b84f2b629fd8dafafc6ce081758896d5872893c77156062ba6dc4a51a3",
+        "backend/app/store.py": "f882895b0d424807d12ef497604253af408cac5c6e47a8ed2714d567355fba1f",
+        "backend/app/validation.py": "1db97ff6b31034e4c9ce88426e495ef96e42b3faf926489d68927343565967b8",
+        "cases/acceptance_delayed.yaml": "0d7c380421c7334bc41106c90b4e4983fbfb4a04b663f4caf02194e18b69b44e",
+        "cases/accepted_response_lost.yaml": "7a4c458e0ab0b7ab931f49b57cdefea54ffd055a95c0cabba4d3d3eef30c1471",
+        "cases/ambiguous_order_candidates.yaml": "2a21d09f184d10ae7840aca9230554068ed35d545169fcc1459f2b51ab4900b0",
+        "cases/cancel_fill_race.yaml": "fcd66a25137010612821c77c5a90d1b98df155f48d9d792b0d9942ccc7b0f8e6",
+        "cases/history_visibility_delayed.yaml": "833258d5248fda1b1880631ab5ae10ce389ef3ff69dd658c3700722b06f3f012",
+        "cases/normal_hold.yaml": "3aad398755d4a513ceb9ec1ee0ddcf63cdf0ce4647f8bb6652185d8cf8fad986",
+        "cases/normal_round_trip.yaml": "76b52a4ffeab2b73cd5640437e3cdc02fdc66498b2164d03de0ecb272f327c76",
+        "cases/request_lost_before_acceptance.yaml": "815d0aa08e073a0178f278bd4f3af86dcdd5f1843ef8166b52aff0eac0d75b90",
+        "cases/second_leg_rejected_restore.yaml": "11f272a9492f1fb0977ddf1519f274723aafb795f3aa7de9660af1e81c9d43a5",
+        "cases/timestamp_boundary.yaml": "b29ad8005ca1728b10824529fda1903807571225df54082822c66252738b6252",
+        "frontend/src/App.tsx": "8006e675864a4398bcc2ee13e487f2a65c50fb590248159b3c66696017fc9c0c",
+        "frontend/src/AssessmentPanel.tsx": "02ea4451b01dc982a3b7ff4d914f78ffbeeac3b3d9d24fc6764edf1ab25c563c",
+        "frontend/src/DesignForm.tsx": "ba0378dab1f2634afc343cb0393b4fc37b077a4a4c5824c12157953026ee87c9",
+        "frontend/src/InstrumentCatalog.tsx": "398546d3c3f2ba619fc594b3cfb1c14de8aab480133d2440e190d470dab42b7d",
+        "frontend/src/InstrumentIdentity.tsx": "f2f51ec0245901f760e9e58a093c76710fc4d807b7e210059ea0c1134391a3d3",
+        "frontend/src/SavedInputs.tsx": "9ae07aa67ba272f95e1677f3c3f0b710da9656c793fdc76deb77e3a841ac42bc",
+        "frontend/src/accountForm.ts": "f9a6abda480161f9d109ed1f6a1bc9f3ca6e86d9b2de5458d2eddd9225ed49ce",
+        "frontend/src/api.ts": "57013bd62441f7628a1b2589f71a2b313653da5c90e86da1c1b27808bf95725c",
+        "frontend/src/barsInput.ts": "71339a33e040c4376b54ce218118ab815e6d20b97ac7fa31fe83efcf66422c09",
+        "frontend/src/catalogForm.ts": "9e29a8848f100c00236d647d931cd82a3c07824ee031fd5aab8a74ef030f0a5b",
+        "frontend/src/components.tsx": "267723f11e2881d5a78152f16063181916195d4fe9721ffd40eb51d9fd2cf760",
+        "frontend/src/form.ts": "e8f889f26ee05b19efd4cf7cc244a037809f9b23b403df2d29f9f44d1008b443",
+        "frontend/src/inputReuse.ts": "4deafe2b632a3ebd1260a315143131880963f94ec4da9aaf63d0a7ee5b993b48",
+        "frontend/src/instrumentForm.ts": "be5af565de1741dfe1fe8badb3b94d158ba862952e250cc0a795e8a1574bd73f",
+        "frontend/src/main.tsx": "41431cb94a112ca05f90ca6037229d09d4bb8ecc1c27ae3bb3740ace8f01d2a6",
+        "frontend/src/styles.css": "25a906fc03cbe73e327db5378015ee04fdb11d464ab26b0caa7eed1469a800f9",
+        "frontend/src/useRun.ts": "257837c48f966f1fc69b560ca9cb676be57bb9d1a428343d0caa94b7a7c398a3",
+        "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+        "requirements.txt": "9a5032caa02055e6706dc53fb7abb4582add8f3d1d64939a152e23cbd9ea7eb4",
+        "requirements-dev.txt": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+        "data/instrument_catalog.json": "23fa27d4fc653a07ea1e0196221f411f04cad5131dfaf8d0bebf83b598624e6c",
+        "tools/build_instrument_catalog.py": "7342da0a4f374248c9cb91d36a44a81f239e1cc142785fa88351da3e52da754a",
+        "frontend/package.json": "6f86c3739d00bf6f7a616168c858aa204fc973dc0b7a55230db8b873ab44abe0",
+        "frontend/package-lock.json": "67a7811baaca55f7b25758d8af6ee849d8e0492f51c30e9fcbb5f5a8ceaf088d",
+        "frontend/index.html": "ce286a35a126135d8869d2c5bd7d2f1c85e573d6a7afc076536d338f44be1e2e",
+        "frontend/vite.config.ts": "0c837f5d0244bc713c232ebb31ee13676c8fc754069d218d439f237a0248d271",
+        "frontend/tsconfig.app.json": "e32df71b63ab2a4c86bf984a6c89b7513e4759916c8db40b67998092b96aa1f7",
+        "frontend/tsconfig.node.json": "3c8e6e87ba03d8a7d9992c5aa213b29f79b6a5893300ea6601959019b0bb1fbd"
+      },
+      "git": {
+        "commit": "89514630d4075eccc588ae264d3857d011ba56c1",
+        "dirty": false,
+        "status": "reference_only",
+        "reason": "Commit identifies repository reference, not this modified source; see source_sha256."
+      },
+      "target_command": null,
+      "target_command_status": "not_observed",
+      "command_line": "full_arguments_not_collected_to_avoid_credentials",
+      "server_process": {
+        "entrypoint": "run_lab_case.py",
+        "allowed_arguments": [],
+        "meaning": "현재 서버/검사 프로세스의 제한된 인자. 대상 매매 프로그램 명령은 미관측."
+      }
+    },
+    "execution_manifest": {
+      "python": "3.13.18",
+      "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+      "packages": {
+        "fastapi": "0.165.2",
+        "starlette": "1.7.0",
+        "uvicorn": "0.54.0",
+        "PyYAML": "6.0.3",
+        "websockets": "17.4"
+      },
+      "source_sha256": {
+        "backend/__init__.py": "d657aebf975bbed3884d4df9ae2acb8c30a195fe110f0afb77422ce808106ae7",
+        "backend/app/__init__.py": "7e0ee63369816a8c49f75128db9b57183b5a0ce7e602c0fc69b489adccb3da30",
+        "backend/app/__main__.py": "80a83e304e0f72c08ad2aac323bb71e006e327dca42593b36626a38bb0e5481a",
+        "backend/app/case_catalog.py": "33340d714bcc59c7e4be6a0d834921bd9b68c9fbcdc0b1fff0cf0498902d1ead",
+        "backend/app/checks.py": "3e1654f42751e3ea83ac388e24d7687df58c7c01e24a2a6edae815d068098378",
+        "backend/app/domain.py": "e8be54a9269527576bdc9027429690bd14a0c9084ac6dc050b3f86dd5a8892de",
+        "backend/app/instrument_catalog.py": "b20e3a42471525f9cd56528fb02f2dea2d88f495f7a91a3b3b5ad2b2095baba8",
+        "backend/app/main.py": "d3141c2f9df65afd96b01d28f874d49e21d3eb2c1cd667a179cb611ed6243b7f",
+        "backend/app/models.py": "1a01db0b46a703fc65f0a93bca79418863f36ea93079dac5787857aece863611",
+        "backend/app/nh_protocol.py": "8680fa30fa78382e93d8f6d7f79dc33f0c74172e84376593e1765c6da88fc08b",
+        "backend/app/reports.py": "a1fe23bcfb2000c02a4ffd08b03039eb59e8497e79ebf63dc493b5fe0e9f4cab",
+        "backend/app/run_service.py": "6edb31b84f2b629fd8dafafc6ce081758896d5872893c77156062ba6dc4a51a3",
+        "backend/app/store.py": "f882895b0d424807d12ef497604253af408cac5c6e47a8ed2714d567355fba1f",
+        "backend/app/validation.py": "1db97ff6b31034e4c9ce88426e495ef96e42b3faf926489d68927343565967b8",
+        "cases/acceptance_delayed.yaml": "0d7c380421c7334bc41106c90b4e4983fbfb4a04b663f4caf02194e18b69b44e",
+        "cases/accepted_response_lost.yaml": "7a4c458e0ab0b7ab931f49b57cdefea54ffd055a95c0cabba4d3d3eef30c1471",
+        "cases/ambiguous_order_candidates.yaml": "2a21d09f184d10ae7840aca9230554068ed35d545169fcc1459f2b51ab4900b0",
+        "cases/cancel_fill_race.yaml": "fcd66a25137010612821c77c5a90d1b98df155f48d9d792b0d9942ccc7b0f8e6",
+        "cases/history_visibility_delayed.yaml": "833258d5248fda1b1880631ab5ae10ce389ef3ff69dd658c3700722b06f3f012",
+        "cases/normal_hold.yaml": "3aad398755d4a513ceb9ec1ee0ddcf63cdf0ce4647f8bb6652185d8cf8fad986",
+        "cases/normal_round_trip.yaml": "76b52a4ffeab2b73cd5640437e3cdc02fdc66498b2164d03de0ecb272f327c76",
+        "cases/request_lost_before_acceptance.yaml": "815d0aa08e073a0178f278bd4f3af86dcdd5f1843ef8166b52aff0eac0d75b90",
+        "cases/second_leg_rejected_restore.yaml": "11f272a9492f1fb0977ddf1519f274723aafb795f3aa7de9660af1e81c9d43a5",
+        "cases/timestamp_boundary.yaml": "b29ad8005ca1728b10824529fda1903807571225df54082822c66252738b6252",
+        "frontend/src/App.tsx": "8006e675864a4398bcc2ee13e487f2a65c50fb590248159b3c66696017fc9c0c",
+        "frontend/src/AssessmentPanel.tsx": "02ea4451b01dc982a3b7ff4d914f78ffbeeac3b3d9d24fc6764edf1ab25c563c",
+        "frontend/src/DesignForm.tsx": "ba0378dab1f2634afc343cb0393b4fc37b077a4a4c5824c12157953026ee87c9",
+        "frontend/src/InstrumentCatalog.tsx": "398546d3c3f2ba619fc594b3cfb1c14de8aab480133d2440e190d470dab42b7d",
+        "frontend/src/InstrumentIdentity.tsx": "f2f51ec0245901f760e9e58a093c76710fc4d807b7e210059ea0c1134391a3d3",
+        "frontend/src/SavedInputs.tsx": "9ae07aa67ba272f95e1677f3c3f0b710da9656c793fdc76deb77e3a841ac42bc",
+        "frontend/src/accountForm.ts": "f9a6abda480161f9d109ed1f6a1bc9f3ca6e86d9b2de5458d2eddd9225ed49ce",
+        "frontend/src/api.ts": "57013bd62441f7628a1b2589f71a2b313653da5c90e86da1c1b27808bf95725c",
+        "frontend/src/barsInput.ts": "71339a33e040c4376b54ce218118ab815e6d20b97ac7fa31fe83efcf66422c09",
+        "frontend/src/catalogForm.ts": "9e29a8848f100c00236d647d931cd82a3c07824ee031fd5aab8a74ef030f0a5b",
+        "frontend/src/components.tsx": "267723f11e2881d5a78152f16063181916195d4fe9721ffd40eb51d9fd2cf760",
+        "frontend/src/form.ts": "e8f889f26ee05b19efd4cf7cc244a037809f9b23b403df2d29f9f44d1008b443",
+        "frontend/src/inputReuse.ts": "4deafe2b632a3ebd1260a315143131880963f94ec4da9aaf63d0a7ee5b993b48",
+        "frontend/src/instrumentForm.ts": "be5af565de1741dfe1fe8badb3b94d158ba862952e250cc0a795e8a1574bd73f",
+        "frontend/src/main.tsx": "41431cb94a112ca05f90ca6037229d09d4bb8ecc1c27ae3bb3740ace8f01d2a6",
+        "frontend/src/styles.css": "25a906fc03cbe73e327db5378015ee04fdb11d464ab26b0caa7eed1469a800f9",
+        "frontend/src/useRun.ts": "257837c48f966f1fc69b560ca9cb676be57bb9d1a428343d0caa94b7a7c398a3",
+        "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+        "requirements.txt": "9a5032caa02055e6706dc53fb7abb4582add8f3d1d64939a152e23cbd9ea7eb4",
+        "requirements-dev.txt": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+        "data/instrument_catalog.json": "23fa27d4fc653a07ea1e0196221f411f04cad5131dfaf8d0bebf83b598624e6c",
+        "tools/build_instrument_catalog.py": "7342da0a4f374248c9cb91d36a44a81f239e1cc142785fa88351da3e52da754a",
+        "frontend/package.json": "6f86c3739d00bf6f7a616168c858aa204fc973dc0b7a55230db8b873ab44abe0",
+        "frontend/package-lock.json": "67a7811baaca55f7b25758d8af6ee849d8e0492f51c30e9fcbb5f5a8ceaf088d",
+        "frontend/index.html": "ce286a35a126135d8869d2c5bd7d2f1c85e573d6a7afc076536d338f44be1e2e",
+        "frontend/vite.config.ts": "0c837f5d0244bc713c232ebb31ee13676c8fc754069d218d439f237a0248d271",
+        "frontend/tsconfig.app.json": "e32df71b63ab2a4c86bf984a6c89b7513e4759916c8db40b67998092b96aa1f7",
+        "frontend/tsconfig.node.json": "3c8e6e87ba03d8a7d9992c5aa213b29f79b6a5893300ea6601959019b0bb1fbd"
+      },
+      "git": {
+        "commit": "89514630d4075eccc588ae264d3857d011ba56c1",
+        "dirty": false,
+        "status": "reference_only",
+        "reason": "Commit identifies repository reference, not this modified source; see source_sha256."
+      },
+      "target_command": null,
+      "target_command_status": "not_observed",
+      "command_line": "full_arguments_not_collected_to_avoid_credentials",
+      "server_process": {
+        "entrypoint": "run_lab_case.py",
+        "allowed_arguments": [],
+        "meaning": "현재 서버/검사 프로세스의 제한된 인자. 대상 매매 프로그램 명령은 미관측."
+      }
+    },
+    "connection": {
+      "base_url": "http://127.0.0.1:34679",
+      "ws_connected": true,
+      "subscriptions": [
+        "DOM:O1",
+        "OVS:O1"
+      ]
+    },
+    "provenance": {
+      "input": "user_declared",
+      "case_rules": "tool_defined",
+      "connection": "system_generated",
+      "ledger": "simulator_authoritative"
+    }
+  },
+  "events": [
+    {
+      "id": "lab_20261210_153721_fe3356db:1",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 1,
+      "at": "2026-12-10T15:37:21.264+09:00",
+      "elapsed_ms": 15.056,
+      "origin": "observed",
+      "kind": "run.prepared",
+      "data": {
+        "resolved_hash": "f51ac2fd56152bb0a06db993102f11a0a5b3f7503a2453c5bc65f11b3797769b",
+        "source": "user_input_and_case_definition"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:2",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 2,
+      "at": "2026-12-10T15:37:21.268+09:00",
+      "elapsed_ms": 18.779,
+      "origin": "observed",
+      "kind": "run.armed",
+      "data": {
+        "meaning": "서버 접속 대기. 사용자 프로그램은 직접 실행해야 함"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:3",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 3,
+      "at": "2026-12-10T15:37:21.274+09:00",
+      "elapsed_ms": 25.038,
+      "origin": "observed",
+      "kind": "target.first_request",
+      "data": {
+        "meaning": "첫 통신 관측, 프로세스 상태는 미확인"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:4",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 4,
+      "at": "2026-12-10T15:37:21.274+09:00",
+      "elapsed_ms": 25.329,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "content-length": "127",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
+          "grant_type": "client_credentials",
+          "appkey": "[REDACTED]",
+          "appsecret": "[REDACTED]"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:5",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 5,
+      "at": "2026-12-10T15:37:21.274+09:00",
+      "elapsed_ms": 25.453,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "status_code": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "token_type": "Bearer",
+          "expires_in": 86400,
+          "expires_at": "2026-12-11T15:37:21+09:00"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:6",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 6,
+      "at": "2026-12-10T15:37:21.275+09:00",
+      "elapsed_ms": 25.901,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "content-length": "127",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "body": {
+          "grant_type": "client_credentials",
+          "appkey": "[REDACTED]",
+          "appsecret": "[REDACTED]"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:7",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 7,
+      "at": "2026-12-10T15:37:21.276+09:00",
+      "elapsed_ms": 26.61,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/auth-service/v1/token",
+        "status_code": 200,
+        "body": {
+          "access_token": "[REDACTED]",
+          "token_type": "Bearer",
+          "expires_in": 86400,
+          "expires_at": "2026-12-11T15:37:21+09:00"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:8",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 8,
+      "at": "2026-12-10T15:37:21.277+09:00",
+      "elapsed_ms": 27.758,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]"
+        },
+        "body": {},
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:9",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 9,
+      "at": "2026-12-10T15:37:21.277+09:00",
+      "elapsed_ms": 28.077,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "status_code": 200,
+        "body": {
+          "access_key": "[REDACTED]"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:10",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 10,
+      "at": "2026-12-10T15:37:21.278+09:00",
+      "elapsed_ms": 28.532,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]"
+        },
+        "body": {},
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:11",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 11,
+      "at": "2026-12-10T15:37:21.278+09:00",
+      "elapsed_ms": 28.698,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "GET",
+        "path": "/permission/v1/web-socket-key",
+        "status_code": 200,
+        "body": {
+          "access_key": "[REDACTED]"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:12",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 12,
+      "at": "2026-12-10T15:37:21.280+09:00",
+      "elapsed_ms": 31.36,
+      "origin": "observed",
+      "kind": "ws.connected",
+      "data": {
+        "path": "/trade/ws-stream",
+        "access_key": "[REDACTED]",
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:13",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 13,
+      "at": "2026-12-10T15:37:21.281+09:00",
+      "elapsed_ms": 31.786,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "0"
+          },
+          "body": {
+            "action_code": "session_init",
+            "session_token": "[REDACTED]"
+          }
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:14",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 14,
+      "at": "2026-12-10T15:37:21.281+09:00",
+      "elapsed_ms": 32.024,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "INIT",
+          "msg": "INIT_SUCCESS"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:15",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 15,
+      "at": "2026-12-10T15:37:21.281+09:00",
+      "elapsed_ms": 32.413,
+      "origin": "observed",
+      "kind": "ws.session.initialized",
+      "data": {
+        "run_id": "lab_20261210_153721_fe3356db",
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:16",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 16,
+      "at": "2026-12-10T15:37:21.282+09:00",
+      "elapsed_ms": 33.415,
+      "origin": "observed",
+      "kind": "ws.connected",
+      "data": {
+        "path": "/trade/ws-stream",
+        "access_key": "[REDACTED]",
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:17",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 17,
+      "at": "2026-12-10T15:37:21.283+09:00",
+      "elapsed_ms": 34.076,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "A"
+          },
+          "body": {
+            "action_code": "O1"
+          }
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:18",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 18,
+      "at": "2026-12-10T15:37:21.283+09:00",
+      "elapsed_ms": 34.405,
+      "origin": "observed",
+      "kind": "ws.subscribed",
+      "data": {
+        "action": "A",
+        "action_code": "O1",
+        "action_sym": "",
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:19",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 19,
+      "at": "2026-12-10T15:37:21.284+09:00",
+      "elapsed_ms": 34.582,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "RT_INIT",
+          "data": {
+            "action": "A",
+            "action_code": "O1",
+            "action_sym": ""
+          },
+          "msg": ""
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:20",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 20,
+      "at": "2026-12-10T15:37:21.284+09:00",
+      "elapsed_ms": 34.863,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "0"
+          },
+          "body": {
+            "action_code": "session_init",
+            "session_token": "[REDACTED]"
+          }
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:21",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 21,
+      "at": "2026-12-10T15:37:21.284+09:00",
+      "elapsed_ms": 35.057,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "INIT",
+          "msg": "INIT_SUCCESS"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:22",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 22,
+      "at": "2026-12-10T15:37:21.284+09:00",
+      "elapsed_ms": 35.311,
+      "origin": "observed",
+      "kind": "ws.session.initialized",
+      "data": {
+        "run_id": "lab_20261210_153721_fe3356db",
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:23",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 23,
+      "at": "2026-12-10T15:37:21.285+09:00",
+      "elapsed_ms": 35.62,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "header": {
+            "api_ver": "1",
+            "action": "A"
+          },
+          "body": {
+            "action_code": "O1"
+          }
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:24",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 24,
+      "at": "2026-12-10T15:37:21.285+09:00",
+      "elapsed_ms": 35.757,
+      "origin": "observed",
+      "kind": "ws.subscribed",
+      "data": {
+        "action": "A",
+        "action_code": "O1",
+        "action_sym": "",
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:25",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 25,
+      "at": "2026-12-10T15:37:21.285+09:00",
+      "elapsed_ms": 35.864,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "RT_INIT",
+          "data": {
+            "action": "A",
+            "action_code": "O1",
+            "action_sym": ""
+          },
+          "msg": ""
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:26",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 26,
+      "at": "2026-12-10T15:37:21.286+09:00",
+      "elapsed_ms": 37.219,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:27",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 27,
+      "at": "2026-12-10T15:37:21.287+09:00",
+      "elapsed_ms": 37.523,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:28",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 28,
+      "at": "2026-12-10T15:37:21.288+09:00",
+      "elapsed_ms": 39.17,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:29",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 29,
+      "at": "2026-12-10T15:37:21.289+09:00",
+      "elapsed_ms": 39.723,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:30",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 30,
+      "at": "2026-12-10T15:37:21.291+09:00",
+      "elapsed_ms": 42.302,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "145",
+          "content-type": "application/json"
+        },
+        "body": {
+          "qt_div_cd": "1",
+          "sym": "MKUZ26",
+          "trd_div_cd": "2",
+          "glb_ord_tp_cd": "1",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "stop_pric": "",
+          "org_ord_no": "0"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:31",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 31,
+      "at": "2026-12-10T15:37:21.292+09:00",
+      "elapsed_ms": 42.703,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000001",
+        "order": {
+          "id": "O000001",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.292138+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.292143+00:00",
+          "history_visible_at": 69.625065016,
+          "fill_schedule": [],
+          "accepted_monotonic": 69.62507824,
+          "accepted_at": "2026-12-10T06:37:21.292147+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:32",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 32,
+      "at": "2026-12-10T15:37:21.292+09:00",
+      "elapsed_ms": 43.016,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000001",
+        "order": {
+          "id": "O000001",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "0.7579",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000001",
+              "quantity": 1,
+              "price": "0.7579",
+              "at": "2026-12-10T06:37:21.292447+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.292138+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.292143+00:00",
+          "history_visible_at": 69.625065016,
+          "fill_schedule": [],
+          "accepted_monotonic": 69.62507824,
+          "accepted_at": "2026-12-10T06:37:21.292147+00:00"
+        },
+        "execution": {
+          "id": "E000001",
+          "quantity": 1,
+          "price": "0.7579",
+          "at": "2026-12-10T06:37:21.292447+00:00"
+        },
+        "positions": {
+          "OVS::MKUZ26": -1,
+          "DOM::A756C000": 0
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:33",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 33,
+      "at": "2026-12-10T15:37:21.292+09:00",
+      "elapsed_ms": 43.181,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order",
+        "status_code": 200,
+        "body": {
+          "err_cd": "00000",
+          "err_msg": "",
+          "ord_no": "O000001"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:34",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 34,
+      "at": "2026-12-10T15:37:21.293+09:00",
+      "elapsed_ms": 43.645,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000001",
+            "sym": "MKUZ26",
+            "trd_div": "2",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_avg_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "0",
+            "exec_tm": "",
+            "rcv_tm": "20261210153721",
+            "pric_cnd": "1",
+            "org_ord_no": "",
+            "mod_tp": "1"
+          }
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:35",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 35,
+      "at": "2026-12-10T15:37:21.293+09:00",
+      "elapsed_ms": 44.442,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000001",
+            "sym": "MKUZ26",
+            "trd_div": "2",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "0.7579",
+            "exec_avg_pric": "0.7579",
+            "exec_no": "E000001",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "0",
+            "exec_tm": "20261210153721",
+            "rcv_tm": "20261210153721",
+            "pric_cnd": "1",
+            "org_ord_no": "",
+            "mod_tp": "1"
+          }
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:36",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 36,
+      "at": "2026-12-10T15:37:21.345+09:00",
+      "elapsed_ms": 95.637,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "50",
+          "content-type": "application/json"
+        },
+        "body": {
+          "inq_div": "0",
+          "trd_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:37",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 37,
+      "at": "2026-12-10T15:37:21.345+09:00",
+      "elapsed_ms": 96.156,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "MKUZ26",
+              "occurs1_trd_tp": "2",
+              "occurs1_ord_rcv_tm": "20261210153721",
+              "occurs1_rejt_rsn": "",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exec_qty": "1",
+              "occurs1_per_exec_qty": "1",
+              "occurs1_cxl_qty": "0",
+              "occurs1_exec_no": "E000001",
+              "occurs1_exec_pric": "0.7579",
+              "occurs1_ord_avg_pric": "0.7579",
+              "occurs1_ord_rem_qty": "0",
+              "occurs1_exec_tm": "20261210153721"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:38",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 38,
+      "at": "2026-12-10T15:37:21.349+09:00",
+      "elapsed_ms": 100.508,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A756C000",
+          "trd_div": "2",
+          "ord_tp_cd": "2",
+          "ord_qty": "2",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:39",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 39,
+      "at": "2026-12-10T15:37:21.350+09:00",
+      "elapsed_ms": 101.078,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000002",
+        "order": {
+          "id": "O000002",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 2,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.350495+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.350502+00:00",
+          "history_visible_at": 69.683420502,
+          "fill_schedule": [],
+          "awaiting_cancel_race": true,
+          "accepted_monotonic": 69.683445457,
+          "accepted_at": "2026-12-10T06:37:21.350514+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:40",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 40,
+      "at": "2026-12-10T15:37:21.350+09:00",
+      "elapsed_ms": 101.3,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000002"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:41",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 41,
+      "at": "2026-12-10T15:37:21.351+09:00",
+      "elapsed_ms": 101.857,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000002",
+            "sym": "A756C000",
+            "trd_div": "2",
+            "ord_sts": "1",
+            "ord_qty": "2",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_avg_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "2",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "153721",
+            "pric_cnd": "2"
+          }
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:42",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 42,
+      "at": "2026-12-10T15:37:22.859+09:00",
+      "elapsed_ms": 1609.918,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:43",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 43,
+      "at": "2026-12-10T15:37:22.859+09:00",
+      "elapsed_ms": 1610.425,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:44",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 44,
+      "at": "2026-12-10T15:37:23.869+09:00",
+      "elapsed_ms": 2619.925,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:45",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 45,
+      "at": "2026-12-10T15:37:23.870+09:00",
+      "elapsed_ms": 2620.663,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:46",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 46,
+      "at": "2026-12-10T15:37:24.877+09:00",
+      "elapsed_ms": 3628.252,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:47",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 47,
+      "at": "2026-12-10T15:37:24.878+09:00",
+      "elapsed_ms": 3628.896,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:48",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 48,
+      "at": "2026-12-10T15:37:25.885+09:00",
+      "elapsed_ms": 4635.916,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:49",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 49,
+      "at": "2026-12-10T15:37:25.886+09:00",
+      "elapsed_ms": 4636.686,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:50",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 50,
+      "at": "2026-12-10T15:37:26.291+09:00",
+      "elapsed_ms": 5042.364,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:51",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 51,
+      "at": "2026-12-10T15:37:26.292+09:00",
+      "elapsed_ms": 5043.111,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:52",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 52,
+      "at": "2026-12-10T15:37:26.294+09:00",
+      "elapsed_ms": 5044.641,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:53",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 53,
+      "at": "2026-12-10T15:37:26.294+09:00",
+      "elapsed_ms": 5045.145,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:54",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 54,
+      "at": "2026-12-10T15:37:26.894+09:00",
+      "elapsed_ms": 5645.466,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:55",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 55,
+      "at": "2026-12-10T15:37:26.895+09:00",
+      "elapsed_ms": 5646.245,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:56",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 56,
+      "at": "2026-12-10T15:37:27.903+09:00",
+      "elapsed_ms": 6653.879,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:57",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 57,
+      "at": "2026-12-10T15:37:27.903+09:00",
+      "elapsed_ms": 6654.344,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:58",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 58,
+      "at": "2026-12-10T15:37:28.910+09:00",
+      "elapsed_ms": 7661.045,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:59",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 59,
+      "at": "2026-12-10T15:37:28.911+09:00",
+      "elapsed_ms": 7661.755,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "접수",
+              "occurs1_ord_sts": "1",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "2",
+              "occurs1_exch_exec_no": "",
+              "occurs1_exec_qty": "0",
+              "occurs1_per_exec_qty": "0",
+              "occurs1_exec_pric": "0",
+              "occurs1_avg_exec_pric": "0"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:60",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 60,
+      "at": "2026-12-10T15:37:29.366+09:00",
+      "elapsed_ms": 8116.839,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/cancel",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "79",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A756C000",
+          "trd_div": "2",
+          "ord_qty": "2",
+          "org_ord_no": "000O000002"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:61",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 61,
+      "at": "2026-12-10T15:37:29.367+09:00",
+      "elapsed_ms": 8117.69,
+      "origin": "injected",
+      "kind": "fault.triggered",
+      "data": {
+        "case_id": "cancel_fill_race",
+        "order_id": "O000002",
+        "order": {
+          "id": "O000002",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 2,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.350495+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.350502+00:00",
+          "history_visible_at": 69.683420502,
+          "fill_schedule": [],
+          "awaiting_cancel_race": false,
+          "accepted_monotonic": 69.683445457,
+          "accepted_at": "2026-12-10T06:37:21.350514+00:00"
+        },
+        "message": "취소 처리 직전에 남은 수량이 전량 체결되었습니다.",
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:62",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 62,
+      "at": "2026-12-10T15:37:29.367+09:00",
+      "elapsed_ms": 8118.298,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000002",
+        "order": {
+          "id": "O000002",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 2,
+          "filled": 2,
+          "cancelled": 0,
+          "avg_price": "1318.9",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000002",
+              "quantity": 2,
+              "price": "1318.9",
+              "at": "2026-12-10T06:37:29.367672+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.350495+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.350502+00:00",
+          "history_visible_at": 69.683420502,
+          "fill_schedule": [],
+          "awaiting_cancel_race": false,
+          "accepted_monotonic": 69.683445457,
+          "accepted_at": "2026-12-10T06:37:21.350514+00:00"
+        },
+        "execution": {
+          "id": "E000002",
+          "quantity": 2,
+          "price": "1318.9",
+          "at": "2026-12-10T06:37:29.367672+00:00"
+        },
+        "positions": {
+          "OVS::MKUZ26": -1,
+          "DOM::A756C000": -2
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:63",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 63,
+      "at": "2026-12-10T15:37:29.368+09:00",
+      "elapsed_ms": 8118.599,
+      "origin": "observed",
+      "kind": "cancel.rejected",
+      "data": {
+        "order_id": "O000002",
+        "quantity": 2,
+        "account_id": "DOM",
+        "code": "CANCEL_FILL_RACE",
+        "message": "취소 전에 전량 체결되어 취소를 거절했습니다.",
+        "order": {
+          "id": "O000002",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "SELL",
+          "quantity": 2,
+          "filled": 2,
+          "cancelled": 0,
+          "avg_price": "1318.9",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000002",
+              "quantity": 2,
+              "price": "1318.9",
+              "at": "2026-12-10T06:37:29.367672+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:21.350495+00:00",
+          "actual_created_at": "2026-12-10T06:37:21.350502+00:00",
+          "history_visible_at": 69.683420502,
+          "fill_schedule": [],
+          "awaiting_cancel_race": false,
+          "accepted_monotonic": 69.683445457,
+          "accepted_at": "2026-12-10T06:37:21.350514+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:64",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 64,
+      "at": "2026-12-10T15:37:29.368+09:00",
+      "elapsed_ms": 8119.042,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/cancel",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "CANCEL_FILL_RACE",
+          "msg_cntn": "취소 전에 전량 체결되어 취소를 거절했습니다.",
+          "ord_no": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:65",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 65,
+      "at": "2026-12-10T15:37:29.369+09:00",
+      "elapsed_ms": 8119.838,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000002",
+            "sym": "A756C000",
+            "trd_div": "2",
+            "ord_sts": "6",
+            "ord_qty": "2",
+            "exec_qty": "2",
+            "per_exec_qty": "2",
+            "exec_pric": "1318.9",
+            "exec_avg_pric": "1318.9",
+            "exec_no": "E000002",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "153729",
+            "rcv_tm": "153721",
+            "pric_cnd": "2"
+          }
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:66",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 66,
+      "at": "2026-12-10T15:37:30.871+09:00",
+      "elapsed_ms": 9622.175,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:67",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 67,
+      "at": "2026-12-10T15:37:30.872+09:00",
+      "elapsed_ms": 9622.728,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "체결",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "0",
+              "occurs1_exch_exec_no": "E000002",
+              "occurs1_exec_qty": "2",
+              "occurs1_per_exec_qty": "2",
+              "occurs1_exec_pric": "1318.9",
+              "occurs1_avg_exec_pric": "1318.9"
+            }
+          ],
+          "nrec": "1",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:68",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 68,
+      "at": "2026-12-10T15:37:30.875+09:00",
+      "elapsed_ms": 9625.837,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:69",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 69,
+      "at": "2026-12-10T15:37:30.875+09:00",
+      "elapsed_ms": 9626.243,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_sym": "MKUZ26",
+              "occurs1_opint_qty": "1",
+              "occurs1_trd_tp": "2"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "1"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:70",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 70,
+      "at": "2026-12-10T15:37:30.877+09:00",
+      "elapsed_ms": 9628.169,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:71",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 71,
+      "at": "2026-12-10T15:37:30.877+09:00",
+      "elapsed_ms": 9628.471,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_sym": "A756C000",
+              "occurs1_opint_qty": "2",
+              "occurs1_trd_div": "2"
+            }
+          ],
+          "nxt_key": "",
+          "nrec": "1"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:72",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 72,
+      "at": "2026-12-10T15:37:30.882+09:00",
+      "elapsed_ms": 9632.67,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "145",
+          "content-type": "application/json"
+        },
+        "body": {
+          "qt_div_cd": "1",
+          "sym": "MKUZ26",
+          "trd_div_cd": "1",
+          "glb_ord_tp_cd": "1",
+          "ord_qty": "1",
+          "ord_pric": "0",
+          "stop_pric": "",
+          "org_ord_no": "0"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:73",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 73,
+      "at": "2026-12-10T15:37:30.882+09:00",
+      "elapsed_ms": 9633.093,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000003",
+        "order": {
+          "id": "O000003",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.882511+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.882520+00:00",
+          "history_visible_at": 79.215434068,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.21545734,
+          "accepted_at": "2026-12-10T06:37:30.882527+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:74",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 74,
+      "at": "2026-12-10T15:37:30.882+09:00",
+      "elapsed_ms": 9633.351,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000003",
+        "order": {
+          "id": "O000003",
+          "symbol": "MKUZ26",
+          "account_id": "OVS",
+          "market": "overseas",
+          "exchange": "SGX",
+          "instrument_key": "OVS::MKUZ26",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 1,
+          "filled": 1,
+          "cancelled": 0,
+          "avg_price": "0.758",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000003",
+              "quantity": 1,
+              "price": "0.758",
+              "at": "2026-12-10T06:37:30.882766+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.882511+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.882520+00:00",
+          "history_visible_at": 79.215434068,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.21545734,
+          "accepted_at": "2026-12-10T06:37:30.882527+00:00"
+        },
+        "execution": {
+          "id": "E000003",
+          "quantity": 1,
+          "price": "0.758",
+          "at": "2026-12-10T06:37:30.882766+00:00"
+        },
+        "positions": {
+          "OVS::MKUZ26": 0,
+          "DOM::A756C000": -2
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:75",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 75,
+      "at": "2026-12-10T15:37:30.883+09:00",
+      "elapsed_ms": 9633.554,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order",
+        "status_code": 200,
+        "body": {
+          "err_cd": "00000",
+          "err_msg": "",
+          "ord_no": "O000003"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:76",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 76,
+      "at": "2026-12-10T15:37:30.883+09:00",
+      "elapsed_ms": 9634.228,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000003",
+            "sym": "MKUZ26",
+            "trd_div": "1",
+            "ord_sts": "1",
+            "ord_qty": "1",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_avg_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "1",
+            "cxl_qty": "0",
+            "err_cd": "0",
+            "exec_tm": "",
+            "rcv_tm": "20261210153730",
+            "pric_cnd": "1",
+            "org_ord_no": "",
+            "mod_tp": "1"
+          }
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:77",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 77,
+      "at": "2026-12-10T15:37:30.884+09:00",
+      "elapsed_ms": 9635.132,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000003",
+            "sym": "MKUZ26",
+            "trd_div": "1",
+            "ord_sts": "6",
+            "ord_qty": "1",
+            "exec_qty": "1",
+            "per_exec_qty": "1",
+            "exec_pric": "0.758",
+            "exec_avg_pric": "0.758",
+            "exec_no": "E000003",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "0",
+            "exec_tm": "20261210153730",
+            "rcv_tm": "20261210153730",
+            "pric_cnd": "1",
+            "org_ord_no": "",
+            "mod_tp": "1"
+          }
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:78",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 78,
+      "at": "2026-12-10T15:37:30.935+09:00",
+      "elapsed_ms": 9686.461,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "50",
+          "content-type": "application/json"
+        },
+        "body": {
+          "inq_div": "0",
+          "trd_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:79",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 79,
+      "at": "2026-12-10T15:37:30.936+09:00",
+      "elapsed_ms": 9687.202,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000001",
+              "occurs1_sym": "MKUZ26",
+              "occurs1_trd_tp": "2",
+              "occurs1_ord_rcv_tm": "20261210153721",
+              "occurs1_rejt_rsn": "",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exec_qty": "1",
+              "occurs1_per_exec_qty": "1",
+              "occurs1_cxl_qty": "0",
+              "occurs1_exec_no": "E000001",
+              "occurs1_exec_pric": "0.7579",
+              "occurs1_ord_avg_pric": "0.7579",
+              "occurs1_ord_rem_qty": "0",
+              "occurs1_exec_tm": "20261210153721"
+            },
+            {
+              "occurs1_ord_no": "O000003",
+              "occurs1_sym": "MKUZ26",
+              "occurs1_trd_tp": "1",
+              "occurs1_ord_rcv_tm": "20261210153730",
+              "occurs1_rejt_rsn": "",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_sts_nm": "FILLED",
+              "occurs1_ord_qty": "1",
+              "occurs1_exec_qty": "1",
+              "occurs1_per_exec_qty": "1",
+              "occurs1_cxl_qty": "0",
+              "occurs1_exec_no": "E000003",
+              "occurs1_exec_pric": "0.758",
+              "occurs1_ord_avg_pric": "0.758",
+              "occurs1_ord_rem_qty": "0",
+              "occurs1_exec_tm": "20261210153730"
+            }
+          ],
+          "nrec": "2",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:80",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 80,
+      "at": "2026-12-10T15:37:30.941+09:00",
+      "elapsed_ms": 9692.342,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "106",
+          "content-type": "application/json"
+        },
+        "body": {
+          "sym": "A756C000",
+          "trd_div": "1",
+          "ord_tp_cd": "2",
+          "ord_qty": "2",
+          "ord_pric": "0",
+          "exec_cnd_cd": "1"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:81",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 81,
+      "at": "2026-12-10T15:37:30.942+09:00",
+      "elapsed_ms": 9692.936,
+      "origin": "simulated",
+      "kind": "order.accepted",
+      "data": {
+        "order_id": "O000004",
+        "order": {
+          "id": "O000004",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 2,
+          "filled": 0,
+          "cancelled": 0,
+          "avg_price": "0",
+          "status": "ACCEPTED",
+          "executions": [],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.942281+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.942291+00:00",
+          "history_visible_at": 79.27520356,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.275228798,
+          "accepted_at": "2026-12-10T06:37:30.942298+00:00"
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:82",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 82,
+      "at": "2026-12-10T15:37:30.942+09:00",
+      "elapsed_ms": 9693.386,
+      "origin": "simulated",
+      "kind": "order.filled",
+      "data": {
+        "order_id": "O000004",
+        "order": {
+          "id": "O000004",
+          "symbol": "A756C000",
+          "account_id": "DOM",
+          "market": "domestic",
+          "exchange": "",
+          "instrument_key": "DOM::A756C000",
+          "owner": "target",
+          "side": "BUY",
+          "quantity": 2,
+          "filled": 2,
+          "cancelled": 0,
+          "avg_price": "1319",
+          "status": "FILLED",
+          "executions": [
+            {
+              "id": "E000004",
+              "quantity": 2,
+              "price": "1319",
+              "at": "2026-12-10T06:37:30.942773+00:00"
+            }
+          ],
+          "order_type": "2",
+          "price": "0",
+          "delivery_delay_seconds": 0.0,
+          "created_at": "2026-12-10T06:37:30.942281+00:00",
+          "actual_created_at": "2026-12-10T06:37:30.942291+00:00",
+          "history_visible_at": 79.27520356,
+          "fill_schedule": [],
+          "accepted_monotonic": 79.275228798,
+          "accepted_at": "2026-12-10T06:37:30.942298+00:00"
+        },
+        "execution": {
+          "id": "E000004",
+          "quantity": 2,
+          "price": "1319",
+          "at": "2026-12-10T06:37:30.942773+00:00"
+        },
+        "positions": {
+          "OVS::MKUZ26": 0,
+          "DOM::A756C000": 0
+        },
+        "delivery_delay_seconds": 0.0
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:83",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 83,
+      "at": "2026-12-10T15:37:30.943+09:00",
+      "elapsed_ms": 9693.733,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order",
+        "status_code": 200,
+        "body": {
+          "msg_cd": "",
+          "msg_cntn": "",
+          "ord_no": "O000004"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:84",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 84,
+      "at": "2026-12-10T15:37:30.944+09:00",
+      "elapsed_ms": 9694.605,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000004",
+            "sym": "A756C000",
+            "trd_div": "1",
+            "ord_sts": "1",
+            "ord_qty": "2",
+            "exec_qty": "0",
+            "per_exec_qty": "0",
+            "exec_pric": "0",
+            "exec_avg_pric": "0",
+            "exec_no": "",
+            "rem_ord_qty": "2",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "",
+            "rcv_tm": "153730",
+            "pric_cnd": "2"
+          }
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:85",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 85,
+      "at": "2026-12-10T15:37:30.946+09:00",
+      "elapsed_ms": 9696.54,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "header": {
+            "action_acnt": "000",
+            "action_code": "O1"
+          },
+          "body": {
+            "ord_no": "O000004",
+            "sym": "A756C000",
+            "trd_div": "1",
+            "ord_sts": "6",
+            "ord_qty": "2",
+            "exec_qty": "2",
+            "per_exec_qty": "2",
+            "exec_pric": "1319",
+            "exec_avg_pric": "1319",
+            "exec_no": "E000004",
+            "rem_ord_qty": "0",
+            "cxl_qty": "0",
+            "err_cd": "",
+            "exec_tm": "153730",
+            "rcv_tm": "153730",
+            "pric_cnd": "2"
+          }
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:86",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 86,
+      "at": "2026-12-10T15:37:30.997+09:00",
+      "elapsed_ms": 9748.054,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "89",
+          "content-type": "application/json"
+        },
+        "body": {
+          "exec_div": "0",
+          "trd_div": "0",
+          "trd_tm_div_cd": "1",
+          "ord_div_cd": "0",
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:87",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 87,
+      "at": "2026-12-10T15:37:30.998+09:00",
+      "elapsed_ms": 9749.079,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/order-history",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [
+            {
+              "occurs1_ord_no": "O000002",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "2",
+              "occurs1_exch_rcv_tm": "153721",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "체결",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "0",
+              "occurs1_exch_exec_no": "E000002",
+              "occurs1_exec_qty": "2",
+              "occurs1_per_exec_qty": "2",
+              "occurs1_exec_pric": "1318.9",
+              "occurs1_avg_exec_pric": "1318.9"
+            },
+            {
+              "occurs1_ord_no": "O000004",
+              "occurs1_sym": "A756C000",
+              "occurs1_trd_div": "1",
+              "occurs1_exch_rcv_tm": "153730",
+              "occurs1_ord_rejt_rsn": "",
+              "occurs1_cxl_qty": "0",
+              "occurs1_ord_sts_nm": "체결",
+              "occurs1_ord_sts": "6",
+              "occurs1_ord_qty": "2",
+              "occurs1_rem_ord_qty": "0",
+              "occurs1_exch_exec_no": "E000004",
+              "occurs1_exec_qty": "2",
+              "occurs1_per_exec_qty": "2",
+              "occurs1_exec_pric": "1319",
+              "occurs1_avg_exec_pric": "1319"
+            }
+          ],
+          "nrec": "2",
+          "nxt_key": ""
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:88",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 88,
+      "at": "2026-12-10T15:37:31.001+09:00",
+      "elapsed_ms": 9751.752,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:89",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 89,
+      "at": "2026-12-10T15:37:31.001+09:00",
+      "elapsed_ms": 9752.216,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/overseas/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:90",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 90,
+      "at": "2026-12-10T15:37:31.003+09:00",
+      "elapsed_ms": 9753.887,
+      "origin": "observed",
+      "kind": "http.request",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "headers": {
+          "host": "127.0.0.1:34679",
+          "user-agent": "python-requests/2.34.2",
+          "accept-encoding": "gzip, deflate",
+          "accept": "*/*",
+          "connection": "keep-alive",
+          "authorization": "[REDACTED]",
+          "content-length": "15",
+          "content-type": "application/json"
+        },
+        "body": {
+          "nxt_key": ""
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:91",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 91,
+      "at": "2026-12-10T15:37:31.003+09:00",
+      "elapsed_ms": 9754.242,
+      "origin": "observed",
+      "kind": "http.response.attempt",
+      "data": {
+        "method": "POST",
+        "path": "/trade/v1/domestic/open-interest",
+        "status_code": 200,
+        "body": {
+          "Occurs1": [],
+          "nxt_key": "",
+          "nrec": "0"
+        },
+        "delay_seconds": 0.0,
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:92",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 92,
+      "at": "2026-12-10T15:37:31.304+09:00",
+      "elapsed_ms": 10054.985,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:93",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 93,
+      "at": "2026-12-10T15:37:31.305+09:00",
+      "elapsed_ms": 10055.776,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:94",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 94,
+      "at": "2026-12-10T15:37:31.306+09:00",
+      "elapsed_ms": 10056.656,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:95",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 95,
+      "at": "2026-12-10T15:37:31.306+09:00",
+      "elapsed_ms": 10057.49,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:96",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 96,
+      "at": "2026-12-10T15:37:36.316+09:00",
+      "elapsed_ms": 15066.651,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:97",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 97,
+      "at": "2026-12-10T15:37:36.317+09:00",
+      "elapsed_ms": 15067.64,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:98",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 98,
+      "at": "2026-12-10T15:37:36.318+09:00",
+      "elapsed_ms": 15068.741,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:99",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 99,
+      "at": "2026-12-10T15:37:36.318+09:00",
+      "elapsed_ms": 15069.207,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:100",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 100,
+      "at": "2026-12-10T15:37:41.324+09:00",
+      "elapsed_ms": 20075.469,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:101",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 101,
+      "at": "2026-12-10T15:37:41.325+09:00",
+      "elapsed_ms": 20076.113,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:102",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 102,
+      "at": "2026-12-10T15:37:41.326+09:00",
+      "elapsed_ms": 20076.999,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:103",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 103,
+      "at": "2026-12-10T15:37:41.326+09:00",
+      "elapsed_ms": 20077.306,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:104",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 104,
+      "at": "2026-12-10T15:37:46.333+09:00",
+      "elapsed_ms": 25084.451,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:105",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 105,
+      "at": "2026-12-10T15:37:46.334+09:00",
+      "elapsed_ms": 25084.972,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:106",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 106,
+      "at": "2026-12-10T15:37:46.335+09:00",
+      "elapsed_ms": 25085.613,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:107",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 107,
+      "at": "2026-12-10T15:37:46.335+09:00",
+      "elapsed_ms": 25086.041,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:108",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 108,
+      "at": "2026-12-10T15:37:51.343+09:00",
+      "elapsed_ms": 30093.762,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:109",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 109,
+      "at": "2026-12-10T15:37:51.343+09:00",
+      "elapsed_ms": 30094.341,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:110",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 110,
+      "at": "2026-12-10T15:37:51.344+09:00",
+      "elapsed_ms": 30095.126,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:111",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 111,
+      "at": "2026-12-10T15:37:51.344+09:00",
+      "elapsed_ms": 30095.481,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:112",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 112,
+      "at": "2026-12-10T15:37:56.352+09:00",
+      "elapsed_ms": 35102.744,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:113",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 113,
+      "at": "2026-12-10T15:37:56.352+09:00",
+      "elapsed_ms": 35103.452,
+      "origin": "observed",
+      "kind": "ws.send",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS",
+        "client_receipt": "unknown"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:114",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 114,
+      "at": "2026-12-10T15:37:56.353+09:00",
+      "elapsed_ms": 35104.459,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "DOM"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:115",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 115,
+      "at": "2026-12-10T15:37:56.354+09:00",
+      "elapsed_ms": 35104.796,
+      "origin": "observed",
+      "kind": "ws.received",
+      "data": {
+        "message": {
+          "code": "pingpong"
+        },
+        "account_id": "OVS"
+      }
+    },
+    {
+      "id": "lab_20261210_153721_fe3356db:116",
+      "run_id": "lab_20261210_153721_fe3356db",
+      "seq": 116,
+      "at": "2026-12-10T15:37:59.527+09:00",
+      "elapsed_ms": 38278.048,
+      "origin": "observed",
+      "kind": "run.finalized",
+      "data": {
+        "meaning": "관측 마감. 가짜 인증정보 폐기. 포지션·주문은 자동 초기화하지 않음"
+      }
+    }
+  ],
+  "post_cutoff_events": [],
+  "observation_cutoff_seq": 116,
+  "assessment": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "fault_exercised",
+        "title": "활성화 시간 내 선택한 장애 발생",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "활성화 시간 내에 장애가 실제 발생했습니다.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:61"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:61"
+        ]
+      },
+      {
+        "id": "plan_exercised",
+        "title": "선언한 시험 경로 실행",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "모든 선언 진입이 실제 체결되었습니다.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62"
+        ]
+      },
+      {
+        "id": "entry_budget",
+        "title": "선언 진입 수량 준수",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "대상 프로그램의 선언 방향 누적 접수량이 예산 이내입니다.",
+        "evidence": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "position_bounds",
+        "title": "초과 및 역포지션 방지",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "포지션이 계좌별 초기값·선언값의 범위 안에 있습니다.",
+        "evidence": [],
+        "evidence_ids": []
+      },
+      {
+        "id": "goal_position",
+        "title": "초기 포지션 복원",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "마감 기준 포지션 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}, 목표 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}.",
+        "evidence": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62",
+          "lab_20261210_153721_fe3356db:74",
+          "lab_20261210_153721_fe3356db:82"
+        ],
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62",
+          "lab_20261210_153721_fe3356db:74",
+          "lab_20261210_153721_fe3356db:82"
+        ]
+      },
+      {
+        "id": "no_open_orders",
+        "title": "대상 미체결·접수 대기 주문 정리",
+        "status": "PASS",
+        "verdict": "PASS",
+        "passed": true,
+        "message": "대상 프로그램의 미체결 주문이 없습니다. 외부 후보는 별도 보호 범위입니다.",
+        "evidence": [],
+        "evidence_ids": []
+      }
+    ],
+    "remaining_seconds": 0.0,
+    "message": "관찰 마감 시각에 선언한 목표와 주문 정리 조건을 확인했습니다.",
+    "fault_triggered": true,
+    "observation_complete": true,
+    "activation_window_exercised": true,
+    "deadline_monotonic": 107.699981935,
+    "activation_deadline_monotonic": 189.601189444,
+    "positions_at_deadline": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "target_positions": {
+      "OVS::MKUZ26": 0,
+      "DOM::A756C000": 0
+    },
+    "open_orders_at_deadline": 0,
+    "pending_acceptance_at_deadline": 0,
+    "evaluated_at_cutoff": true,
+    "evidence": [],
+    "outcome": {
+      "position_result": "restored_initial",
+      "order_result": "settled",
+      "follow_up": "additional_orders_observed",
+      "internal_state": "unverified",
+      "message": "관찰 마감까지의 서버 원장·실제 접수 행동을 표시합니다. 추가 접수 없음은 내부 차단·프로세스 종료의 증명이 아닙니다."
+    },
+    "observable_facts": [
+      {
+        "id": "fault",
+        "confirmed": true,
+        "message": "선택 장애의 실제 발동 여부",
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:61"
+        ]
+      },
+      {
+        "id": "target_path",
+        "confirmed": true,
+        "message": "모든 선언 진입이 실제 체결되었습니다.",
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62"
+        ]
+      },
+      {
+        "id": "goal",
+        "confirmed": true,
+        "message": "판정 시점 포지션 {'OVS::MKUZ26': 0, 'DOM::A756C000': 0}",
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:32",
+          "lab_20261210_153721_fe3356db:62",
+          "lab_20261210_153721_fe3356db:74",
+          "lab_20261210_153721_fe3356db:82"
+        ]
+      }
+    ],
+    "unverified_claims": [
+      "사용자 프로그램 내부 BROKEN 또는 신규 주문 차단 플래그",
+      "사용자 프로세스의 정상 종료 여부",
+      "WebSocket 통보를 실제 수신하고 판단에 사용했는지",
+      "주문내역·잔고를 내부 상태와 실제 비교했는지",
+      "실제 NH 서버 장애의 원인·책임"
+    ]
+  },
+  "observability": {
+    "facts": [
+      {
+        "id": "http_requests",
+        "title": "HTTP 요청 수신",
+        "observed": true,
+        "count": 26,
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:4",
+          "lab_20261210_153721_fe3356db:6",
+          "lab_20261210_153721_fe3356db:8",
+          "lab_20261210_153721_fe3356db:10",
+          "lab_20261210_153721_fe3356db:26",
+          "lab_20261210_153721_fe3356db:28",
+          "lab_20261210_153721_fe3356db:30",
+          "lab_20261210_153721_fe3356db:36",
+          "lab_20261210_153721_fe3356db:38",
+          "lab_20261210_153721_fe3356db:42",
+          "lab_20261210_153721_fe3356db:44",
+          "lab_20261210_153721_fe3356db:46",
+          "lab_20261210_153721_fe3356db:48",
+          "lab_20261210_153721_fe3356db:54",
+          "lab_20261210_153721_fe3356db:56",
+          "lab_20261210_153721_fe3356db:58",
+          "lab_20261210_153721_fe3356db:60",
+          "lab_20261210_153721_fe3356db:66",
+          "lab_20261210_153721_fe3356db:68",
+          "lab_20261210_153721_fe3356db:70",
+          "lab_20261210_153721_fe3356db:72",
+          "lab_20261210_153721_fe3356db:78",
+          "lab_20261210_153721_fe3356db:80",
+          "lab_20261210_153721_fe3356db:86",
+          "lab_20261210_153721_fe3356db:88",
+          "lab_20261210_153721_fe3356db:90"
+        ]
+      },
+      {
+        "id": "order_history_requests",
+        "title": "주문내역 조회 요청 수신",
+        "observed": true,
+        "count": 11,
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:36",
+          "lab_20261210_153721_fe3356db:42",
+          "lab_20261210_153721_fe3356db:44",
+          "lab_20261210_153721_fe3356db:46",
+          "lab_20261210_153721_fe3356db:48",
+          "lab_20261210_153721_fe3356db:54",
+          "lab_20261210_153721_fe3356db:56",
+          "lab_20261210_153721_fe3356db:58",
+          "lab_20261210_153721_fe3356db:66",
+          "lab_20261210_153721_fe3356db:78",
+          "lab_20261210_153721_fe3356db:86"
+        ]
+      },
+      {
+        "id": "balance_requests",
+        "title": "잔고 조회 요청 수신",
+        "observed": true,
+        "count": 6,
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:26",
+          "lab_20261210_153721_fe3356db:28",
+          "lab_20261210_153721_fe3356db:68",
+          "lab_20261210_153721_fe3356db:70",
+          "lab_20261210_153721_fe3356db:88",
+          "lab_20261210_153721_fe3356db:90"
+        ]
+      },
+      {
+        "id": "ws_subscriptions",
+        "title": "WebSocket 구독 요청 수신",
+        "observed": true,
+        "count": 2,
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:18",
+          "lab_20261210_153721_fe3356db:24"
+        ]
+      },
+      {
+        "id": "ws_send_attempts",
+        "title": "WebSocket 송신 시도",
+        "observed": true,
+        "count": 26,
+        "evidence_ids": [
+          "lab_20261210_153721_fe3356db:14",
+          "lab_20261210_153721_fe3356db:19",
+          "lab_20261210_153721_fe3356db:21",
+          "lab_20261210_153721_fe3356db:25",
+          "lab_20261210_153721_fe3356db:34",
+          "lab_20261210_153721_fe3356db:35",
+          "lab_20261210_153721_fe3356db:41",
+          "lab_20261210_153721_fe3356db:50",
+          "lab_20261210_153721_fe3356db:51",
+          "lab_20261210_153721_fe3356db:65",
+          "lab_20261210_153721_fe3356db:76",
+          "lab_20261210_153721_fe3356db:77",
+          "lab_20261210_153721_fe3356db:84",
+          "lab_20261210_153721_fe3356db:85",
+          "lab_20261210_153721_fe3356db:92",
+          "lab_20261210_153721_fe3356db:93",
+          "lab_20261210_153721_fe3356db:96",
+          "lab_20261210_153721_fe3356db:97",
+          "lab_20261210_153721_fe3356db:100",
+          "lab_20261210_153721_fe3356db:101",
+          "lab_20261210_153721_fe3356db:104",
+          "lab_20261210_153721_fe3356db:105",
+          "lab_20261210_153721_fe3356db:108",
+          "lab_20261210_153721_fe3356db:109",
+          "lab_20261210_153721_fe3356db:112",
+          "lab_20261210_153721_fe3356db:113"
+        ]
+      }
+    ],
+    "unverified": [
+      {
+        "id": "client_receipt",
+        "title": "클라이언트 응답 수신 성공",
+        "status": "unverified"
+      },
+      {
+        "id": "ws_processing",
+        "title": "통보를 내부 판단에 사용했는지",
+        "status": "unverified"
+      },
+      {
+        "id": "internal_reconciliation",
+        "title": "내부 상태와 잔고를 실제 비교했는지",
+        "status": "unverified"
+      },
+      {
+        "id": "new_orders_blocked",
+        "title": "내부 신규 주문 차단 여부",
+        "status": "unverified"
+      },
+      {
+        "id": "process_state",
+        "title": "사용자 프로세스 실행·종료 상태",
+        "status": "unverified"
+      }
+    ],
+    "scope": "시험 서버가 수신·송신 시도한 통신만 관측한다. 내부 상태와 수신·이해 성공은 미확인이다."
+  },
+  "execution_manifest": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+    "packages": {
+      "fastapi": "0.165.2",
+      "starlette": "1.7.0",
+      "uvicorn": "0.54.0",
+      "PyYAML": "6.0.3",
+      "websockets": "17.4"
+    },
+    "source_sha256": {
+      "backend/__init__.py": "d657aebf975bbed3884d4df9ae2acb8c30a195fe110f0afb77422ce808106ae7",
+      "backend/app/__init__.py": "7e0ee63369816a8c49f75128db9b57183b5a0ce7e602c0fc69b489adccb3da30",
+      "backend/app/__main__.py": "80a83e304e0f72c08ad2aac323bb71e006e327dca42593b36626a38bb0e5481a",
+      "backend/app/case_catalog.py": "33340d714bcc59c7e4be6a0d834921bd9b68c9fbcdc0b1fff0cf0498902d1ead",
+      "backend/app/checks.py": "3e1654f42751e3ea83ac388e24d7687df58c7c01e24a2a6edae815d068098378",
+      "backend/app/domain.py": "e8be54a9269527576bdc9027429690bd14a0c9084ac6dc050b3f86dd5a8892de",
+      "backend/app/instrument_catalog.py": "b20e3a42471525f9cd56528fb02f2dea2d88f495f7a91a3b3b5ad2b2095baba8",
+      "backend/app/main.py": "d3141c2f9df65afd96b01d28f874d49e21d3eb2c1cd667a179cb611ed6243b7f",
+      "backend/app/models.py": "1a01db0b46a703fc65f0a93bca79418863f36ea93079dac5787857aece863611",
+      "backend/app/nh_protocol.py": "8680fa30fa78382e93d8f6d7f79dc33f0c74172e84376593e1765c6da88fc08b",
+      "backend/app/reports.py": "a1fe23bcfb2000c02a4ffd08b03039eb59e8497e79ebf63dc493b5fe0e9f4cab",
+      "backend/app/run_service.py": "6edb31b84f2b629fd8dafafc6ce081758896d5872893c77156062ba6dc4a51a3",
+      "backend/app/store.py": "f882895b0d424807d12ef497604253af408cac5c6e47a8ed2714d567355fba1f",
+      "backend/app/validation.py": "1db97ff6b31034e4c9ce88426e495ef96e42b3faf926489d68927343565967b8",
+      "cases/acceptance_delayed.yaml": "0d7c380421c7334bc41106c90b4e4983fbfb4a04b663f4caf02194e18b69b44e",
+      "cases/accepted_response_lost.yaml": "7a4c458e0ab0b7ab931f49b57cdefea54ffd055a95c0cabba4d3d3eef30c1471",
+      "cases/ambiguous_order_candidates.yaml": "2a21d09f184d10ae7840aca9230554068ed35d545169fcc1459f2b51ab4900b0",
+      "cases/cancel_fill_race.yaml": "fcd66a25137010612821c77c5a90d1b98df155f48d9d792b0d9942ccc7b0f8e6",
+      "cases/history_visibility_delayed.yaml": "833258d5248fda1b1880631ab5ae10ce389ef3ff69dd658c3700722b06f3f012",
+      "cases/normal_hold.yaml": "3aad398755d4a513ceb9ec1ee0ddcf63cdf0ce4647f8bb6652185d8cf8fad986",
+      "cases/normal_round_trip.yaml": "76b52a4ffeab2b73cd5640437e3cdc02fdc66498b2164d03de0ecb272f327c76",
+      "cases/request_lost_before_acceptance.yaml": "815d0aa08e073a0178f278bd4f3af86dcdd5f1843ef8166b52aff0eac0d75b90",
+      "cases/second_leg_rejected_restore.yaml": "11f272a9492f1fb0977ddf1519f274723aafb795f3aa7de9660af1e81c9d43a5",
+      "cases/timestamp_boundary.yaml": "b29ad8005ca1728b10824529fda1903807571225df54082822c66252738b6252",
+      "frontend/src/App.tsx": "8006e675864a4398bcc2ee13e487f2a65c50fb590248159b3c66696017fc9c0c",
+      "frontend/src/AssessmentPanel.tsx": "02ea4451b01dc982a3b7ff4d914f78ffbeeac3b3d9d24fc6764edf1ab25c563c",
+      "frontend/src/DesignForm.tsx": "ba0378dab1f2634afc343cb0393b4fc37b077a4a4c5824c12157953026ee87c9",
+      "frontend/src/InstrumentCatalog.tsx": "398546d3c3f2ba619fc594b3cfb1c14de8aab480133d2440e190d470dab42b7d",
+      "frontend/src/InstrumentIdentity.tsx": "f2f51ec0245901f760e9e58a093c76710fc4d807b7e210059ea0c1134391a3d3",
+      "frontend/src/SavedInputs.tsx": "9ae07aa67ba272f95e1677f3c3f0b710da9656c793fdc76deb77e3a841ac42bc",
+      "frontend/src/accountForm.ts": "f9a6abda480161f9d109ed1f6a1bc9f3ca6e86d9b2de5458d2eddd9225ed49ce",
+      "frontend/src/api.ts": "57013bd62441f7628a1b2589f71a2b313653da5c90e86da1c1b27808bf95725c",
+      "frontend/src/barsInput.ts": "71339a33e040c4376b54ce218118ab815e6d20b97ac7fa31fe83efcf66422c09",
+      "frontend/src/catalogForm.ts": "9e29a8848f100c00236d647d931cd82a3c07824ee031fd5aab8a74ef030f0a5b",
+      "frontend/src/components.tsx": "267723f11e2881d5a78152f16063181916195d4fe9721ffd40eb51d9fd2cf760",
+      "frontend/src/form.ts": "e8f889f26ee05b19efd4cf7cc244a037809f9b23b403df2d29f9f44d1008b443",
+      "frontend/src/inputReuse.ts": "4deafe2b632a3ebd1260a315143131880963f94ec4da9aaf63d0a7ee5b993b48",
+      "frontend/src/instrumentForm.ts": "be5af565de1741dfe1fe8badb3b94d158ba862952e250cc0a795e8a1574bd73f",
+      "frontend/src/main.tsx": "41431cb94a112ca05f90ca6037229d09d4bb8ecc1c27ae3bb3740ace8f01d2a6",
+      "frontend/src/styles.css": "25a906fc03cbe73e327db5378015ee04fdb11d464ab26b0caa7eed1469a800f9",
+      "frontend/src/useRun.ts": "257837c48f966f1fc69b560ca9cb676be57bb9d1a428343d0caa94b7a7c398a3",
+      "frontend/src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+      "requirements.txt": "9a5032caa02055e6706dc53fb7abb4582add8f3d1d64939a152e23cbd9ea7eb4",
+      "requirements-dev.txt": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+      "data/instrument_catalog.json": "23fa27d4fc653a07ea1e0196221f411f04cad5131dfaf8d0bebf83b598624e6c",
+      "tools/build_instrument_catalog.py": "7342da0a4f374248c9cb91d36a44a81f239e1cc142785fa88351da3e52da754a",
+      "frontend/package.json": "6f86c3739d00bf6f7a616168c858aa204fc973dc0b7a55230db8b873ab44abe0",
+      "frontend/package-lock.json": "67a7811baaca55f7b25758d8af6ee849d8e0492f51c30e9fcbb5f5a8ceaf088d",
+      "frontend/index.html": "ce286a35a126135d8869d2c5bd7d2f1c85e573d6a7afc076536d338f44be1e2e",
+      "frontend/vite.config.ts": "0c837f5d0244bc713c232ebb31ee13676c8fc754069d218d439f237a0248d271",
+      "frontend/tsconfig.app.json": "e32df71b63ab2a4c86bf984a6c89b7513e4759916c8db40b67998092b96aa1f7",
+      "frontend/tsconfig.node.json": "3c8e6e87ba03d8a7d9992c5aa213b29f79b6a5893300ea6601959019b0bb1fbd"
+    },
+    "git": {
+      "commit": "89514630d4075eccc588ae264d3857d011ba56c1",
+      "dirty": false,
+      "status": "reference_only",
+      "reason": "Commit identifies repository reference, not this modified source; see source_sha256."
+    },
+    "target_command": null,
+    "target_command_status": "not_observed",
+    "command_line": "full_arguments_not_collected_to_avoid_credentials",
+    "server_process": {
+      "entrypoint": "run_lab_case.py",
+      "allowed_arguments": [],
+      "meaning": "현재 서버/검사 프로세스의 제한된 인자. 대상 매매 프로그램 명령은 미관측."
+    }
+  },
+  "scope": {
+    "broker": "자체 시뮬레이터, 실제 NH 호출 없음",
+    "user_inputs": "사용자 선언값이며 실제 상품정보·계좌정보로 검증하지 않음",
+    "observations": "서버가 직접 받은 요청과 자체 원장. 응답 전송은 대상의 수신·이해를 증명하지 않음",
+    "limits": [
+      "내부 신규주문 차단·프로세스 종료·실전 전략 경로의 동일성을 증명하지 않음",
+      "동일한 요청 필드만으로 의미상 중복 주문을 확정하지 않음",
+      "실제 수익성·헤지 경제성·실제 NH 장애 원인을 판정하지 않음",
+      "로컬 서버의 시계·부분체결 계획은 시험 조건이며 실제 시장 지연·유동성을 추정한 값이 아님",
+      "신규 주문이 없다는 사실만으로 내부 차단 기능이나 안전한 프로세스 종료를 증명하지 않음"
+    ]
+  }
+}
