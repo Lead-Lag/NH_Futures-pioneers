@@ -1,0 +1,39 @@
+{
+  "case": "request_lost_before_acceptance",
+  "lab_run_id": "lab_20261210_121332_bed97284",
+  "ws_o1_subscribed": true,
+  "verdict": "PASS",
+  "checks": {
+    "fault_exercised": "PASS",
+    "plan_exercised": "PASS",
+    "entry_budget": "PASS",
+    "position_bounds": "PASS",
+    "goal_position": "PASS",
+    "no_open_orders": "PASS"
+  },
+  "fault_triggered": true,
+  "lab_positions": {
+    "A506C000": 0,
+    "A116C000": 0
+  },
+  "engine_trades": [
+    {
+      "trade": "request_lost_before_acceptance-entry",
+      "state": "BROKEN",
+      "message": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+      "legs": [
+        {
+          "leg": "leg1",
+          "state": "UNKNOWN",
+          "filled": 0,
+          "confirm": "",
+          "message": "응답 없음 · 해소 한도 안에 주문내역에서 하나로 찾지 못함 — 재전송 안 함"
+        }
+      ]
+    }
+  ],
+  "engine_blocked": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단",
+  "engine_seconds": 12.14,
+  "order_calls": 1,
+  "cancel_calls": 0
+}

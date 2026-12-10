@@ -1,0 +1,52 @@
+{
+  "ts": "2026-12-10T12:11:36.690+09:00",
+  "positions": [],
+  "orders": {
+    "domestic:O000001": {
+      "trade_id": "acceptance_delayed-entry",
+      "leg": "leg1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000002": {
+      "trade_id": "acceptance_delayed-entry",
+      "leg": "leg2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000003": {
+      "trade_id": "acceptance_delayed-exit",
+      "leg": "exit1",
+      "account": "domestic",
+      "symbol": "A506C000",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    },
+    "domestic:O000004": {
+      "trade_id": "acceptance_delayed-exit",
+      "leg": "exit2",
+      "account": "domestic",
+      "symbol": "A116C000",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 1,
+      "state": "FILLED"
+    }
+  },
+  "trades": {
+    "acceptance_delayed-entry": "COMPLETE",
+    "acceptance_delayed-exit": "COMPLETE"
+  },
+  "blocked": false,
+  "blocked_reason": ""
+}

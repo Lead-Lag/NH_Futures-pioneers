@@ -36,6 +36,16 @@ from shared.contract import ENV_LOCAL_TEST, Order, Rules, TradeState  # noqa: E4
 
 CASES = ["normal_round_trip", "accepted_response_lost", "late_visible", "clock_skew", "other_order",
          "cancel_fill_race", "second_leg_rejected_restore"]
+# 12/10 팀원이 시험 서버에 직접 넣은 장애 사례(중계기 없이 서버가 만듦). fault_options 는 중계기 시험과 같은 크기로.
+NATIVE_CASES = ["history_visibility_delayed", "timestamp_boundary", "ambiguous_order_candidates", "acceptance_delayed",
+                "request_lost_before_acceptance"]
+FAULT_OPTIONS = {"history_visibility_delayed": {"history_delay_seconds": 6},
+                 "timestamp_boundary": {"timestamp_offset_seconds": -1, "timestamp_precision": "seconds"},
+                 "ambiguous_order_candidates": {"candidate_count": 1},
+                 "acceptance_delayed": {"acceptance_delay_seconds": 6},
+                 "request_lost_before_acceptance": {}}
+# 새 시험 서버 전체: 기본 4사례 + 서버에 들어간 장애 5사례 (중계기 없음)
+LAB_CASES = ["normal_round_trip", "accepted_response_lost", "cancel_fill_race", "second_leg_rejected_restore", *NATIVE_CASES]
 # 시험 서버에 없는 장애는 서버 앞의 지연 장치(tools/fault_proxy.py)로 만든다. 서버에는 정상 사례로 실행.
 VIA_PROXY = {"late_visible": "normal_round_trip", "clock_skew": "normal_round_trip",
              "other_order": "normal_round_trip"}
@@ -65,6 +75,7 @@ def lab_input(case_id: str, response_delay_s: float | None = None) -> dict:
         "response_delay_seconds": response_delay_s or RULES.place_timeout_s + 1.5,
         "target_intent_index": 1 if case_id in {"cancel_fill_race", "second_leg_rejected_restore"} else 0,
         "goal": "restore_initial", "instruments": INSTRUMENTS, "intents": INTENTS,
+        **({"fault_options": FAULT_OPTIONS[case_id]} if case_id in FAULT_OPTIONS else {}),
     }
 
 
@@ -163,7 +174,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lab", default="http://127.0.0.1:8800")
     ap.add_argument("--spawn", action="store_true", help="시험 서버를 이 프로세스 안에서 띄움")
-    ap.add_argument("--case", default="all", choices=["all", *CASES])
+    ap.add_argument("--case", default="all", choices=["all", "native", "lab", *CASES, *NATIVE_CASES])
     ap.add_argument("--out", default=str(ROOT / "results"))
     ap.add_argument("--dedicated", action="store_true", help="엔진 전용 계좌 규칙(Rules.dedicated_account)으로 실행")
     a = ap.parse_args()
@@ -176,7 +187,7 @@ def main() -> int:
         lab, server, th = spawn_lab(out / "_lab_server")
     results = []
     try:
-        for case_id in (CASES if a.case == "all" else [a.case]):
+        for case_id in ({"all": CASES, "native": NATIVE_CASES, "lab": LAB_CASES}.get(a.case) or [a.case]):
             print(f"[{case_id}] 실행 중…", flush=True)
             s = run_case(lab, case_id, out, rules=Rules(dedicated_account=a.dedicated))
             results.append(s)

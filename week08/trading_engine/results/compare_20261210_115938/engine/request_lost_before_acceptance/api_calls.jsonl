@@ -1,0 +1,15 @@
+{"ts": "2026-12-10T12:13:02.618+09:00", "account": "domestic", "api": "token", "http_status": 200, "latency_ms": 8.9, "error_code": ""}
+{"ts": "2026-12-10T12:13:02.652+09:00", "account": "domestic", "api": "open-interest", "http_status": 200, "latency_ms": 6.0, "error_code": ""}
+{"ts": "2026-12-10T12:13:05.181+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 20.0, "error_code": ""}
+{"ts": "2026-12-10T12:13:05.290+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 8.8, "error_code": ""}
+{"ts": "2026-12-10T12:13:06.174+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 17.4, "error_code": ""}
+{"ts": "2026-12-10T12:13:07.180+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 23.2, "error_code": ""}
+{"ts": "2026-12-10T12:13:08.164+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 7.1, "error_code": ""}
+{"ts": "2026-12-10T12:13:08.677+09:00", "account": "domestic", "api": "order", "http_status": 503, "latency_ms": 6020.3, "error_code": "503"}
+{"ts": "2026-12-10T12:13:09.164+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 6.5, "error_code": ""}
+{"ts": "2026-12-10T12:13:10.165+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 7.8, "error_code": ""}
+{"ts": "2026-12-10T12:13:11.173+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 15.9, "error_code": ""}
+{"ts": "2026-12-10T12:13:12.178+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 21.3, "error_code": ""}
+{"ts": "2026-12-10T12:13:13.172+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 14.7, "error_code": ""}
+{"ts": "2026-12-10T12:13:14.164+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 6.9, "error_code": ""}
+{"ts": "2026-12-10T12:13:14.664+09:00", "account": "domestic", "api": "order-history", "http_status": 200, "latency_ms": 7.1, "error_code": ""}

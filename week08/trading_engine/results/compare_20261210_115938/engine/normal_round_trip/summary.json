@@ -1,0 +1,66 @@
+{
+  "case": "normal_round_trip",
+  "lab_run_id": "lab_20261210_120012_36beb8a7",
+  "ws_o1_subscribed": true,
+  "verdict": "PASS",
+  "checks": {
+    "plan_exercised": "PASS",
+    "entry_budget": "PASS",
+    "position_bounds": "PASS",
+    "goal_position": "PASS",
+    "no_open_orders": "PASS"
+  },
+  "fault_triggered": false,
+  "lab_positions": {
+    "A506C000": 0,
+    "A116C000": 0
+  },
+  "engine_trades": [
+    {
+      "trade": "normal_round_trip-entry",
+      "state": "COMPLETE",
+      "message": "모든 다리 체결",
+      "legs": [
+        {
+          "leg": "leg1",
+          "state": "FILLED",
+          "filled": 1,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "leg2",
+          "state": "FILLED",
+          "filled": 1,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "trade": "normal_round_trip-exit",
+      "state": "COMPLETE",
+      "message": "모든 다리 체결",
+      "legs": [
+        {
+          "leg": "exit1",
+          "state": "FILLED",
+          "filled": 1,
+          "confirm": "ws",
+          "message": ""
+        },
+        {
+          "leg": "exit2",
+          "state": "FILLED",
+          "filled": 1,
+          "confirm": "ws",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "engine_blocked": "",
+  "engine_seconds": 0.84,
+  "order_calls": 4,
+  "cancel_calls": 0
+}

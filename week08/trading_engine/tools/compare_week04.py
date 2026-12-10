@@ -11,6 +11,8 @@
     # week08/trading_engine 에서
     python -m tools.compare_week04                    # 사례 7개 × (4주차 · 새 엔진 공용 · 새 엔진 전용) (약 13분)
     python -m tools.compare_week04 --case clock_skew
+    python -m tools.compare_week04 --case native      # 12/10 팀원이 시험 서버에 직접 넣은 장애 5사례 (약 9분)
+    python -m tools.compare_week04 --case lab         # 새 시험 서버 기본 4 + 장애 5, 중계기 없음 (약 16분)
 
 결과: results/compare_<시각>/ summary.json · summary.md · 실행기별 서버 보고서
 """
@@ -35,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 from engine.journal import KST  # noqa: E402
 from tools.fault_proxy import start_proxy  # noqa: E402
 from shared.contract import Rules  # noqa: E402
-from tools.run_lab_case import CASES, VIA_PROXY, lab_input, run_case, spawn_lab  # noqa: E402
+from tools.run_lab_case import CASES, LAB_CASES, NATIVE_CASES, VIA_PROXY, lab_input, run_case, spawn_lab  # noqa: E402
 
 WEEK04 = ROOT.parents[1] / "week04"
 DELAY_S = 6.0
@@ -93,7 +95,8 @@ def run_week04(lab: str, case_id: str, out: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--case", default="all", choices=["all", *CASES])
+    ap.add_argument("--case", default="all", choices=["all", "native", "lab", *CASES, *NATIVE_CASES],
+                    help="all = 기존 7사례(중계기 포함) · native = 12/10 시험 서버에 들어간 장애 5사례 · lab = 기본 4 + 장애 5 (중계기 없음)")
     ap.add_argument("--out", default=str(ROOT / "results"))
     a = ap.parse_args()
     if not (WEEK04 / "run_pair.py").exists():
@@ -103,7 +106,7 @@ def main() -> int:
     lab, server, _ = spawn_lab(out / "_lab_server")
     rows = []
     try:
-        for case_id in (CASES if a.case == "all" else [a.case]):
+        for case_id in ({"all": CASES, "native": NATIVE_CASES, "lab": LAB_CASES}.get(a.case) or [a.case]):
             print(f"[{case_id}] 4주차 실행기…", flush=True)
             w = run_week04(lab, case_id, out)
             print(f"[{case_id}] 4주차 → {w['verdict']}  {w['lab_positions']}", flush=True)
