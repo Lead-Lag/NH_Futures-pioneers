@@ -222,6 +222,33 @@ def analyze(folder: Path) -> dict[str, Any]:
                 den += x * x
         return round(num / den, 2) if den else float("nan")
 
+    # 가격이 바뀐 횟수(1시간당) — 시차 계산에 쓴 가격 기준
+    out["mid_changes_per_hour"] = {k: round(sum(1 for i in range(1, len(series[k])) if abs(series[k][i][1] - series[k][i - 1][1]) > 1e-9)
+                                            / max((series[k][-1][0] - series[k][0][0]) / 3600, 1e-9)) for k in ("dom", "mku")}
+    # 0.1초 격자 변화의 시차별 상관: 양수 시차 = 국내가 먼저. 가장 큰 상관의 시차가 「국내가 몇 초 먼저」
+    fine: list[tuple[float, float]] = []
+    idx2 = {"dom": 0, "mku": 0}
+    for i in range(int((t1 - t0) / 0.1) + 1):
+        t = t0 + i * 0.1
+        vals = []
+        for k in ("dom", "mku"):
+            sk = series[k]
+            while idx2[k] + 1 < len(sk) and sk[idx2[k] + 1][0] <= t:
+                idx2[k] += 1
+            vals.append(sk[idx2[k]][1])
+        fine.append((vals[0], vals[1]))
+    dd = [fine[i][0] - fine[i - 1][0] for i in range(1, len(fine))]
+    mm = [fine[i][1] - fine[i - 1][1] for i in range(1, len(fine))]
+
+    def xc(lag: int) -> float:
+        x, y = (dd[:len(dd) - lag], mm[lag:]) if lag >= 0 else (dd[-lag:], mm[:len(mm) + lag])
+        mx, my = sum(x) / len(x), sum(y) / len(y)
+        sx = math.sqrt(sum((a - mx) ** 2 for a in x))
+        sy = math.sqrt(sum((b - my) ** 2 for b in y))
+        return round(sum((a - mx) * (b - my) for a, b in zip(x, y)) / (sx * sy), 3) if sx and sy else 0.0
+    xcorr = {f"{lag / 10:.1f}": xc(lag) for lag in range(-10, 21)}
+    out["xcorr_0p1s"] = xcorr
+    out["peak_lag_s"] = float(max(xcorr, key=xcorr.get))
     ll = {"overlap_s": round(n * STEP), "mku_follows_dom": {str(h): follow(0, h) for h in HORIZONS},
           "dom_follows_mku": {str(h): follow(1, h) for h in HORIZONS}}
     for key in ("mku_follows_dom", "dom_follows_mku"):
@@ -249,6 +276,16 @@ def render(s: dict[str, Any]) -> str:
             half = ll["half_" + key]
             md.append(f"| {name} | " + " | ".join(f"{ll[key][str(h)]:.2f}" for h in HORIZONS)
                       + f" | {str(half) + '초' if half is not None else '120초 안에 안 됨'} |")
+        xc = s.get("xcorr_0p1s") or {}
+        if xc:
+            pk = s["peak_lag_s"]
+            md += ["", f"0.1초 변화의 시차별 상관(양수 = 국내가 먼저) — 가장 큰 시차 **{pk:+.1f}초** (상관 {xc[f'{pk:.1f}']:.3f})", "",
+                   "| 시차(초) | " + " | ".join(k for k in xc if -0.5 <= float(k) <= 1.0) + " |",
+                   "|---|" + "---|" * sum(1 for k in xc if -0.5 <= float(k) <= 1.0),
+                   "| 상관 | " + " | ".join(f"{v:.3f}" for k, v in xc.items() if -0.5 <= float(k) <= 1.0) + " |"]
+        ch = s.get("mid_changes_per_hour")
+        if ch:
+            md += ["", f"- 가격(중간값)이 바뀐 횟수: 국내 1시간에 {ch['dom']:,}번 · MKU {ch['mku']:,}번"]
     else:
         md += ["", f"- 시차: {ll}"]
     md += ["", "주의: 전달 지연은 체결(KA·FA) 기준, 체결 시각이 초 단위라 ±0.5초 · PC 시계 오차가 섞임. "
