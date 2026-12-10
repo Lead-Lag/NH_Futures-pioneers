@@ -1,3 +1,0 @@
-{"ts": "2026-12-08T16:04:36.125+09:00", "kind": "fault.injected", "mode": "clock_skew", "order_no": "O000001", "delay_s": 6.0, "message": "첫 신규주문을 서버에 넘긴 뒤 응답을 지연, 주문내역의 접수 시각을 1초 앞당김"}
-{"ts": "2026-12-08T16:04:40.137+09:00", "kind": "history.time_shifted", "order_no": "O000001", "seconds": -1, "rows": 1}
-{"ts": "2026-12-08T16:04:42.107+09:00", "kind": "response.released", "order_no": "O000001"}
