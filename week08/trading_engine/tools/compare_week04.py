@@ -12,6 +12,7 @@
     python -m tools.compare_week04                    # 기본 4 + 장애 5 = 9사례 × (4주차 · 새 엔진 공용 · 새 엔진 전용) (약 16분)
     python -m tools.compare_week04 --case native      # 장애 5사례만 (약 9분)
     python -m tools.compare_week04 --case timestamp_boundary
+    python -m tools.compare_week04 --lab http://127.0.0.1:8800 --case ambiguous_order_candidates   # 시험 서버 화면에서 결과 보기
 
 결과: results/compare_<시각>/ summary.json · summary.md · 실행기별 서버 보고서
 """
@@ -53,7 +54,7 @@ def run_week04(lab: str, case_id: str, out: Path) -> dict:
         shutil.copy2(p, work / p.name)
         hashes[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
     shutil.copy2(WEEK04 / "strategy_config.json", work / "strategy_config.json")
-    run_id = http.post(lab + "/api/runs", json=lab_input(case_id, DELAY_S), timeout=10).json()["id"]
+    run_id = http.post(lab + "/api/runs", json=lab_input(case_id, DELAY_S, title="4주차 실행기"), timeout=10).json()["id"]
     http.post(f"{lab}/api/runs/{run_id}/arm", timeout=10).raise_for_status()
     cfg = http.get(f"{lab}/api/runs/{run_id}/client-config", timeout=10).json()
     assert cfg["paper"]["app_key"].startswith("LAB_")
@@ -91,12 +92,17 @@ def main() -> int:
     ap.add_argument("--case", default="all", choices=["all", "native", "lab", *CASES],
                     help="all(=lab) = 기본 4 + 장애 5 · native = 장애 5사례만")
     ap.add_argument("--out", default=str(ROOT / "results"))
+    ap.add_argument("--lab", default="", help="이미 켜 둔 시험 서버 주소(예: http://127.0.0.1:8800). 비우면 이 프로세스 안에서 띄움")
     a = ap.parse_args()
     if not (WEEK04 / "run_pair.py").exists():
         raise SystemExit(f"4주차 실행기를 찾지 못했습니다: {WEEK04}")
     out = Path(a.out) / ("compare_" + datetime.now(KST).strftime("%Y%m%d_%H%M%S"))
     out.mkdir(parents=True)
-    lab, server, _ = spawn_lab(out / "_lab_server")
+    server = None
+    if a.lab:                                   # 화면이 있는 시험 서버(python -m backend.app --port 8800)에 붙임
+        lab = a.lab.rstrip("/")
+    else:
+        lab, server, _ = spawn_lab(out / "_lab_server")
     rows = []
     try:
         for case_id in ({"all": CASES, "native": NATIVE_CASES, "lab": CASES}.get(a.case) or [a.case]):
@@ -112,7 +118,8 @@ def main() -> int:
             rows.append({"case": case_id, "week04": w, "engine": {"runner": "engine", **n},
                          "engine_dedicated": {"runner": "engine_dedicated", **d}})
     finally:
-        server.should_exit = True
+        if server is not None:
+            server.should_exit = True
     shutil.rmtree(out / "_lab_server", ignore_errors=True)    # 서버 DB(가짜 키 포함)는 남기지 않음
     (out / "summary.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     md = ["| 사례 | 4주차 실행기 | 새 엔진(공용 계좌) | 새 엔진(전용 계좌) | 서버 최종 포지션 (4주차 / 공용 / 전용) |",

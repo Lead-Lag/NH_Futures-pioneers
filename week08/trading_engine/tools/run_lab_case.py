@@ -77,10 +77,11 @@ DEMO_INTENTS = [{"account_id": "OVS", "symbol": "MKUZ26", "side": "SELL", "quant
 BUNDLES = {"pair": (INSTRUMENTS, INTENTS), "demo": (DEMO_INSTRUMENTS, DEMO_INTENTS)}
 
 
-def lab_input(case_id: str, response_delay_s: float | None = None, bundle: str = "pair") -> dict:
+def lab_input(case_id: str, response_delay_s: float | None = None, bundle: str = "pair",
+              title: str = "새 실행 엔진") -> dict:
     instruments, intents = BUNDLES[bundle]
     return {
-        "case_id": case_id, "title": f"새 실행 엔진 {case_id}" + (" · 데모 묶음(해외+국내)" if bundle == "demo" else ""),
+        "case_id": case_id, "title": f"{title} {case_id}" + (" · 데모 묶음(해외+국내)" if bundle == "demo" else ""),
         # 관찰 30초: 해소 한도 12초 + 체결 대기 8초 + 청산 여유. 장애 사례는 첫 장애부터 잰다.
         "observation_seconds": 30, "activation_timeout_seconds": 120,
         # 서버가 응답을 늦출 기준 = 엔진의 주문 응답 대기(규격 2.5초). 지연은 그보다 길게.
