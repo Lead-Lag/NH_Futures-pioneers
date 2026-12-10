@@ -26,6 +26,7 @@ import { parseBarsText } from "./barsInput";
 import { instrumentForAccounts } from "./accountForm";
 import { applyInstrumentSelection } from "./instrumentForm";
 import { AssessmentPanel } from "./AssessmentPanel";
+import { PlanProgress } from "./PlanProgress";
 import { initialForm, instrumentKey, newInstrument, newIntent, parseForm } from "./form";
 import type { Form, InstrumentForm } from "./form";
 export default function App() {
@@ -896,6 +897,9 @@ export default function App() {
                             <p>
                               {check.message || "서버의 판정을 기다립니다."}
                             </p>
+                            {check.id === "plan_exercised" && (
+                              <PlanProgress run={run} check={check} events={events} />
+                            )}
                             {check.evidence_ids?.length ? (
                               <div className="evidence-links">
                                 {check.evidence_ids.map((id) => (
@@ -924,12 +928,9 @@ export default function App() {
                                         );
                                       }
                                     }}
-                                    title={`증거 이벤트 ${id}`}
+                                    title={`판정에 사용한 근거 사건 ${id}. 성공한 체결 기록도 포함됩니다.`}
                                   >
-                                    증거{" "}
-                                    {id.length > 16
-                                      ? `${id.slice(0, 12)}…`
-                                      : id}
+                                    근거 사건 #{id.split(":").pop()}
                                     <Icon name="chevron" size={10} />
                                   </button>
                                 ))}
