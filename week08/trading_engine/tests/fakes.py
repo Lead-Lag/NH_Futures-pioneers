@@ -54,6 +54,7 @@ class FakeConnection:
     price: float = 100.0
     late_response_after_s: float | None = None   # 응답 유실 주문의 응답이 전송 후 이 초 뒤 늦게 도착(None 이면 안 옴)
     hide_from_history: bool = False      # 주문내역 조회에 아무것도 안 보이게 (접수됐지만 조회 반영이 늦는 상황)
+    fill_delay_s: float = 0.0            # fill_mode "delayed": 전송 후 이 초가 지나면(다음 조회 때) 체결 + 통보
 
     def __post_init__(self):
         self.ledger: dict[str, _Ord] = {}
@@ -121,6 +122,7 @@ class FakeConnection:
         return PlaceResult(PlaceStatus.ACCEPTED, oid, Raw(http_status=200), sent, sent)
 
     def cancel(self, order: Order, order_id: str, qty: int, timeout_s: float) -> CancelResult:
+        self._due_fills()
         o = self.ledger[order_id]
         if self.fill_mode.get(order.symbol) == "fill_on_cancel":
             self._fill(o, o.order.qty - o.filled, notify=False)     # 취소 직전 체결 (통보도 늦음)
@@ -128,7 +130,14 @@ class FakeConnection:
         o.cancelled += o.order.qty - o.filled
         return CancelResult(CancelStatus.CANCEL_ACCEPTED, Raw(http_status=200))
 
+    def _due_fills(self) -> None:
+        for o in self.ledger.values():
+            if (self.fill_mode.get(o.order.symbol) == "delayed" and not o.cancelled and o.filled < o.order.qty
+                    and o.exch_time and self.clock.now() >= o.exch_time + timedelta(seconds=self.fill_delay_s)):
+                self._fill(o, o.order.qty - o.filled)
+
     def orders(self, since: datetime | None = None) -> list[OrderRow]:
+        self._due_fills()
         out = []
         if self.hide_from_history:
             return out

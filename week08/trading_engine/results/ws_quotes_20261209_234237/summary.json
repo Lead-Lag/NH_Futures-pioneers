@@ -1,0 +1,16 @@
+{
+ "folder": "ws_quotes_20261209_234237",
+ "ticks": {
+  "mku": 35
+ },
+ "feed_delay_s": {
+  "mku": {
+   "n": 35,
+   "median": 0.69,
+   "p90": 0.99,
+   "max": 1.11
+  }
+ },
+ "disconnects": 0,
+ "lead_lag": "두 상품 시세가 모두 있어야 계산 가능"
+}

@@ -22,6 +22,13 @@
     python -m tools.demo_leadlag --collect-only --minutes 60       # 1) 시세만 기록 → 해소 한도·스프레드 통계
     python -m tools.demo_leadlag --minutes 30 --resolve-limit 12    # 2) 신호대로 주문
     python -m tools.demo_leadlag --minutes 30 --force-first         #    (시연용) 준비가 끝나면 첫 진입을 바로 한 번
+    python -m tools.demo_leadlag --minutes 30 --limit --limit-wait 20   # 3) 지정가: MKU 를 내 쪽 1호가에 지정가로
+
+  지정가 모드(--limit)  진입·청산 모두 첫 다리 MKU 를 내 쪽 1호가(매수=매수 1호가, 매도=매도 1호가)에 지정가로 내고
+                limit_wait 초 기다린다. 안 체결되면 엔진이 취소하고 최종 수량을 확인(해외는 취소 통보) → 아무것도 안 남음
+                (ABORTED). 체결되면 국내 2계약을 바로 시장가로 헤지. 한쪽 노출은 MKU 「체결」 시점부터 잰다.
+                청산이 안 체결되면 묶음(헤지 상태)을 그대로 들고 다음 신호를 기다리고, 보유 max_hold 초가 지나거나
+                실행이 끝나면 시장가로 청산. 취소가 거절되고 최종 상태를 모르면 엔진이 멈춘다(BROKEN · 사람 확인).
 
 결과: results/demo_<시각>/ quotes.csv · signals.jsonl · events.jsonl · engine_state.json · api_calls.jsonl · summary.json · summary.md
 """
@@ -100,10 +107,38 @@ class SpreadSignal:
         return ""
 
 
-def bundle_legs(side: str, tag: str) -> list[Leg]:
-    """묶음: MKU 먼저(얇은 다리), 그다음 국내. 두 다리 방향이 같아야 헤지(MKU 는 원화 가격)."""
-    return [Leg(f"{tag}_mku", Order("overseas", MKU_SYM, side, MKU_QTY)),
-            Leg(f"{tag}_dom", Order("domestic", DOM_SYM, side, DOM_QTY))]
+def bundle_legs(side: str, tag: str, mku_limit: float | None = None, wait_s: float | None = None,
+                dom_limit: float | None = None, dom_wait_s: float | None = None) -> list[Leg]:
+    """묶음: MKU 먼저(얇은 다리), 그다음 국내. 두 다리 방향이 같아야 헤지(MKU 는 원화 가격).
+    mku_limit 가 있으면 MKU 를 그 가격의 지정가로 내고 wait_s 초 기다린다(안 체결되면 취소 → 아무것도 안 남음).
+    dom_limit 가 있으면 국내(헤지 다리)도 지정가로 dom_wait_s 초 기다리고, 안 체결된 수량은 바로 시장가로 보충
+    (헤지가 우선: 노출 시간 = MKU 체결 ~ 국내 체결이 해소 한도 안에 들어야 함)."""
+    mku = (Order("overseas", MKU_SYM, side, MKU_QTY, "LMT", mku_limit) if mku_limit
+           else Order("overseas", MKU_SYM, side, MKU_QTY))
+    dom = (Order("domestic", DOM_SYM, side, DOM_QTY, "LMT", dom_limit) if dom_limit
+           else Order("domestic", DOM_SYM, side, DOM_QTY))
+    return [Leg(f"{tag}_mku", mku, wait_s if mku_limit else None),
+            Leg(f"{tag}_dom", dom, dom_wait_s if dom_limit else None, fallback_market=bool(dom_limit))]
+
+
+def passive_price(side: str, bid: float | None, ask: float | None, improve_ticks: int = 0,
+                  tick: float = MKU_TICK) -> float | None:
+    """내 쪽 1호가 지정가. 매수 = 매수 1호가(+개선 틱), 매도 = 매도 1호가(−개선 틱). 상대 호가를 넘지 않게(그러면 시장가와 같음)."""
+    if bid is None or ask is None or ask < bid:
+        return None
+    if side == "BUY":
+        p = bid + improve_ticks * tick
+        p = min(p, ask - tick) if ask - bid > tick / 2 else bid
+    else:
+        p = ask - improve_ticks * tick
+        p = max(p, bid + tick) if ask - bid > tick / 2 else ask
+    return round(p, 4)
+
+
+def saved_vs_market_krw(side: str, price: float, bid: float, ask: float, usdkrw: float) -> float:
+    """시장가(상대 1호가)로 냈을 때보다 아낀 금액(원). 매수면 매도 1호가 − 내 가격."""
+    gap = (ask - price) if side == "BUY" else (price - bid)
+    return round(gap * MKU_MULT * MKU_QTY * usdkrw)
 
 
 def bundle_pnl_krw(side: str, entry: dict[str, float], exit_: dict[str, float], usdkrw: float) -> float | None:
@@ -201,6 +236,12 @@ def main() -> int:
     ap.add_argument("--force-first", action="store_true", help="(시연용) 창이 차면 신호와 관계없이 첫 진입 1회")
     ap.add_argument("--max-book-ticks", type=float, default=5.0,
                     help="매수·매도 호가 차이가 이 틱 수보다 넓으면 진입하지 않음(얇은 호가에서 비용이 큼)")
+    ap.add_argument("--limit", action="store_true", help="MKU 다리를 내 쪽 1호가 지정가로(진입·청산)")
+    ap.add_argument("--limit-wait", type=float, default=20.0, help="지정가 체결 대기(초). 지나면 취소")
+    ap.add_argument("--limit-improve", type=int, default=0, help="내 쪽 1호가보다 몇 틱 안쪽에 낼지(0 = 1호가에 줄 서기)")
+    ap.add_argument("--dom-limit-wait", type=float, default=0.0,
+                    help="국내(헤지) 다리도 내 쪽 1호가 지정가로 이 초만큼 기다림. 안 체결분은 시장가 보충. 0 = 시장가")
+    ap.add_argument("--max-attempts", type=int, default=15, help="지정가 진입 시도 최대 횟수(안 체결된 시도 포함)")
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "results"))
     a = ap.parse_args()
@@ -221,7 +262,8 @@ def main() -> int:
     sig = SpreadSignal(a.window, a.entry_z, a.exit_z, a.max_hold, a.min_hold)
     summary: dict[str, Any] = {"run_id": run_id, "env": ENV_NH_DEMO, "mode": "collect" if a.collect_only else "demo",
                                "params": vars(a) | {"out": None}, "symbols": {"domestic": DOM_SYM, "overseas": MKU_SYM},
-                               "account_mode": "dedicated", "trades": [], "signals": {"BUY": 0, "SELL": 0, "EXIT": 0}}
+                               "account_mode": "dedicated", "trades": [], "signals": {"BUY": 0, "SELL": 0, "EXIT": 0},
+                               "order_mode": "limit" if a.limit else "market", "limit_attempts": []}
     rows: list[dict] = []
     qf = (folder / "quotes.csv").open("w", newline="", encoding="utf-8")
     qw = csv.writer(qf)
@@ -251,6 +293,8 @@ def main() -> int:
             ex.sync_from_balance()
             print(f"[계획] {a.minutes:g}분 · 창 {a.window}개 · 진입 |z|≥{a.entry_z} · 청산 |z|≤{a.exit_z} 또는 {a.max_hold:g}초 · "
                   f"최대 {a.max_trades}회 · 묶음 = MKU {MKU_QTY} → 국내 {DOM_QTY} · 해소 한도 {a.resolve_limit:g}초"
+                  + (f" · MKU 지정가(1호가{'+' + str(a.limit_improve) + '틱' if a.limit_improve else ''}, {a.limit_wait:g}초 대기)" if a.limit else "")
+                  + (f" · 국내도 지정가({a.dom_limit_wait:g}초, 안 체결분 시장가 보충)" if a.limit and a.dom_limit_wait > 0 else "")
                   + (" · 첫 진입 강제(시연)" if a.force_first else ""))
             if not a.yes and input("모의계좌에 주문을 보냅니다. 진행하려면 yes 입력: ").strip() != "yes":
                 summary["aborted"] = "사용자 취소"
@@ -261,17 +305,45 @@ def main() -> int:
         end = time.monotonic() + a.minutes * 60
         position, pos_since, entry_px, trades_done, fails = "", 0.0, {}, 0, 0
         forced = False
+        attempts = 0
+        bo: dict[str, Any] = {}
+        bd: dict[str, Any] = {}
+        dom = None
 
-        def run_bundle(side: str, purpose: str, reason: str) -> Any:
+        def run_bundle(side: str, purpose: str, reason: str, limit: bool = False) -> Any:
+            nonlocal attempts
             n = trades_done + 1 if purpose == "진입" else trades_done      # 진입 전에는 아직 세지 않았음
-            tag = f"t{n}_{'in' if purpose == '진입' else 'out'}"
-            res = ex.execute(TradeIntent(f"{run_id}-{tag}", bundle_legs(side, tag), purpose))
+            attempts += 1
+            tag = f"t{n}_{'in' if purpose == '진입' else 'out'}_a{attempts}"
+            lp = passive_price(side, bo.get("bid"), bo.get("ask"), a.limit_improve) if limit else None
+            dp = (passive_price(side, bd.get("bid"), bd.get("ask"), 0, DOM_TICK)
+                  if limit and a.dom_limit_wait > 0 else None)
+            if limit and lp is None:
+                print(f"[{purpose}] MKU 호가가 없어 지정가를 낼 수 없음 → 이번 차례 건너뜀")
+                return None, {}
+            res = ex.execute(TradeIntent(f"{run_id}-{tag}", bundle_legs(side, tag, lp, a.limit_wait, dp, a.dom_limit_wait), purpose))
             px = {"mku": next((r.avg_price for r in res.legs if r.name.endswith("_mku")), 0.0),
                   "dom": next((r.avg_price for r in res.legs if r.name.endswith("_dom")), 0.0)}
+            extra = ""
+            if lp is not None:
+                m = res.legs[0]
+                wait_ms = round((m.done_ts - m.sent_ts).total_seconds() * 1000) if m.done_ts and m.sent_ts else None
+                rec = {"purpose": purpose, "side": side, "price": lp, "bid": bo.get("bid"), "ask": bo.get("ask"),
+                       "mku_state": m.state.value, "mku_confirm": m.confirm, "wait_ms": wait_ms,
+                       "trade_state": res.state.value, "one_leg_ms": res.one_leg_ms, "message": m.message,
+                       "saved_vs_market_krw": (saved_vs_market_krw(side, lp, bo["bid"], bo["ask"], dom)
+                                               if m.filled else None)}
+                if dp is not None:
+                    dl = next((r for r in res.legs if r.name == f"{tag}_dom"), None)
+                    rec.update(dom_price=dp, dom_bid=bd.get("bid"), dom_ask=bd.get("ask"),
+                               dom_state=dl.state.value if dl else "–", dom_filled_limit=dl.filled if dl else 0,
+                               dom_fallback_market=any(r.name == f"{tag}_dom-mkt" for r in res.legs))
+                summary["limit_attempts"].append(rec)
+                extra = f" · MKU 지정가 {lp} → {m.state.value} ({wait_ms}ms)"
             sig_log(kind="trade", purpose=purpose, side=side, reason=reason, state=res.state.value,
-                    one_leg_ms=res.one_leg_ms, prices=px, message=res.message)
+                    one_leg_ms=res.one_leg_ms, prices=px, message=res.message, limit_price=lp)
             print(f"[{purpose}] {side} {res.state.value} · 한쪽 노출 {res.one_leg_ms if res.one_leg_ms is not None else '–'}ms "
-                  f"· {reason} · {res.message}")
+                  f"· {reason}{extra} · {res.message}")
             return res, px
 
         while time.monotonic() < end:
@@ -326,21 +398,32 @@ def main() -> int:
                     if forced and trades_done == 0:
                         forced = False                     # 시연용 첫 진입은 호가가 정상일 때 다시 시도
                     act = ""
-                if act in ("BUY", "SELL") and trades_done < a.max_trades:
+                if (act in ("BUY", "SELL") and trades_done < a.max_trades
+                        and not (a.limit and attempts >= a.max_attempts)):
                     summary["signals"][act] += 1
                     side = act
-                    res, px = run_bundle(side, "진입", reason)
+                    res, px = run_bundle(side, "진입", reason, limit=a.limit)
+                    if res is None or (a.limit and res.state == TradeState.ABORTED and not any(r.filled for r in res.legs)):
+                        time.sleep(max(0.0, a.poll - (time.monotonic() - t0)))
+                        continue                        # 지정가가 안 체결되고 취소됨 → 노출 없음, 거래로 세지 않음
                     trades_done += 1
                     if res.state == TradeState.COMPLETE:
                         position, pos_since, entry_px = ("LONG" if side == "BUY" else "SHORT"), time.monotonic(), px
                     summary["trades"].append({"side": side, "entry": res.state.value, "entry_reason": reason,
-                                              "entry_one_leg_ms": res.one_leg_ms, "entry_px": px})
+                                              "entry_one_leg_ms": res.one_leg_ms, "entry_px": px,
+                                              "entry_mode": "limit" if a.limit else "market"})
                 elif act == "EXIT":
                     summary["signals"]["EXIT"] += 1
                     side = "BUY" if position == "LONG" else "SELL"
                     back = "SELL" if side == "BUY" else "BUY"
-                    res, px = run_bundle(back, "청산", reason)
+                    use_limit = a.limit and held < a.max_hold
+                    res, px = run_bundle(back, "청산", reason, limit=use_limit)
+                    if res is None or (use_limit and res.state == TradeState.ABORTED
+                                       and not any(r.filled for r in res.legs)):
+                        time.sleep(max(0.0, a.poll - (time.monotonic() - t0)))
+                        continue                        # 청산 지정가가 안 체결됨 → 헤지된 묶음을 그대로 들고 다음 차례
                     t = summary["trades"][-1]
+                    t["exit_mode"] = "limit" if use_limit else "market"
                     t.update(exit=res.state.value, exit_reason=reason, exit_one_leg_ms=res.one_leg_ms, exit_px=px,
                              held_s=round(held, 1), pnl_krw=bundle_pnl_krw(side, entry_px, px, dom))
                     if res.state == TradeState.COMPLETE:
@@ -409,6 +492,25 @@ def render_md(s: dict) -> str:
                 md.append(f"| {i} | {t['side']} | {t['entry']} | {t['entry_reason']} | {t.get('exit', '–')} | "
                           f"{t.get('exit_reason', '–')} | {t.get('entry_one_leg_ms', '–')}ms / {t.get('exit_one_leg_ms', '–')}ms | "
                           f"{t.get('held_s', '–')}초 | {t.get('pnl_krw', '–')} |")
+    la = s.get("limit_attempts") or []
+    if la:
+        filled = [x for x in la if x["mku_state"] in ("FILLED", "PARTIAL")]
+        cancelled = [x for x in la if x["mku_state"] == "CANCELED"]
+        waits = [x["wait_ms"] for x in filled if x["wait_ms"] is not None]
+        saved = [x["saved_vs_market_krw"] for x in filled if x["saved_vs_market_krw"] is not None]
+        md += ["", f"## 지정가(MKU) 시도 {len(la)}회 — 체결 {len(filled)} · 취소 확인 {len(cancelled)} · "
+               f"그 외 {len(la) - len(filled) - len(cancelled)}",
+               f"- 체결까지 걸린 시간(ms): " + (f"평균 {round(sum(waits) / len(waits))} · 최대 {max(waits)}" if waits else "–")
+               + f" · 시장가였다면 낸 MKU 호가 차이를 아낀 금액 합계 {sum(saved):,}원",
+               "", "| # | 목적 | 방향 | 지정가 | 매수/매도 1호가 | MKU 결과 | 확인 | 대기(ms) | 거래 상태 | 한쪽 노출 |",
+               "|---|---|---|---|---|---|---|---|---|---|"]
+        for i, x in enumerate(la, 1):
+            md.append(f"| {i} | {x['purpose']} | {x['side']} | {x['price']} | {x['bid']} / {x['ask']} | {x['mku_state']} | "
+                      f"{x['mku_confirm'] or '–'} | {x['wait_ms']} | {x['trade_state']} | {x['one_leg_ms'] if x['one_leg_ms'] is not None else '–'}ms |")
+        dl = [x for x in la if "dom_state" in x]
+        if dl:
+            md += ["", f"국내(헤지) 지정가 {len(dl)}회 — 지정가로 전량 체결 {sum(1 for x in dl if x['dom_state'] == 'FILLED')} · "
+                   f"시장가 보충 {sum(1 for x in dl if x['dom_fallback_market'])}"]
     r = s.get("resolve_limit")
     if r:
         md += ["", f"해소 한도 재계산(손실 {r['budget_krw']:,}원 이상 확률 {r['prob'] * 100:g}% 미만, 시세 {r['samples']}개): "
