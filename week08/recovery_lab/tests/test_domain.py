@@ -68,8 +68,8 @@ def make_engine(raw=None):
 
 def test_catalog_has_only_versioned_scenarios_and_no_instrument_facts():
     catalog = list_cases()
-    assert len(catalog) == 5
-    assert len({case["id"] for case in catalog}) == 5
+    assert len(catalog) == 10
+    assert len({case["id"] for case in catalog}) == 10
     for case in catalog:
         assert case["schema_version"] == 1
         assert not {"instruments", "symbol", "tick_size", "last_trade_date"} & set(case)
@@ -89,7 +89,8 @@ def test_validation_normalizes_without_float_price_loss_and_serializes():
 @pytest.mark.parametrize("mutate,expected", [
     (lambda r: r.update(case_id="unsupported"), "case_id"),
     (lambda r: r["instruments"][0].pop("initial_position"), "instruments[0].initial_position"),
-    (lambda r: r["instruments"][0].update(initial_position=1), "instruments[0].initial_position"),
+    # 8주차에는 정수 초기 보유량을 허용한다. 정수가 아닌 입력은 계속 거부한다.
+    (lambda r: r["instruments"][0].update(initial_position=1.5), "instruments[0].initial_position"),
     (lambda r: r["instruments"][0].update(last="100.10"), "instruments[0].last"),
     (lambda r: r["instruments"][0].update(last="101"), "instruments[0]"),
     (lambda r: r["instruments"][0].update(last_trade_date="2031-02-29"), "instruments[0].last_trade_date"),

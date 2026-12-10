@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { CASES, download, request } from "./api";
-import type { FieldError, LabCase, Preview, RunInput, RunView } from "./api";
+import type { FieldError, LabCase, MasterInstrument, Preview, RunInput, RunView } from "./api";
 import { useRun } from "./useRun";
 
 import {
@@ -20,13 +20,22 @@ import {
   Modal,
 } from "./components";
 import { DesignForm } from "./DesignForm";
-import { initialForm, newInstrument, newIntent, parseForm } from "./form";
+import { SavedInputs } from "./SavedInputs";
+import { formFromInput } from "./inputReuse";
+import { parseBarsText } from "./barsInput";
+import { instrumentForAccounts } from "./accountForm";
+import { applyInstrumentSelection } from "./instrumentForm";
+import { AssessmentPanel } from "./AssessmentPanel";
+import { initialForm, instrumentKey, newInstrument, newIntent, parseForm } from "./form";
 import type { Form, InstrumentForm } from "./form";
 export default function App() {
   const [cases, setCases] = useState<LabCase[]>(CASES);
   const [capabilities, setCapabilities] = useState<string[]>([]);
   const [connected, setConnected] = useState(false);
   const [form, setForm] = useState<Form>(initialForm);
+  const currentForm = useRef(form);
+  currentForm.current = form;
+  const inputLoadEpoch = useRef(0);
   const [screen, setScreen] = useState<"edit" | "review" | "run" | "history">(
     "edit",
   );
@@ -76,6 +85,7 @@ export default function App() {
     setEventFilter("all");
   }, [run?.id]);
   function updateForm(patch: Partial<Form>) {
+    inputLoadEpoch.current += 1;
     setForm((previous) => ({ ...previous, ...patch }));
     setErrors([]);
   }
@@ -84,36 +94,48 @@ export default function App() {
     key: keyof InstrumentForm,
     value: string,
   ) {
+    inputLoadEpoch.current += 1;
     setForm((previous) => {
-      const instruments = previous.instruments.map((item, i) =>
-        i === index ? { ...item, [key]: value } : item,
-      );
-      // 코드를 바꾸면 기존 주문의 선택도 함께 바꿉니다. 빈 코드에 대한 자동
-      // 연결은 하지 않아 사용자가 실제로 종목을 선택했다는 의미를 보존합니다.
-      const oldSymbol = previous.instruments[index].symbol;
-      const intents =
-        key === "symbol" && oldSymbol
-          ? previous.intents.map((item) =>
-              item.symbol === oldSymbol
-                ? { ...item, symbol: value.trim() }
-                : item,
-            )
-          : previous.intents;
+      const instruments = previous.instruments.map((item, i) => {
+        if (i !== index) return item;
+        // 코드를 바꾸는 순간 이전 종목의 시험값을 비운다. 늦은 검색 응답이나
+        // 동일 코드 판정으로 다른 종목의 가격·보유가 이어지지 않게 한다.
+        if (key === "symbol" && item.symbol.trim() && item.symbol.trim() !== value.trim()) {
+          return { ...newInstrument(), account_id: item.account_id, market: item.market,
+            exchange: item.exchange, symbol: value };
+        }
+        return { ...item, [key]: value };
+      });
+      // 계좌와 종목을 함께 식별한다. 다른 계좌의 같은 종목 선택까지 바꾸지 않는다.
+      // 사용자가 아직 선택하지 않은 빈 항목은 자동으로 연결하지 않는다.
+      const old = previous.instruments[index];
+      const intents = (key === "symbol" || key === "account_id") && old.symbol
+        ? previous.intents.map(item => item.symbol === old.symbol.trim() && item.account_id === old.account_id.trim()
+          ? {...item, ...(key === "symbol" ? {symbol: value.trim()} : {account_id: value.trim()})}
+          : item)
+        : previous.intents;
       return { ...previous, instruments, intents };
     });
     setErrors([]);
   }
+  function applyInstrumentMaster(index: number, entry: MasterInstrument, expected: InstrumentForm) {
+    inputLoadEpoch.current += 1;
+    // 비동기 검색이 시작된 화면의 배열을 복사하지 않고 현재 편집값에서 원자적으로 갱신한다.
+    setForm(previous => ({...previous, ...applyInstrumentSelection(previous, index, entry, expected)}));
+    setErrors([]);
+  }
   function chooseCase(item: LabCase) {
-    setForm((previous) => ({
+    inputLoadEpoch.current += 1;
+    setForm((previous) => previous.case_id === item.id ? previous : ({
       ...previous,
       case_id: item.id,
       goal: item.id === "normal_hold" ? "hold_declared" : "restore_initial",
-      target_intent_index:
-        item.id === "second_leg_rejected_restore" ? "1" : "0",
+      target_intent_index: "0",
+      reject_intent_index: "1",
       instruments:
         item.id === "second_leg_rejected_restore" &&
         previous.instruments.length === 1
-          ? [...previous.instruments, newInstrument()]
+          ? [...previous.instruments, instrumentForAccounts(previous.accounts)]
           : previous.instruments,
       intents:
         item.id === "second_leg_rejected_restore" &&
@@ -215,7 +237,60 @@ export default function App() {
       }
     });
   }
+  function applySavedInput(value: unknown, source: string) {
+    const loaded = formFromInput(value);
+    if (!cases.some(item => item.id === loaded.case_id))
+      throw new Error("이 입력의 시험 사례는 현재 서버에서 지원하지 않습니다.");
+    // 입력만 복사한다. 이전 시험 ID·원장·인증·종료 상태는 새 시험에 넘기지 않는다.
+    setForm(loaded);
+    setPreview(null);
+    setConfirmedInput(null);
+    setRun(null);
+    setDownloadedFor(null);
+    setErrors([]);
+    setPollError("");
+    setScreen("edit");
+    setMessage(`${source}의 입력을 불러왔습니다. 사례와 값을 수정·검토한 뒤 새 실험을 생성하세요. 기존 실험은 변경하지 않습니다.`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function loadPreviousInput(id: string) {
+    const ticket = ++inputLoadEpoch.current;
+    await perform("이전 입력 불러오는 중", async () => {
+      const result = await request<{input: unknown}>(`/runs/${encodeURIComponent(id)}/input`);
+      if (ticket !== inputLoadEpoch.current) return;
+      applySavedInput(result.input, "이전 실험");
+    });
+  }
+  async function importInput(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const ticket = ++inputLoadEpoch.current;
+    await perform("입력 파일 읽는 중", async () => {
+      if (file.size > 2 * 1024 * 1024) throw new Error("입력 파일은 2MB 이내로 선택해 주세요.");
+      let data: unknown;
+      try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, "")); }
+      catch { throw new Error("유효한 UTF-8 JSON 입력 파일이나 Recovery Lab 보고서를 선택해 주세요."); }
+      if (ticket === inputLoadEpoch.current) applySavedInput(data, file.name);
+    });
+  }
+  function exportInput() {
+    const parsed = parseForm(form);
+    setErrors(parsed.errors);
+    setError("");
+    if (!parsed.input) {
+      setError("현재 입력을 저장하려면 표시된 입력 오류를 먼저 수정해 주세요.");
+      return;
+    }
+    // 접속 설정과 별도의 사용자 선언 파일이다. 서버 요청/시험 생성 없이 저장한다.
+    const url = URL.createObjectURL(new Blob([JSON.stringify({schema_version: 1, input: parsed.input}, null, 2)], {type: "application/json"}));
+    const link = document.createElement("a");
+    link.href = url; link.download = "lab-input.json"; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setMessage("입력 파일을 저장했습니다. 다른 사례를 시험할 때 다시 불러와 수정할 수 있습니다.");
+  }
   function startNew() {
+    inputLoadEpoch.current += 1;
     setForm(initialForm());
     setPreview(null);
     setConfirmedInput(null);
@@ -228,14 +303,21 @@ export default function App() {
   async function readBars(index: number, event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    const target = form.instruments[index];
     if (file.size > 2 * 1024 * 1024) {
       setError("봉 데이터 파일은 2MB 이내로 선택해 주세요.");
       return;
     }
     try {
-      updateInstrument(index, "bars", await file.text());
-    } catch {
-      setError("파일을 읽지 못했습니다. JSON 내용을 직접 붙여 넣어 주세요.");
+      const bars = parseBarsText(await file.text());
+      const current = currentForm.current.instruments[index];
+      if (!current || current.symbol !== target?.symbol || current.account_id !== target?.account_id || current.market !== target?.market)
+        throw new Error("파일을 읽는 동안 종목이 변경되었습니다. 해당 종목에서 파일을 다시 선택해 주세요.");
+      updateInstrument(index, "bars", JSON.stringify(bars, null, 2));
+      setError("");
+      setMessage(`${file.name}: ${bars.length}개 봉을 읽었습니다. 준비용 차트 자료이며 자동 시세 재생은 하지 않습니다.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "파일을 읽지 못했습니다. JSON 또는 CSV 내용을 확인해 주세요.");
     }
     event.target.value = "";
   }
@@ -278,7 +360,7 @@ export default function App() {
           </span>
         </a>
         <div className="workspace-label">
-          WORKSPACE <span>07</span>
+          WORKSPACE <span>08</span>
         </div>
         <nav aria-label="주 메뉴">
           <button
@@ -292,6 +374,7 @@ export default function App() {
           <button
             className={screen === "history" ? "nav-item active" : "nav-item"}
             onClick={() => {
+              inputLoadEpoch.current += 1;
               setScreen("history");
               void loadCatalog();
             }}
@@ -339,7 +422,7 @@ export default function App() {
             </button>
           </div>
           <div className="sidebar-version">
-            WEEK 07 <span>Recovery verification</span>
+            WEEK 08 <span>Recovery verification</span>
           </div>
         </div>
       </aside>
@@ -378,7 +461,7 @@ export default function App() {
             </div>
             <div className="week-stamp">
               <span>WEEK</span>
-              <strong>07</strong>
+              <strong>08</strong>
             </div>
           </div>
           {screen !== "history" && (
@@ -431,6 +514,8 @@ export default function App() {
             </div>
           )}
           {screen === "edit" && (
+            <>
+            <SavedInputs runs={runs} busy={busy} onLoad={loadPreviousInput} onImport={importInput} onExport={exportInput} />
             <DesignForm
               form={form}
               cases={cases}
@@ -439,11 +524,13 @@ export default function App() {
               busy={busy}
               updateForm={updateForm}
               updateInstrument={updateInstrument}
+              applyInstrumentMaster={applyInstrumentMaster}
               chooseCase={chooseCase}
               previewRun={previewRun}
               readBars={readBars}
               onHelp={() => setHelpOpen(true)}
             />
+            </>
           )}
 
           {screen === "review" && confirmedInput && (
@@ -490,6 +577,7 @@ export default function App() {
                     <table>
                       <thead>
                         <tr>
+                          <th>계좌 · 시장</th>
                           <th>종목</th>
                           <th>호가 단위 / 승수</th>
                           <th>현재가</th>
@@ -501,7 +589,8 @@ export default function App() {
                       </thead>
                       <tbody>
                         {confirmedInput.instruments.map((item) => (
-                          <tr key={item.symbol}>
+                          <tr key={instrumentKey(item.account_id, item.symbol)}>
+                            <td>{item.account_id || "default"}<small>{item.market === "overseas" ? "해외" : "국내"}{item.exchange ? ` · ${item.exchange}` : ""}</small></td>
                             <td>
                               <strong>{item.symbol}</strong>
                               <small>{item.name}</small>
@@ -527,7 +616,7 @@ export default function App() {
                     봉 데이터:{" "}
                     {confirmedInput.instruments
                       .map(
-                        (item) => `${item.symbol} ${item.bars?.length || 0}건`,
+                        (item) => `${instrumentKey(item.account_id, item.symbol)} ${item.bars?.length || 0}건`,
                       )
                       .join(" · ")}
                   </div>
@@ -555,6 +644,9 @@ export default function App() {
                       <strong>{confirmedInput.response_delay_seconds}초</strong>
                     </span>
                   </div>
+                  {(Object.keys(confirmedInput.fault_options || {}).length > 0 || confirmedInput.fill_schedule?.length) && (
+                    <details className="server-details"><summary>적용할 장애 세부 조건 · 부분체결 일정</summary><pre>{stringify({fault_options: confirmedInput.fault_options, fill_schedule: confirmedInput.fill_schedule, reject_intent_index: confirmedInput.reject_intent_index})}</pre></details>
+                  )}
                   <Notice>
                     이 주문 계획은 판정의 예상값입니다. 대상 프로그램으로 주문
                     지시를 전송하지 않습니다. 실행과 주문은 내 프로그램에서 직접
@@ -769,6 +861,7 @@ export default function App() {
                   detail={`마지막 요청 ${formatTime(run.last_seen_at)}`}
                 />
               </div>
+              <AssessmentPanel run={run} />
               <div className="monitor-grid">
                 <section className="panel">
                   <div className="compact-heading">
@@ -879,20 +972,12 @@ export default function App() {
                   </div>
                 </section>
               </div>
-              <div className="ledger-grid">
-                <Ledger
-                  title="포지션 원장"
-                  icon="grid"
-                  data={run.ledger?.positions}
-                  kind="positions"
-                />
-                <Ledger
-                  title="주문 원장"
-                  icon="file"
-                  data={run.ledger?.orders}
-                  kind="orders"
-                />
-              </div>
+              <Ledger
+                title="현재 주문 원장"
+                icon="file"
+                data={run.ledger?.orders}
+                kind="orders"
+              />
               <section className="panel events-panel">
                 <div className="compact-heading">
                   <div className="events-title">
@@ -1082,6 +1167,8 @@ export default function App() {
                           <td>{formatTime(item.created_at)}</td>
                           <td>{item.events_count || 0}건</td>
                           <td>
+                            <button className="text-button" disabled={!!busy}
+                              onClick={() => void loadPreviousInput(item.id)}>입력 불러오기</button>
                             <button
                               className="text-button"
                               onClick={() => {
@@ -1112,7 +1199,7 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>
-              Recovery Lab <span>·</span> Futures Pioneers / Week 07
+              Recovery Lab <span>·</span> Futures Pioneers / Week 08
             </span>
             <span>
               <Icon name="shield" size={13} />
@@ -1132,7 +1219,7 @@ export default function App() {
                 <strong>입력하고 검토하기</strong>
                 <p>
                   내 프로그램에 맞는 종목, 고정 시세, 초기 포지션과 예상 주문을
-                  입력합니다. 봉 조회가 필요하면 직접 준비한 JSON을 추가하세요.
+                  입력합니다. 봉 조회가 필요하면 JSON 또는 CSV를 추가하세요. 이전 입력도 불러와 수정할 수 있습니다.
                 </p>
               </li>
               <li>

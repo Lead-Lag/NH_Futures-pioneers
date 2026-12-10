@@ -286,13 +286,13 @@ export function IntentSummary({ input }: { input: RunInput }) {
       {input.intents?.map((item, index) => (
         <div key={index}>
           <span className="intent-index">{index + 1}</span>
-          <strong>{item.symbol}</strong>
+          <strong>{item.account_id && <small className="intent-account">{item.account_id} · </small>}{item.symbol}</strong>
           <span className={item.side === "BUY" ? "buy-text" : "sell-text"}>
             {item.side === "BUY" ? "매수" : "매도"}
           </span>
           <span>{item.quantity}계약</span>
           {(input.case_id === "second_leg_rejected_restore"
-            ? index === 1
+            ? index === (input.reject_intent_index ?? 1)
             : index === input.target_intent_index) &&
             !input.case_id.startsWith("normal") && (
               <Badge variant="amber">장애 대상</Badge>
@@ -384,6 +384,8 @@ export function Ledger({
           "current_position",
         ]
       : [
+          "account_id",
+          "market",
           "order_id",
           "id",
           "symbol",
@@ -398,7 +400,14 @@ export function Ledger({
     ...allKeys.filter((key) => !preferred.includes(key)),
   ];
   const labels: Record<string, string> = {
-    symbol: "종목",
+    symbol: "계좌·종목",
+    account_id: "시험 계좌",
+    market: "시장",
+    exchange: "거래소",
+    instrument_key: "계좌·종목 키",
+    cancelled: "취소 수량",
+    owner: "시험 원장 출처",
+    history_visible_at: "조회 노출 기준(내부)",
     initial_position: "초기",
     quantity: "수량",
     position: "포지션",

@@ -1,0 +1,20 @@
+{
+  "scope": "local catalog selection; no NH account/API calls",
+  "commands": [
+    {
+      "command": "npm run test:ui",
+      "exit_code": 0,
+      "tests": 21,
+      "output": "✔ 현재·마감·목표를 동시에 보여 늦은 복구와 판정을 구분한다 (115.9161ms)\n✔ 추가 접수 미관측을 내부 차단 성공으로 표시하지 않는다 (31.1393ms)\n✔ 정상 사례에는 장애 후 행동을 해당 없음으로 표시한다 (72.3205ms)\n✔ 진입하지 않은 초기 유지 상태를 복구 완료라고 부르지 않는다 (43.7519ms)\n✔ 마스터를 선택해도 계좌·가격·잔고·최종 거래일이 자동 생성되지 않는다 (5.3654ms)\n✔ 국내 소수점·만기로 틱과 최종 거래일을 추정하지 않는다 (0.6517ms)\n✔ 해외 원문 틱만 적용하고 틱가치로 승수를 만들지 않는다 (2.2969ms)\n✔ 다른 종목을 선택하면 종전 가격·봉·보유를 새 종목으로 옮기지 않는다 (1.0906ms)\n✔ 같은 종목을 선택하면 사용자가 직접 입력한 부족한 계약 정보는 보존한다 (0.617ms)\n✔ 목록에 추가 가격 필드가 있어도 시험 가격으로 복사하지 않는다 (0.6431ms)\n✔ 첫 화면은 목록을 닫고 직접 입력을 유지하며 자동 선택을 하지 않는다 (447.4899ms)\n✔ 상품·계좌 사실을 초기 화면에 미리 넣지 않는다 (15.1933ms)\n✔ 다른 계좌의 같은 종목을 별개 진입으로 보존한다 (3.0046ms)\n✔ 같은 계좌의 중복 종목과 국내·해외 혼용을 막는다 (2.394ms)\n✔ 세 다리와 세 번째 다리 거절 선택을 전송한다 (2.9013ms)\n✔ 초기 보유를 0으로 치환하지 않는다 (4.1048ms)\n✔ 해외 거래소는 사용자 명시 입력을 요구한다 (1.2315ms)\n✔ 빈 타임아웃을 0으로 오인하지 않는다 (2.0307ms)\n✔ 부분체결 일정은 개별 수량·시각을 보존한다 (3.9112ms)\n✔ 후보 주문 수는 외부 후보 수로 전송하고 관계없는 조건은 제외한다 (2.2961ms)\n✔ 거절 대상의 첫 번째 다리와 지원 상한 초과 입력을 막는다 (3.8853ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1934.3154\n"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "vite v6.4.6 building for production...\ntransforming...\n✓ 37 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.89 kB │ gzip:  0.58 kB\ndist/assets/index-CX9iqjKW.css   43.13 kB │ gzip: 10.03 kB\ndist/assets/index-CgMV46lR.js   299.58 kB │ gzip: 91.54 kB\n✓ built in 3.78s\nnpm notice\nnpm notice New major version of npm available! 11.19.1 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+    }
+  ],
+  "browser": {
+    "status": "not_run",
+    "note": "Static rendering and build checks do not claim interactive browser verification."
+  }
+}

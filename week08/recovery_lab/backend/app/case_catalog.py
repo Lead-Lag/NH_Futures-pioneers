@@ -17,6 +17,11 @@ CASE_IDS = (
     "accepted_response_lost",
     "cancel_fill_race",
     "second_leg_rejected_restore",
+    "ambiguous_order_candidates",
+    "history_visibility_delayed",
+    "acceptance_delayed",
+    "request_lost_before_acceptance",
+    "timestamp_boundary",
 )
 
 

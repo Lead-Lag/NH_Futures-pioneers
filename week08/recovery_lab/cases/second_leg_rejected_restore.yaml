@@ -1,15 +1,25 @@
+# 개발자가 정한 시험 규칙입니다. 종목·가격·계좌 사실은 사용자 입력에서 받습니다.
 schema_version: 1
 id: second_leg_rejected_restore
-title: 두 번째 진입 거절 후 초기 포지션 복원
-description: 첫 번째 선언 진입이 전량 체결된 뒤 두 번째 선언 진입과 그 재시도를 거절합니다. 첫 번째 진입은 반대 주문으로 복원해야 합니다.
+title: 지정 다리 거절 후 초기 포지션 복원
+description: 앞선 선언 진입들이 체결된 뒤 지정한 다리와 같은 방향의 재시도를 거절합니다. 이미 체결된 노출을 초기값으로 복원합니다.
 min_intents: 2
-max_intents: 2
+max_intents: 16
 required_intents: 2
-allowed_goals: [restore_initial]
-fault: {kind: second_leg_rejected_restore, trigger: second_entry_after_first_fill, once: true}
-checks: [fault_exercised, plan_exercised, entry_budget, position_bounds, goal_position, no_open_orders]
+allowed_goals:
+- restore_initial
+fault:
+  kind: second_leg_rejected_restore
+  trigger: second_entry_after_first_fill
+  once: true
+checks:
+- fault_exercised
+- plan_exercised
+- entry_budget
+- position_bounds
+- goal_position
+- no_open_orders
 notes:
-  - 서로 다른 두 종목의 진입을 순서대로 선언해야 합니다.
-  - 초기 포지션은 두 종목 모두 명시적으로 0을 입력해야 합니다.
-  - 거절 대상은 두 번째 선언의 종목과 방향으로 결정하며 종목 코드를 내장하지 않습니다.
-  - 첫 번째 진입을 복원하는 반대 방향 주문은 정상 체결됩니다.
+- 거절 대상은 두 번째 선언의 종목과 방향으로 결정하며 종목 코드를 내장하지 않습니다.
+- 첫 번째 진입을 복원하는 반대 방향 주문은 정상 체결됩니다.
+- reject_intent_index로 두 번째 이후의 거절 대상을 선택합니다. 기본값 1은 두 번째 진입입니다.

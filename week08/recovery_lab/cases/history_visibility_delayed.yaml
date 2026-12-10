@@ -1,0 +1,24 @@
+# 도구가 정의한 합성 장애 사례. 실제 NH 서버의 내부 원인을 단정하지 않습니다.
+schema_version: 1
+id: history_visibility_delayed
+title: 주문내역 표시 지연
+description: 접수·체결은 먼저 반영하되 선택 주문이 주문내역에 나타나는 시점을 늦춥니다. 잔고 조회는 실제 원장 상태를 유지합니다.
+min_intents: 1
+max_intents: 16
+allowed_goals:
+- restore_initial
+- hold_declared
+fault:
+  kind: history_visibility_delayed
+  trigger: selected_entry_committed
+  once: true
+checks:
+- fault_exercised
+- plan_exercised
+- entry_budget
+- position_bounds
+- goal_position
+- no_open_orders
+notes:
+- 사용자 프로그램의 내부 BROKEN 상태·차단 플래그는 요청과 원장만으로 확인하지 않습니다.
+- 관측되지 않은 장래 체결을 마감 이전 사실로 소급하지 않습니다.

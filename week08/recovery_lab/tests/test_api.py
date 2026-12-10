@@ -39,11 +39,22 @@ def prepare(client, raw=None):
 def test_no_hidden_input_defaults_and_case_catalog(tmp_path):
     with TestClient(create_app(tmp_path)) as client:
         assert client.get("/api/health").json()["real_nh_calls"] is False
-        assert len(client.get("/api/cases").json()["cases"]) == 5
+        assert len(client.get("/api/cases").json()["cases"]) == 10
         result = client.post("/api/runs/preview", json={"case_id": "normal_hold"}).json()
         assert result["valid"] is False
         assert any(error["field"] == "instruments" for error in result["errors"])
         assert client.post("/api/runs", json={}).status_code == 422
+
+
+def test_injected_external_order_is_labeled_injected_not_target_observation(tmp_path):
+    with TestClient(create_app(tmp_path)) as client:
+        raw = user_input("ambiguous_order_candidates")
+        run, _, headers = prepare(client, raw)
+        client.post("/trade/v1/domestic/order", headers=headers, json={
+            "sym": "CLIENT_DEFINED", "trd_div": "1", "ord_qty": "2", "ord_tp_cd": "2", "ord_pric": "0"})
+        events = client.get(f"/api/runs/{run['id']}/events").json()["events"]
+        injected = [event for event in events if event["kind"] == "order.injected"]
+        assert len(injected) == 1 and injected[0]["origin"] == "injected"
 
 
 def test_round_trip_reports_have_evidence_and_redact_credentials(tmp_path):

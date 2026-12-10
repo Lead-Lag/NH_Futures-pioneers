@@ -19,8 +19,42 @@ from .reports import build_report, render_html
 from .run_service import RunManager
 from .store import Store
 from .validation import validate_input
+from .instrument_catalog import search_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def reusable_input(source: dict) -> dict:
+    """판정 결과·접속키를 재사용하지 않고 사용자 선언 필드만 새 입력으로 돌려준다.
+
+    저장된 view.input을 사용하므로 재시작 뒤에도 읽을 수 있다. 파일 경로나
+    test.config.json을 읽지 않으며, 알 수 없는 필드는 중첩 객체에서도 제외한다.
+    불러오기는 시험 생성·활성화와 별개인 읽기 작업이다.
+    """
+    scalar = (str, int, float, bool, type(None))
+
+    def fields(value: object, allowed: tuple[str, ...]) -> dict:
+        if not isinstance(value, dict):
+            return {}
+        return {key: value[key] for key in allowed if key in value and isinstance(value[key], scalar)}
+
+    result = fields(source, ("case_id", "title", "observation_seconds", "activation_timeout_seconds",
+        "client_timeout_seconds", "response_delay_seconds", "target_intent_index", "reject_intent_index", "goal"))
+    result["instruments"] = []
+    for item in source.get("instruments", []) if isinstance(source.get("instruments"), list) else []:
+        entry = fields(item, ("account_id", "market", "exchange", "symbol", "name", "tick_size", "multiplier",
+            "last", "bid", "ask", "orderable_quantity", "initial_position", "last_trade_date"))
+        if isinstance(item, dict) and isinstance(item.get("bars"), list):
+            entry["bars"] = [fields(bar, ("start", "open", "high", "low", "close", "volume")) for bar in item["bars"]]
+        result["instruments"].append(entry)
+    result["intents"] = [fields(item, ("account_id", "symbol", "side", "quantity"))
+        for item in source.get("intents", [])] if isinstance(source.get("intents"), list) else []
+    if isinstance(source.get("fault_options"), dict):
+        result["fault_options"] = fields(source["fault_options"], ("candidate_count", "candidate_offset_seconds",
+            "history_delay_seconds", "acceptance_delay_seconds", "timestamp_offset_seconds", "timestamp_precision"))
+    if isinstance(source.get("fill_schedule"), list):
+        result["fill_schedule"] = [fields(step, ("after_seconds", "quantity")) for step in source["fill_schedule"]]
+    return result
 
 
 def create_app(results_dir: Path | str | None = None) -> FastAPI:
@@ -39,7 +73,7 @@ def create_app(results_dir: Path | str | None = None) -> FastAPI:
             manager.close()
             store.close()
 
-    app = FastAPI(title="LeadLag 주문 장애 시험", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="LeadLag 주문 장애 시험", version="0.3.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
 
     def manager(request: Request) -> RunManager:
@@ -57,7 +91,28 @@ def create_app(results_dir: Path | str | None = None) -> FastAPI:
 
     @app.get("/api/cases")
     async def cases():
-        return {"cases": list_cases(), "capabilities": ["국내 시장가 FAS·지정가", "주문·취소·주문내역·보유내역", "가짜 인증·접속키", "KA 고정 시세·O1 주문통보", "사용자가 제공한 분봉 조회", "동시 활성 시험 1개", "실제 NH 호출 없음"]}
+        # 이 표시는 구현 범위 안내다. 특정 전략·종목을 자동 선택하는 설정이 아니다.
+        return {"cases": list_cases(), "capabilities": [
+            "국내 시장가 FAS·지정가 / 해외 신규·취소",
+            "국내 체결별·해외 누적 주문내역 / 계좌별 보유",
+            "계좌별 가짜 인증·일회용 접속키",
+            "KA·FA 고정 시세 / 계좌별 O1 주문통보",
+            "사용자가 제공한 1분봉 / 로컬 이어받기",
+            "최대 16종목·다리 / 초기 보유 / 부분체결 계획",
+            "후보 모호성·조회 표시 지연·접수 지연·접수 전 유실·시각 경계",
+            "판정·포지션 처리 결과·내부 미확인 분리",
+            "동시 활성 시험 1개 / 실제 NH 호출 없음",
+        ]}
+
+    @app.get("/api/instruments")
+    def instruments(q: str = "", market: str = "", exchange: str = "", limit: int = 20, offset: int = 0):
+        """선택 보조용 보관 마스터 검색. 시험 등록·주문·실제 NH 조회를 하지 않는다."""
+        try:
+            return search_catalog(q, market, exchange, limit, offset)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+        except OSError:
+            raise HTTPException(503, "보관 마스터를 읽지 못했습니다. 종목 정보는 직접 입력할 수 있습니다.")
 
     @app.post("/api/runs/preview")
     async def preview(body: dict):
@@ -86,6 +141,18 @@ def create_app(results_dir: Path | str | None = None) -> FastAPI:
         if saved is None:
             raise HTTPException(404, "시험을 찾을 수 없습니다.")
         return saved
+
+    @app.get("/api/runs/{run_id}/input")
+    async def previous_input(request: Request, run_id: str):
+        """이전 입력을 복사할 자료만 반환한다. 새 원장·인증정보는 만들지 않는다."""
+        mgr = manager(request)
+        view = mgr.runs[run_id].view() if run_id in mgr.runs else mgr.store.get_run(run_id)
+        if view is None:
+            raise HTTPException(404, "입력을 불러올 시험을 찾을 수 없습니다.")
+        source = view.get("input")
+        if not isinstance(source, dict):
+            raise HTTPException(409, "이 시험에는 재사용할 원본 입력이 없습니다.")
+        return {"input": reusable_input(source)}
 
     @app.post("/api/runs/{run_id}/arm")
     async def arm(request: Request, run_id: str):

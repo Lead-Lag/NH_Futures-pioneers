@@ -1,13 +1,15 @@
 {
-  "name": "week07-recovery-lab",
-  "version": "1.0.0",
+  "name": "week08-recovery-lab",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "test:form": "node --test tests/form.test.cjs",
+    "test:ui": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "react": "^19.1.0",

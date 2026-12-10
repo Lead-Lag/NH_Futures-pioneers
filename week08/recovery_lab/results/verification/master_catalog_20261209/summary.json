@@ -1,0 +1,218 @@
+{
+  "schema_version": 2,
+  "verified_at": "2026-12-09T23:43:33+09:00",
+  "scope": "Local NH-compatible simulator; no real NH account/API orders",
+  "backend": {
+    "tests": 110,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "groups": {
+      "test_api": 9,
+      "test_domain": 31,
+      "test_extensions_domain": 20,
+      "test_extensions_protocol": 9,
+      "test_instrument_catalog": 20,
+      "test_master_api": 3,
+      "test_multiaccount_transport": 2,
+      "test_protocol": 10,
+      "test_reporting_extensions": 2,
+      "test_week04_integration": 4
+    },
+    "junit": "pytest.xml"
+  },
+  "frontend": {
+    "pass": 21,
+    "fail": 0,
+    "input_checks": 10,
+    "render_checks": 4,
+    "master_selection_checks": 7,
+    "build": "PASS",
+    "log": "frontend.json"
+  },
+  "catalog": {
+    "counts": {
+      "domestic": 1846,
+      "overseas": 1169,
+      "total": 3015
+    },
+    "as_of": null,
+    "is_live": false,
+    "sha256": "23fa27d4fc653a07ea1e0196221f411f04cad5131dfaf8d0bebf83b598624e6c",
+    "source_files": [
+      {
+        "path": "국내종목마스터파일/헤더정보_국내.txt",
+        "sha256": "04dc2edf9f1b09b57ef522465163e51200951fbbe8a77bbb3b332ba75394681b",
+        "modified_at": "2026-11-24T05:24:14.393571+00:00",
+        "rows": 26,
+        "outright_futures_rows": 0,
+        "kind": "header"
+      },
+      {
+        "path": "해외종목마스터파일/헤더정보_해외.txt",
+        "sha256": "4be07a1fb2854e40803a2cb2c7fff1b397c06159d11636929320d599af10e0ed",
+        "modified_at": "2026-11-24T05:24:29.094827+00:00",
+        "rows": 20,
+        "outright_futures_rows": 0,
+        "kind": "header"
+      },
+      {
+        "path": "국내종목마스터파일/상품선물스프레드옵션.txt",
+        "sha256": "bc64e3a5d35f0c8aa649929b202a635e022c9bd2cac2caca70dea5ace84cc2ca",
+        "modified_at": "2026-11-24T04:37:41.802863+00:00",
+        "rows": 141,
+        "outright_futures_rows": 76,
+        "kind": "data"
+      },
+      {
+        "path": "국내종목마스터파일/주식선물스프레드옵션.txt",
+        "sha256": "5c336c5a067c96cda1f49dfe81fa2100016be842f4a160923642441c0ff9f131",
+        "modified_at": "2026-11-24T04:36:31.434151+00:00",
+        "rows": 16800,
+        "outright_futures_rows": 1728,
+        "kind": "data"
+      },
+      {
+        "path": "국내종목마스터파일/지수선물_스프레드_옵션.txt",
+        "sha256": "1e0647dd8ee013b2e0a4957032963c1d557ec32fd1ff15ea555fc7202f877485",
+        "modified_at": "2026-11-24T04:34:30.068212+00:00",
+        "rows": 16234,
+        "outright_futures_rows": 86,
+        "kind": "data"
+      },
+      {
+        "path": "해외종목마스터파일/CME선물스프레드.txt",
+        "sha256": "528d234cb69a7e3dd573a011cf425cb74d18c54b9688b4a6a6a0df8073635fad",
+        "modified_at": "2026-11-24T04:38:34.046599+00:00",
+        "rows": 899,
+        "outright_futures_rows": 863,
+        "kind": "data"
+      },
+      {
+        "path": "해외종목마스터파일/기타선물.txt",
+        "sha256": "4829812144d1bace699c93a6a17d35f80ee8deb1b3b633e7da518a94c852ea20",
+        "modified_at": "2026-11-24T04:39:32.122706+00:00",
+        "rows": 330,
+        "outright_futures_rows": 306,
+        "kind": "data"
+      }
+    ],
+    "not_a_whitelist": true,
+    "missing_contract_fields_are_not_inferred": true
+  },
+  "week04": [
+    {
+      "file": "week04_accepted_response_lost.json",
+      "verdict": "PASS"
+    },
+    {
+      "file": "week04_cancel_fill_race.json",
+      "verdict": "PASS"
+    },
+    {
+      "file": "week04_normal_round_trip.json",
+      "verdict": "PASS"
+    },
+    {
+      "file": "week04_second_leg_rejected_restore.json",
+      "verdict": "PASS"
+    }
+  ],
+  "interactive_browser": {
+    "status": "not_run",
+    "reason": "Build/static rendering and actual local transport tests are separate from interactive browser proof."
+  },
+  "warnings": [
+    "Starlette/httpx TestClient deprecation warning; not a test failure"
+  ],
+  "environment": {
+    "python": "3.11.3",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "fastapi": "0.141.1",
+      "starlette": "1.6.0",
+      "uvicorn": "0.52.4",
+      "PyYAML": "6.0.1",
+      "websockets": "17.1",
+      "anyio": "4.3.0",
+      "pytest": "9.2.0"
+    }
+  },
+  "commands": {
+    "backend": "python -u -m pytest -q --tb=short --junitxml=results/verification/master_catalog_20261209/pytest.xml -o faulthandler_timeout=25",
+    "backend_environment": {
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "LEADLAG_WEEK04_DIR": "<repository>/week04",
+      "LEADLAG_VERIFICATION_DIR": "results/verification/master_catalog_20261209"
+    },
+    "frontend": [
+      "npm run test:ui",
+      "npm run build"
+    ]
+  },
+  "source_sha256": {
+    "pytest.ini": "aa4bde9d537aff058b95c3beab92bdd6f2547ffbdac1a95bb29f8cf2921fba37",
+    "requirements-dev.txt": "c1d51482a203066a7e7fed71ea224e5dba2133c25323aae1c9c00813fa9e87eb",
+    "requirements.txt": "17e51f70cbd292f1fa6cadf779311f969c5a343a930101f245ad7deb851ca096",
+    "backend/__init__.py": "54b20e7062340f90572fca0c00b5e5fa8515c74217b51bbdad9286883f9bf48d",
+    "backend/app/case_catalog.py": "9669e8b4e2f07cc3467214291644d7a93b4cdb4d370af385904811b60e6a45d1",
+    "backend/app/checks.py": "efdb57fb41b84f33996bae3806d1f39770f9c8e8d83d4a08f969ac6a57311689",
+    "backend/app/domain.py": "b2f3817dbccc6b2f6d01d3ff2cb1d6253f07e1045f82a3d3b3f9105909159d2b",
+    "backend/app/instrument_catalog.py": "b20e3a42471525f9cd56528fb02f2dea2d88f495f7a91a3b3b5ad2b2095baba8",
+    "backend/app/main.py": "e74362a30db7d831724e05330b84c67dcb088cf761994b0af6c57a82195c776d",
+    "backend/app/models.py": "1a01db0b46a703fc65f0a93bca79418863f36ea93079dac5787857aece863611",
+    "backend/app/nh_protocol.py": "2c57d178c8574935c229d26db041b1695fd2dab22330b81ba0133f201c39749c",
+    "backend/app/reports.py": "bd883322db30ea75b7caebbb9a84bdd97e966689ac5f0c0ffff2c1aac804f423",
+    "backend/app/run_service.py": "d7ce3331ce7e9bccc17075cae50cc2df3e148a65289a7a8812f44a599a9507fc",
+    "backend/app/store.py": "f3ffe8a63fbf2eaeabe1762a2a0d20113749c6824003366dff78d92e9cb431bb",
+    "backend/app/validation.py": "65d52155d68349f19704acccc877571a621f819102ac4aec4f54565f09bc5354",
+    "backend/app/__init__.py": "c2bc03fd9bdf8fc182572cc8146b5fc593a648ec761356a20d2d1d0e7b75eb1c",
+    "backend/app/__main__.py": "8f0d5a0ba0871eea82d95d7e3ca397a7468517d406ad22e6bf132667a3ec0f59",
+    "cases/acceptance_delayed.yaml": "f58dfcacd71fb9816b22127b766a25911eba13c1f7e117792c4201269a1066d3",
+    "cases/accepted_response_lost.yaml": "4f97d9daa76fb89fbccfe2bea270e6ff823af9dfd647de291c7bdb283216b7b5",
+    "cases/ambiguous_order_candidates.yaml": "5501c5117655a37f310eeb56da8b036b3289278b198c4f4fcb315ebfc6c53a99",
+    "cases/cancel_fill_race.yaml": "fe6c1b097295b37aeacd088e902d655b20fded24dc6eaedcf1e0093124a1f7b5",
+    "cases/history_visibility_delayed.yaml": "ea6f73b80f08eb4cd23d11b1250b88c0b750e2c8b377aa7c3e0f3e3d7f10a75b",
+    "cases/normal_hold.yaml": "22a75cfb467cb2ba78726cfdf3e0e46254a82c27e99f8b1ed788e2710401a959",
+    "cases/normal_round_trip.yaml": "d48fc4d92fc8b90054564d018036fbb45a898e74510aa0a7b4f0cf75938c68bf",
+    "cases/request_lost_before_acceptance.yaml": "137826831d558ba8cea83b8f2d760b427d8b42c0d0e252c01b05518e8a0acbc4",
+    "cases/second_leg_rejected_restore.yaml": "dfea6cc4ce1309dc201b3bfebc9face47e7ad121877766d7b3d87815526dc8bb",
+    "cases/timestamp_boundary.yaml": "6cae6d9be36b28a31faef165b00e5f5b4aa04baed6da3a7b2a0512d744d0fc93",
+    "data/instrument_catalog.json": "23fa27d4fc653a07ea1e0196221f411f04cad5131dfaf8d0bebf83b598624e6c",
+    "frontend/.env.example": "b3341094a204c8b9204f30625cd565a5d5e077a2939353a4f2a1a8d9d583714d",
+    "frontend/.gitignore": "896935939fd9db00d49285c4676f1e9d2a014e6ad269390afe0a384c65971e1c",
+    "frontend/index.html": "130c62f735939d9ce1c56dfb2882c6e77acddc96789e6c14383147c5bdbe37c2",
+    "frontend/package-lock.json": "dbca459b109424736429db6aeb9d1982bff82c66f8e9bc836d38e19c0b603e8d",
+    "frontend/package.json": "5692cbcdeaa4fa3aa77991789572062d1e2dd39219474ff08c74d78543bd0a47",
+    "frontend/tsconfig.app.json": "6824b997d723c09d9f4b4df6a7093bdabc2bf95ca6f9f5aad14f3ee9976a3a4b",
+    "frontend/tsconfig.json": "ddfbd4be8ba0c63cb46e9ea6d68f68e929f270bc23f2f64ec9aa13dc5057c78c",
+    "frontend/tsconfig.node.json": "60d44bd802525bf3a45917fb92e9ea51d007a6735cc9e4e76cfa9096c7a43e8f",
+    "frontend/vite.config.ts": "6c7f266cf2b9922250fcbd602140c26700e91f40a49bc3215de5eb5810971d67",
+    "frontend/src/api.ts": "f8a829c1d9172935a25356bfce4581abbc72b8337fa213557f859f670f7570d5",
+    "frontend/src/App.tsx": "7d9e148cdeaffab37b7a9ae1cfcc96ce52a95154d96e3fcd16b60f15c7359b49",
+    "frontend/src/AssessmentPanel.tsx": "33c20bd6f09ff45afa4bb171202a9e5e6dd514f6c5cae86af3b2133cc8e13260",
+    "frontend/src/catalogForm.ts": "9e29a8848f100c00236d647d931cd82a3c07824ee031fd5aab8a74ef030f0a5b",
+    "frontend/src/components.tsx": "42aa725922f190b5962b37d07e4f5f049f454a9a8ae1ff99994a629641be7510",
+    "frontend/src/DesignForm.tsx": "632d62da4c260a713c9088f8d2dbaf841b0ed8ee13efcd75a5de140efe3119f0",
+    "frontend/src/form.ts": "1f46354b2064600f301a9039612de59512e5d82cecc370a8251ae8f1e648ec50",
+    "frontend/src/InstrumentCatalog.tsx": "398546d3c3f2ba619fc594b3cfb1c14de8aab480133d2440e190d470dab42b7d",
+    "frontend/src/main.tsx": "393ce8d84925d04768ad2110369ac359e63a14f28d2987c6745e4434c8d6fb23",
+    "frontend/src/styles.css": "056b8b81d5eff525c960ad7622e01b68776481d6cbce2201821e9505382202c8",
+    "frontend/src/useRun.ts": "fb0e0d1d521c8bb69eadbedfd8c419f8e359f0ba8ff5519581607d13134d8d7d",
+    "frontend/src/vite-env.d.ts": "424faf9241dd699dda995b367ed36665732da1e6ec1f33b2fd40394488ecac92",
+    "frontend/tests/assessment.test.cjs": "fc224a22e53d027fb9e5559a8c95970c3add8b21e2fb374daf542ce158f9f20b",
+    "frontend/tests/catalog.test.cjs": "6eaf60d2d4b77ee5937f2837a3953ad9207858c3aaabfd4ac388a5fe4435f1e4",
+    "frontend/tests/form.test.cjs": "301268854b0178279a2fadfc37f9da956199c9d5817242d2926da0e576aea942",
+    "tests/test_api.py": "79c104a5ef774b8ce01cef7dff51ce5065f850589fc15b8a8ffe984d94164381",
+    "tests/test_domain.py": "c077dbb71045bf483edffd6f403956ba7105667e80b4a2761450c1c48c94a203",
+    "tests/test_extensions_domain.py": "8d02f2bc1d607b876f9cbf60883c667c20e149798d78d645c9b526ddc076e9a6",
+    "tests/test_extensions_protocol.py": "434411c0b82975b80a4144c34fe7a862a7a6513b302e0aa5966bd466e0b48c49",
+    "tests/test_instrument_catalog.py": "55b1e9b1abb108d04741cdc897d96acc89251a174ad6fa767e1159b3e3777581",
+    "tests/test_master_api.py": "bf3c1d00ddaa0ce0be666967df165261b1a3d7eedd48e335350cd2c6b1e28ab6",
+    "tests/test_multiaccount_transport.py": "0da74c042ad4b2fd8304d0140b84ab0b8cc0347b19d4cf6f83df5c46a7b5d6bc",
+    "tests/test_protocol.py": "ec9eba67385194caa52a0e797b0d5dd9dc017629327c6362a2e9b1c2c16d455a",
+    "tests/test_reporting_extensions.py": "23cd97443723f4a994a746e8fdaf31e4d318f92e5bbf76a23a90340ec32c0d48",
+    "tests/test_week04_integration.py": "e4cbe77eff1cbf075d7df50ec71d3a9f1f18b3766e17840eddf279b4ef466dd3",
+    "tools/build_instrument_catalog.py": "7342da0a4f374248c9cb91d36a44a81f239e1cc142785fa88351da3e52da754a"
+  }
+}

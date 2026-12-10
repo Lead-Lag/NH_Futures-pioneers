@@ -1,0 +1,19 @@
+{
+  "scope": "local/offline; no real NH connection",
+  "checks": [
+    {
+      "command": "npm run test:ui",
+      "exit_code": 0,
+      "output": "\n> week08-recovery-lab@2.0.0 test:ui\n> node --test tests/form.test.cjs tests/assessment.test.cjs\n\n✔ 현재·마감·목표를 동시에 보여 늦은 복구와 판정을 구분한다 (64.2214ms)\n✔ 추가 접수 미관측을 내부 차단 성공으로 표시하지 않는다 (45.2334ms)\n✔ 정상 사례에는 장애 후 행동을 해당 없음으로 표시한다 (41.1253ms)\n✔ 진입하지 않은 초기 유지 상태를 복구 완료라고 부르지 않는다 (52.3923ms)\n✔ 상품·계좌 사실을 초기 화면에 미리 넣지 않는다 (18.8684ms)\n✔ 다른 계좌의 같은 종목을 별개 진입으로 보존한다 (3.5327ms)\n✔ 같은 계좌의 중복 종목과 국내·해외 혼용을 막는다 (2.1964ms)\n✔ 세 다리와 세 번째 다리 거절 선택을 전송한다 (10.1168ms)\n✔ 초기 보유를 0으로 치환하지 않는다 (2.8782ms)\n✔ 해외 거래소는 사용자 명시 입력을 요구한다 (1.9717ms)\n✔ 빈 타임아웃을 0으로 오인하지 않는다 (3.1248ms)\n✔ 부분체결 일정은 개별 수량·시각을 보존한다 (6.2699ms)\n✔ 후보 주문 수는 외부 후보 수로 전송하고 관계없는 조건은 제외한다 (2.6154ms)\n✔ 거절 대상의 첫 번째 다리와 지원 상한 초과 입력을 막는다 (5.8068ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3374.8332\nnpm notice\nnpm notice New major version of npm available! 11.19.1 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0,
+      "output": "\n> week08-recovery-lab@2.0.0 build\n> tsc -b && vite build\n\nvite v6.4.6 building for production...\ntransforming...\n✓ 35 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.89 kB │ gzip:  0.58 kB\ndist/assets/index-C-vK5mB2.css   42.31 kB │ gzip:  9.86 kB\ndist/assets/index-C1ntqMLH.js   295.37 kB │ gzip: 90.19 kB\n✓ built in 4.94s\nnpm notice\nnpm notice New major version of npm available! 11.19.1 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+    }
+  ],
+  "browser": {
+    "status": "not_verified",
+    "reason": "Browser tool could not reach localhost server; no interactive browser pass or screenshots claimed."
+  }
+}

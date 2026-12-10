@@ -1,0 +1,25 @@
+# 도구가 정의한 합성 장애 사례. 실제 NH 서버의 내부 원인을 단정하지 않습니다.
+schema_version: 1
+id: timestamp_boundary
+title: 접수 시각 경계·정밀도
+description: 접수된 선택 주문의 응답·통보를 늦추고 표시 시각에 오프셋과 정밀도 변환을 적용합니다. 내부 사건 시각과 판정 시간은 변경하지
+  않습니다.
+min_intents: 1
+max_intents: 16
+allowed_goals:
+- restore_initial
+- hold_declared
+fault:
+  kind: timestamp_boundary
+  trigger: selected_entry_committed
+  once: true
+checks:
+- fault_exercised
+- plan_exercised
+- entry_budget
+- position_bounds
+- goal_position
+- no_open_orders
+notes:
+- 사용자 프로그램의 내부 BROKEN 상태·차단 플래그는 요청과 원장만으로 확인하지 않습니다.
+- 관측되지 않은 장래 체결을 마감 이전 사실로 소급하지 않습니다.

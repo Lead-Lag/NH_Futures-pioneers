@@ -210,7 +210,9 @@ def test_unsupported_requests_are_explicit_and_do_not_submit_orders():
     app, runtime = setup_app()
     with TestClient(app) as client:
         assert post(client, "modify", {}).json()["errorCode"] == "E_SIM_UNSUPPORTED_API"
-        assert client.post("/trade/v1/overseas/order", headers=AUTH, json={}).json()["errorCode"] == "E_SIM_UNSUPPORTED_API"
+        # 해외 경로는 8주차에 추가됐다. 국내 토큰으로 해외 계좌 범위를 쓰려는
+        # 요청은 여전히 거절하며, API 미지원과 계좌·시장 불일치를 구별한다.
+        assert client.post("/trade/v1/overseas/order", headers=AUTH, json={}).json()["errorCode"] == "E_SIM_ACCOUNT_MARKET_MISMATCH"
         assert client.get("/trade/v1/domestic/price", headers=AUTH).json()["errorCode"] == "E_SIM_UNSUPPORTED_API"
         assert post(client, "price", {"sym": "NOT_SUPPLIED"}).json()["errorCode"] == "E_SIM_UNSUPPORTED_SYMBOL"
         depth = post(client, "price-bid", {"sym": "USER_SYMBOL"})
@@ -266,6 +268,19 @@ def test_websocket_session_static_ka_and_domain_o1_match_nh_fields():
     assert runtime.ws_connected is False and runtime.ws_subscriptions == []
     saved = json.dumps(runtime.events)
     assert "fixture-token" not in saved and "fixture-ws-key" not in saved
+
+
+def test_repeated_websocket_disconnects_release_queues_and_connection_state():
+    # ASGI 연결 종료의 상위 취소와 서버 worker 취소가 겹쳐도 매회 종료돼야 한다.
+    # 일회용 키 자체의 검사는 별도 실제 Runtime 검사에서 수행한다.
+    app, runtime = setup_app()
+    with TestClient(app) as client:
+        for _ in range(10):
+            with client.websocket_connect("/trade/ws-stream?access_key=fixture-ws-key") as ws:
+                initialize_ws(ws)
+                subscribe(ws, "O1")
+            assert runtime.queues == []
+            assert runtime.ws_connected is False and runtime.ws_subscriptions == []
 
 
 def test_only_selected_orders_o1_is_delayed_other_orders_still_publish():

@@ -8,6 +8,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import platform
+import subprocess
+import sys
+from importlib import metadata
+from pathlib import Path
 import secrets
 import threading
 import time
@@ -32,11 +37,66 @@ def stamp() -> str:
 def redact(value: Any) -> Any:
     """사용자가 실수로 실제 인증정보를 보내더라도 사건·보고서에 저장하지 않습니다."""
     if isinstance(value, dict):
-        hidden = {"authorization", "appkey", "appsecret", "app_key", "app_secret", "access_token", "session_token", "access_key", "secret"}
+        hidden = {"authorization", "appkey", "appsecret", "app_key", "app_secret", "access_token",
+                  "session_token", "access_key", "secret", "token", "cookie", "set-cookie",
+                  "proxy-authorization", "x-api-key", "x-app-key", "x-app-secret", "apikey", "api_key"}
         return {key: "[REDACTED]" if str(key).lower() in hidden else redact(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [redact(item) for item in value]
     return value
+
+
+def source_provenance() -> dict:
+    """실행 소스·환경의 출처를 기록한다. 자격증명과 전체 명령행은 수집하지 않는다."""
+    root = Path(__file__).resolve().parents[2]
+    hashes = {}
+    for folder in (root / "backend", root / "cases", root / "frontend" / "src"):
+        for path in sorted(folder.rglob("*")):
+            if path.is_file() and path.suffix in {".py", ".yaml", ".ts", ".tsx", ".css"}:
+                hashes[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    # 잠금 파일·빌드 설정도 소스 식별에 포함한다. node_modules·결과·설정키 파일은
+    # 순회하지 않으므로 인증정보나 대량 의존성 자료를 보고서에 수집하지 않는다.
+    for relative in ("requirements.txt", "requirements-dev.txt", "data/instrument_catalog.json", "tools/build_instrument_catalog.py", "frontend/package.json",
+                     "frontend/package-lock.json", "frontend/index.html", "frontend/vite.config.ts",
+                     "frontend/tsconfig.app.json", "frontend/tsconfig.node.json"):
+        path = root / relative
+        if path.is_file():
+            hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    versions = {}
+    for name in ("fastapi", "starlette", "uvicorn", "PyYAML", "websockets"):
+        try:
+            versions[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            versions[name] = "not_installed"
+    git = {"commit": None, "dirty": None, "status": "unavailable", "reason": "No accessible Git worktree; source_sha256 identifies executed files."}
+    repo = next((parent for parent in root.parents if (parent / ".git").exists()), None)
+    if repo:
+        try:
+            commit = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=3)
+            status = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), "status", "--porcelain", "--", root.relative_to(repo).as_posix()], capture_output=True, text=True, timeout=3)
+            if commit.returncode == 0:
+                git["commit"] = commit.stdout.strip()
+                git["status"] = "reference_only"
+                git["reason"] = "Commit identifies repository reference, not this modified source; see source_sha256."
+            if status.returncode == 0:
+                git["dirty"] = bool(status.stdout.strip())
+            else:
+                git["dirty_reason"] = "Git worktree status unavailable."
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    # 전체 argv에는 사용자가 우연히 넣은 비밀값이 있을 수 있다. 서버의 공개적인
+    # host/port 인자만 보존하고, 대상 매매 프로그램의 실행 명령으로 오인하지 않는다.
+    allowed_arguments = []
+    for index, argument in enumerate(sys.argv[1:], start=1):
+        if argument in {"--host", "--port"} and index + 1 < len(sys.argv):
+            value = sys.argv[index + 1]
+            if (argument == "--host" and value in {"127.0.0.1", "localhost"}) or (argument == "--port" and value.isdigit()):
+                allowed_arguments.extend([argument, value])
+    return {"python": platform.python_version(), "platform": platform.platform(), "packages": versions,
+            "source_sha256": hashes, "git": git, "target_command": None,
+            "target_command_status": "not_observed", "command_line": "full_arguments_not_collected_to_avoid_credentials",
+            "server_process": {"entrypoint": Path(sys.argv[0]).name, "allowed_arguments": allowed_arguments,
+                               "meaning": "현재 서버/검사 프로세스의 제한된 인자. 대상 매매 프로그램 명령은 미관측."}}
 
 
 class Runtime:
@@ -53,9 +113,18 @@ class Runtime:
         self.lock = threading.RLock()
         self.queues: set[asyncio.Queue] = set()
         self.issues: list[dict] = []
-        self.app_key = "LAB_APP_" + secrets.token_hex(12)
-        self.app_secret = "LAB_SECRET_" + secrets.token_hex(18)
-        self.token = "LAB_TOKEN_" + secrets.token_hex(24)
+        # 같은 시험 안에서도 계좌마다 가짜 인증정보를 분리한다. 요청 본문의
+        # 계좌명은 신뢰하지 않고 토큰에 묶인 계좌 범위만 주문·조회하게 한다.
+        account_markets = {item.get("account_id", "default"): item.get("market", "domestic") for item in spec["instruments"]}
+        self.primary_account_id = next(iter(account_markets))
+        self.auth_contexts = {account: {"account_id": account, "market": market,
+            "app_key": "LAB_APP_" + secrets.token_hex(12), "app_secret": "LAB_SECRET_" + secrets.token_hex(18),
+            "token": "LAB_TOKEN_" + secrets.token_hex(24)} for account, market in account_markets.items()}
+        primary = self.auth_contexts[self.primary_account_id]
+        self.app_key, self.app_secret, self.token = primary["app_key"], primary["app_secret"], primary["token"]
+        self.execution_provenance = source_provenance()
+        self.transport_evidence: dict[str, list[str]] = {name: [] for name in
+            ("http_requests", "order_history_requests", "balance_requests", "ws_subscriptions", "ws_send_attempts")}
         self.ws_connected = False
         self.ws_subscriptions: list[str] = []
         self.final_assessment: dict | None = None
@@ -85,13 +154,29 @@ class Runtime:
     def record(self, kind: str, data: dict) -> dict:
         with self.lock:
             self.seq += 1
-            origin = "injected" if kind.startswith("fault.") else "simulated" if kind.startswith(("order.", "position.", "violation")) else "observed"
+            # 합성 외부 주문도 장애 주입 출처다. 일반 모의 주문 처리와 구분한다.
+            origin = "injected" if kind.startswith("fault.") or kind == "order.injected" else "simulated" if kind.startswith(("order.", "position.", "violation")) else "observed"
             if self.finalized_seq is not None:
                 data = dict(data, after_observation=True)
             event = {"id": f"{self.id}:{self.seq}", "run_id": self.id, "seq": self.seq,
                      "at": stamp(), "elapsed_ms": round((time.monotonic() - self.created_mono) * 1000, 3),
                      "origin": origin, "kind": kind, "data": redact(data)}
             self.manager.store.append_event(event)
+            # 통신 사실과 내부 판단에 사용했다는 주장은 다르다. 요청·구독·송신
+            # 시도만 관측으로 제공하고, 대상 프로그램의 수신·이해는 미확인이다.
+            evidence = []
+            if kind == "http.request":
+                evidence.append("http_requests")
+                if str(data.get("path", "")).endswith("/order-history"):
+                    evidence.append("order_history_requests")
+                if str(data.get("path", "")).endswith("/open-interest"):
+                    evidence.append("balance_requests")
+            elif kind == "ws.subscribed":
+                evidence.append("ws_subscriptions")
+            elif kind == "ws.send":
+                evidence.append("ws_send_attempts")
+            for name in evidence:
+                self.transport_evidence[name].append(event["id"])
             if kind == "issue.reported" and data.get("severity") == "error":
                 self.issues.append({"event_id": event["id"], **redact(data)})
             # WebSocket 수신자는 원장 갱신을 지연시키지 않습니다. 큐 처리는 이벤트 루프에 넘깁니다.
@@ -139,6 +224,19 @@ class Runtime:
                             for check in result.get("checks", [])]
         return result
 
+    def observability(self) -> dict:
+        titles = {"http_requests": "HTTP 요청 수신", "order_history_requests": "주문내역 조회 요청 수신",
+                  "balance_requests": "잔고 조회 요청 수신", "ws_subscriptions": "WebSocket 구독 요청 수신",
+                  "ws_send_attempts": "WebSocket 송신 시도"}
+        unknown = {"client_receipt": "클라이언트 응답 수신 성공", "ws_processing": "통보를 내부 판단에 사용했는지",
+                   "internal_reconciliation": "내부 상태와 잔고를 실제 비교했는지", "new_orders_blocked": "내부 신규 주문 차단 여부",
+                   "process_state": "사용자 프로세스 실행·종료 상태"}
+        return {"facts": [{"id": key, "title": title, "observed": bool(self.transport_evidence[key]),
+                           "count": len(self.transport_evidence[key]), "evidence_ids": self.transport_evidence[key][-30:]}
+                          for key, title in titles.items()],
+                "unverified": [{"id": key, "title": title, "status": "unverified"} for key, title in unknown.items()],
+                "scope": "시험 서버가 수신·송신 시도한 통신만 관측한다. 내부 상태와 수신·이해 성공은 미확인이다."}
+
     def view(self) -> dict:
         result = self.assessment()
         return {"id": self.id, "state": self.state, "created_at": self.created_at, "updated_at": stamp(),
@@ -149,7 +247,7 @@ class Runtime:
                 "ledger": self.engine.snapshot(), "checks": result.get("checks", []),
                 "verdict": result.get("verdict", "PENDING"), "remaining_seconds": result.get("remaining_seconds"),
                 "events_count": self.seq, "issues": self.issues, "report_ready": self.state in {"FINISHED", "ERROR"},
-                "cutoff_seq": self.finalized_seq, "assessment": {key: result.get(key) for key in ("message", "positions_at_deadline", "target_positions", "open_orders_at_deadline", "observation_complete")},
+                "cutoff_seq": self.finalized_seq, "assessment": result, "observability": self.observability(), "execution_provenance": self.execution_provenance, "execution_manifest": self.execution_provenance,
                 "connection": {"base_url": self.base_url, "ws_connected": self.ws_connected, "subscriptions": self.ws_subscriptions},
                 "provenance": {"input": "user_declared", "case_rules": "tool_defined", "connection": "system_generated", "ledger": "simulator_authoritative"}}
 
@@ -159,7 +257,13 @@ class Runtime:
         return view
 
     def client_config(self) -> dict:
-        return {"environment": "paper", "paper": {"base_url": self.base_url, "app_key": self.app_key, "app_secret": self.app_secret}}
+        # paper는 기존 단일계좌 로더용 첫 계좌다. accounts의 각 항목에는 사용자가
+        # 선언한 계좌별 가짜 키가 담긴다. 사용자 설정을 자동 변경하는 기능은 아니다.
+        accounts = {account: {"market": auth["market"], "base_url": self.base_url,
+                    "app_key": auth["app_key"], "app_secret": auth["app_secret"]}
+                    for account, auth in self.auth_contexts.items()}
+        return {"environment": "paper", "paper": {"base_url": self.base_url, "app_key": self.app_key, "app_secret": self.app_secret},
+                "primary_account_id": self.primary_account_id, "accounts": accounts}
 
 
 class RunManager:
@@ -167,7 +271,7 @@ class RunManager:
         self.store = store
         self.loop = asyncio.get_running_loop()
         self.runs: dict[str, Runtime] = {}
-        self.ws_keys: dict[str, str] = {}
+        self.ws_keys: dict[str, tuple[str, str]] = {}
         # 재시작 시 기존 시험을 자동 재개하지 않습니다. 예전 가짜 키도 재활성화하지 않습니다.
         for view in self.store.list_runs():
             if view["state"] not in {"FINISHED", "ERROR"}:
@@ -211,25 +315,51 @@ class RunManager:
         runtime.record("run.armed", {"meaning": "서버 접속 대기. 사용자 프로그램은 직접 실행해야 함"})
         return runtime.persist()
 
+    def resolve_credentials_context(self, app_key: str, app_secret: str) -> tuple[Runtime, str] | None:
+        for run in self.runs.values():
+            if run.active:
+                for account, auth in run.auth_contexts.items():
+                    if secrets.compare_digest(auth["app_key"], app_key) and secrets.compare_digest(auth["app_secret"], app_secret):
+                        return run, account
+        return None
+
     def resolve_credentials(self, app_key: str, app_secret: str) -> Runtime | None:
-        return next((run for run in self.runs.values() if run.active and secrets.compare_digest(run.app_key, app_key) and secrets.compare_digest(run.app_secret, app_secret)), None)
+        context = self.resolve_credentials_context(app_key, app_secret)
+        return context[0] if context else None
+
+    def resolve_token_context(self, token: str) -> tuple[Runtime, str] | None:
+        for run in self.runs.values():
+            if run.active:
+                for account, auth in run.auth_contexts.items():
+                    if secrets.compare_digest(auth["token"], token):
+                        return run, account
+        return None
 
     def resolve_token(self, token: str) -> Runtime | None:
-        return next((run for run in self.runs.values() if run.active and secrets.compare_digest(run.token, token)), None)
+        context = self.resolve_token_context(token)
+        return context[0] if context else None
 
-    def issue_token(self, runtime: Runtime) -> dict:
-        return {"access_token": runtime.token, "token_type": "Bearer", "expires_in": 86400,
+    def issue_token(self, runtime: Runtime, account_id: str | None = None) -> dict:
+        account = account_id or runtime.primary_account_id
+        return {"access_token": runtime.auth_contexts[account]["token"], "token_type": "Bearer", "expires_in": 86400,
                 "expires_at": (datetime.now(KST) + timedelta(days=1)).isoformat(timespec="seconds")}
 
-    def issue_ws_key(self, runtime: Runtime) -> str:
+    def issue_ws_key(self, runtime: Runtime, account_id: str | None = None) -> str:
         key = "LAB_WS_" + secrets.token_hex(20)
-        self.ws_keys[key] = runtime.id
+        self.ws_keys[key] = (runtime.id, account_id or runtime.primary_account_id)
         return key
 
+    def resolve_ws_key_context(self, key: str) -> tuple[Runtime, str] | None:
+        target = self.ws_keys.pop(key, None)
+        if target is None:
+            return None
+        run_id, account = target
+        run = self.runs.get(run_id)
+        return (run, account) if run and run.active else None
+
     def resolve_ws_key(self, key: str) -> Runtime | None:
-        run_id = self.ws_keys.pop(key, None)
-        run = self.runs.get(run_id or "")
-        return run if run and run.active else None
+        context = self.resolve_ws_key_context(key)
+        return context[0] if context else None
 
     def finish(self, run_id: str) -> dict:
         runtime = self.get(run_id)
@@ -258,6 +388,9 @@ class RunManager:
             for runtime in list(self.runs.values()):
                 if not runtime.active:
                     continue
+                # 예약 접수·부분체결은 서버 사건으로 기록된다. 통신이 잠시
+                # 없어도 사라지지 않으며 관찰 마감 시각을 연장하지 않는다.
+                runtime.engine.advance()
                 if (runtime.armed_mono and not getattr(runtime.engine, "fault_triggered", False)
                         and runtime.spec["case_id"] not in {"normal_round_trip", "normal_hold"}
                         and time.monotonic() - runtime.armed_mono > float(runtime.spec["activation_timeout_seconds"])
