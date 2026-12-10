@@ -1,0 +1,26 @@
+{
+  "run_id": "live_20261210_135916",
+  "env": "nh_demo",
+  "legs": "overseas:MKUZ26:SELL:1",
+  "ws_o1": {
+    "overseas": true
+  },
+  "balance_before": {
+    "overseas": {
+      "MKUZ26": 1
+    }
+  },
+  "account_mode": "dedicated",
+  "mode": "flatten",
+  "balance_after": {
+    "overseas": {
+      "MKUZ26": 0
+    }
+  },
+  "api_calls": {
+    "open-interest": 2,
+    "order": 1,
+    "token": 1
+  },
+  "api_errors": []
+}

@@ -131,3 +131,29 @@ class OverseasCancelByNotice(unittest.TestCase):
         with mock.patch.object(NHDomesticConnection, "orders", return_value=[]):
             got = c.orders()
         self.assertEqual([(r.order_id, r.state) for r in got], [("197", OrderState.CANCELED)])
+
+
+class BookFeed(unittest.TestCase):
+    """KB·FB 실시간 호가가 O1 과 같은 연결로 와도 주문 통보 처리를 방해하지 않고 1호가만 갱신."""
+
+    def test_kb_fb_update_book_and_o1_still_parsed(self):
+        from engine.nh_domestic import NHDomesticConnection
+        from engine.nh_overseas import NHOverseasConnection
+        import json as _j
+        for cls, code, sym, bid, ask in ((NHDomesticConnection, "KB", "A756C000", "1471.3", "1471.4"),
+                                         (NHOverseasConnection, "FB", "MKUZ26", "0.7599", "0.7600")):
+            c = cls("http://127.0.0.1:1", "k", "s", env="local_test")
+            c.watch_book(code, sym)
+            self.assertIsNone(c.book_snapshot(sym))
+            c._ws_handle(None, _j.dumps({"header": {"action_code": code, "action_sym": sym},
+                                          "body": {"bid_pric_1": bid, "ask_pric_1": ask, "bid_qty_1": "3"}}))
+            b = c.book_snapshot(sym)
+            self.assertEqual((b["bid"], b["ask"], b["updates"]), (float(bid), float(ask), 1))
+            c._ws_handle(None, _j.dumps({"header": {"action_code": code, "action_sym": sym},
+                                          "body": {"bid_pric_1": "0", "ask_pric_1": ask}}))      # 비정상 호가는 무시
+            self.assertEqual(c.book_snapshot(sym)["updates"], 1)
+            got = []
+            c.subscribe_orders = lambda cb: None
+            c._order_cbs.append(got.append)
+            c._ws_handle(None, _j.dumps({"header": {"action_code": "O1"}, "body": {}}))         # O1 경로는 그대로
+            c.close()

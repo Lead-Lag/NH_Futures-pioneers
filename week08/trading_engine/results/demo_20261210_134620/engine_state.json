@@ -1,0 +1,97 @@
+{
+  "ts": "2026-12-10T13:52:03.769+09:00",
+  "positions": [
+    {
+      "account": "domestic",
+      "symbol": "A2K6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2R6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2W6C000",
+      "qty": 1
+    },
+    {
+      "account": "domestic",
+      "symbol": "A2X6C000",
+      "qty": 1
+    }
+  ],
+  "orders": {
+    "overseas:1683": {
+      "trade_id": "demo_20261210_134620-t1_in_a1",
+      "leg": "t1_in_a1_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "SELL",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:1685": {
+      "trade_id": "demo_20261210_134620-t1_in_a2",
+      "leg": "t1_in_a2_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:1687": {
+      "trade_id": "demo_20261210_134620-t1_in_a3",
+      "leg": "t1_in_a3_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:1689": {
+      "trade_id": "demo_20261210_134620-t1_in_a4",
+      "leg": "t1_in_a4_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:1691": {
+      "trade_id": "demo_20261210_134620-t1_in_a5",
+      "leg": "t1_in_a5_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "CANCELED"
+    },
+    "overseas:1693": {
+      "trade_id": "demo_20261210_134620-t1_in_a6",
+      "leg": "t1_in_a6_mku",
+      "account": "overseas",
+      "symbol": "MKUZ26",
+      "side": "BUY",
+      "qty": 1,
+      "filled": 0,
+      "state": "UNKNOWN"
+    }
+  },
+  "trades": {
+    "demo_20261210_134620-t1_in_a1": "ABORTED",
+    "demo_20261210_134620-t1_in_a2": "ABORTED",
+    "demo_20261210_134620-t1_in_a3": "ABORTED",
+    "demo_20261210_134620-t1_in_a4": "ABORTED",
+    "demo_20261210_134620-t1_in_a5": "ABORTED",
+    "demo_20261210_134620-t1_in_a6": "BROKEN"
+  },
+  "blocked": true,
+  "blocked_reason": "결과를 확인할 수 없는 다리 — 추측하지 않고 안전한 중단"
+}

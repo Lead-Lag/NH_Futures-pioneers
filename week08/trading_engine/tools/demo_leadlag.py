@@ -236,6 +236,8 @@ def main() -> int:
     ap.add_argument("--force-first", action="store_true", help="(시연용) 창이 차면 신호와 관계없이 첫 진입 1회")
     ap.add_argument("--max-book-ticks", type=float, default=5.0,
                     help="매수·매도 호가 차이가 이 틱 수보다 넓으면 진입하지 않음(얇은 호가에서 비용이 큼)")
+    ap.add_argument("--quotes", choices=["ws", "rest"], default="ws",
+                    help="신호에 쓸 시세: ws = 웹소켓 실시간 호가(KB·FB, 기본) · rest = 현재가 1초 조회(12/9·12/10 오전 방식)")
     ap.add_argument("--limit", action="store_true", help="MKU 다리를 내 쪽 1호가 지정가로(진입·청산)")
     ap.add_argument("--limit-wait", type=float, default=20.0, help="지정가 체결 대기(초). 지나면 취소")
     ap.add_argument("--limit-improve", type=int, default=0, help="내 쪽 1호가보다 몇 틱 안쪽에 낼지(0 = 1호가에 줄 서기)")
@@ -258,6 +260,9 @@ def main() -> int:
     journal = Journal(out, run_id, ENV_NH_DEMO)
     folder = out / run_id
     rules = Rules(resolve_limit_s=a.resolve_limit, dedicated_account=True)
+    if a.quotes == "ws" and not a.collect_only:          # 주문 통보와 같은 웹소켓에 실시간 호가 구독을 얹음
+        conns["domestic"].watch_book("KB", DOM_SYM)
+        conns["overseas"].watch_book("FB", MKU_SYM)
     ex = Executor(conns, journal, rules) if not a.collect_only else None
     sig = SpreadSignal(a.window, a.entry_z, a.exit_z, a.max_hold, a.min_hold)
     summary: dict[str, Any] = {"run_id": run_id, "env": ENV_NH_DEMO, "mode": "collect" if a.collect_only else "demo",
@@ -268,9 +273,11 @@ def main() -> int:
     qf = (folder / "quotes.csv").open("w", newline="", encoding="utf-8")
     qw = csv.writer(qf)
     qw.writerow(["ts", "dom", "mku", "mku_krw_per_usd", "spread", "z", "position", "basis",
-                 "dom_bid", "dom_ask", "mku_bid", "mku_ask", "dom_last", "mku_last"])
+                 "dom_bid", "dom_ask", "mku_bid", "mku_ask", "dom_last", "mku_last", "src"])
     raw_sample: dict[str, Any] = {}
     stale = {"mku_px_changes": 0, "dom_px_changes": 0}
+    quote_src: dict[str, int] = {}
+    summary["quote_source"] = quote_src
     prev_px: dict[str, float] = {}
     wide_skips = 0
     sf = (folder / "signals.jsonl").open("w", encoding="utf-8")
@@ -295,6 +302,7 @@ def main() -> int:
                   f"최대 {a.max_trades}회 · 묶음 = MKU {MKU_QTY} → 국내 {DOM_QTY} · 해소 한도 {a.resolve_limit:g}초"
                   + (f" · MKU 지정가(1호가{'+' + str(a.limit_improve) + '틱' if a.limit_improve else ''}, {a.limit_wait:g}초 대기)" if a.limit else "")
                   + (f" · 국내도 지정가({a.dom_limit_wait:g}초, 안 체결분 시장가 보충)" if a.limit and a.dom_limit_wait > 0 else "")
+                  + f" · 신호 시세 {'웹소켓 호가(KB·FB)' if a.quotes == 'ws' else 'REST 현재가'}"
                   + (" · 첫 진입 강제(시연)" if a.force_first else ""))
             if not a.yes and input("모의계좌에 주문을 보냅니다. 진행하려면 yes 입력: ").strip() != "yes":
                 summary["aborted"] = "사용자 취소"
@@ -349,11 +357,20 @@ def main() -> int:
         while time.monotonic() < end:
             t0 = time.monotonic()
             try:
-                rd = conns["domestic"]._read("price", {"sym": DOM_SYM})
-                ro = conns["overseas"]._read("price", {"Iccurs1": [{"iccurs1_exch_cd": MKU_EXCH, "iccurs1_sym": MKU_SYM}]})
-                if not raw_sample:                      # 칸 이름 확인용 원본 1건(계좌 정보 없음, 그래도 지우고 저장)
-                    raw_sample = {"domestic_price": rd, "overseas_price": ro}
-                bd, bo = book(rd), book(ro)
+                wd = conns["domestic"].book_snapshot(DOM_SYM) if a.quotes == "ws" and ex else None
+                wo = conns["overseas"].book_snapshot(MKU_SYM) if a.quotes == "ws" and ex else None
+                if wd and wo:                           # 웹소켓 실시간 1호가(바뀔 때마다 서버가 밀어줌)
+                    bd = {"last": None, "bid": wd["bid"], "ask": wd["ask"], "px": (wd["bid"] + wd["ask"]) / 2, "basis": "mid"}
+                    bo = {"last": None, "bid": wo["bid"], "ask": wo["ask"], "px": (wo["bid"] + wo["ask"]) / 2, "basis": "mid"}
+                    src = "ws"
+                else:                                   # 아직 호가를 못 받았거나 rest 모드 → 현재가 조회
+                    rd = conns["domestic"]._read("price", {"sym": DOM_SYM})
+                    ro = conns["overseas"]._read("price", {"Iccurs1": [{"iccurs1_exch_cd": MKU_EXCH, "iccurs1_sym": MKU_SYM}]})
+                    if not raw_sample:                  # 칸 이름 확인용 원본 1건(계좌 정보 없음, 그래도 지우고 저장)
+                        raw_sample = {"domestic_price": rd, "overseas_price": ro}
+                    bd, bo = book(rd), book(ro)
+                    src = "rest"
+                quote_src[src] = quote_src.get(src, 0) + 1
                 dom, mku = bd["px"], bo["px"]
             except Exception as exc:
                 dom = mku = None
@@ -379,7 +396,7 @@ def main() -> int:
             basis = "mid" if bd["basis"] == bo["basis"] == "mid" else f"dom:{bd['basis']},mku:{bo['basis']}"
             qw.writerow([now.isoformat(timespec="milliseconds"), dom, mku, round(s, 4), round(spread, 4),
                          "" if z is None else round(z, 3), position, basis,
-                         bd["bid"], bd["ask"], bo["bid"], bo["ask"], bd["last"], bo["last"]])
+                         bd["bid"], bd["ask"], bo["bid"], bo["ask"], bd["last"], bo["last"], src])
             wide = [k for k, b, tick in (("국내", bd, DOM_TICK), ("MKU", bo, MKU_TICK))
                     if b["bid"] is None or (b["ask"] - b["bid"]) > a.max_book_ticks * tick + 1e-12]
             qf.flush()
@@ -492,6 +509,9 @@ def render_md(s: dict) -> str:
                 md.append(f"| {i} | {t['side']} | {t['entry']} | {t['entry_reason']} | {t.get('exit', '–')} | "
                           f"{t.get('exit_reason', '–')} | {t.get('entry_one_leg_ms', '–')}ms / {t.get('exit_one_leg_ms', '–')}ms | "
                           f"{t.get('held_s', '–')}초 | {t.get('pnl_krw', '–')} |")
+    qs = s.get("quote_source") or {}
+    if qs:
+        md.insert(3, f"- 신호에 쓴 시세: 웹소켓 호가 {qs.get('ws', 0)}번 · REST 현재가 {qs.get('rest', 0)}번(웹소켓 호가를 받기 전)")
     la = s.get("limit_attempts") or []
     if la:
         filled = [x for x in la if x["mku_state"] in ("FILLED", "PARTIAL")]
